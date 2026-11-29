@@ -1,4 +1,4 @@
-"""Today's good news for Mom: reads news feeds, keeps happy animal and Massachusetts stories,
+"""Today's good news for Mom: reads news feeds, keeps happy animal, Massachusetts and national stories,
 and writes news.json for happybirthdaymahhh.com. Python standard library only.
 
 Run: python3 news.py            (uses feeds.json, writes news.json + seen.json)
@@ -14,7 +14,7 @@ ET_ZONE = datetime.timezone(datetime.timedelta(hours=-5))  # Eastern (standard);
 
 # ---------- reading feeds
 
-def fetch_feed(url, group='local', trusted=False, timeout=25, fresh_days=4):
+def fetch_feed(url, group='local', trusted=False, timeout=25, fresh_days=4, region='local'):
     req = urllib.request.Request(url, headers={'User-Agent': UA})
     raw = urllib.request.urlopen(req, timeout=timeout).read()
     root = ET.fromstring(raw)
@@ -36,7 +36,7 @@ def fetch_feed(url, group='local', trusted=False, timeout=25, fresh_days=4):
                 pub = ''
         out.append({'title': title, 'link': link, 'source': source, 'domain': domain,
                     'summary': it.findtext('description') or '', 'published': pub,
-                    'group': group, 'trusted': trusted, 'fresh_days': fresh_days})
+                    'group': group, 'trusted': trusted, 'fresh_days': fresh_days, 'region': region})
     return out
 
 
@@ -101,12 +101,25 @@ def is_dropped(item, cfg):
     return False
 
 
+def is_local(item, cfg):
+    return _has(_text(item), cfg['local_words']) or any(s in item.get('domain', '') for s in cfg['local_sites'])
+
+
+def region_of(item, cfg):
+    """'local' for Massachusetts stories, 'national' for stories from the national feeds."""
+    if item.get('region') == 'national' and not is_local(item, cfg):
+        return 'national'
+    return 'local'
+
+
 def group_of(item, cfg):
     text = _text(item)
     if _has(text, cfg['animal_words']):
         return 'animal'
-    if _has(text, cfg['local_words']) or any(s in item.get('domain', '') for s in cfg['local_sites']):
+    if is_local(item, cfg):
         return 'local'
+    if item.get('region') == 'national':
+        return 'national'
     return None
 
 
@@ -135,7 +148,7 @@ def doodle_for(item):
     for name, words in DOODLES:
         if _has(text, words):
             return name
-    return 'heart' if item.get('group') == 'animal' else 'house'
+    return {'animal': 'heart', 'national': 'star'}.get(item.get('group'), 'house')
 
 
 # ---------- choosing ten
@@ -150,6 +163,37 @@ STOP = set('that this with from have will into your about after their they them 
 
 def _sig(title):
     return {w for w in re.findall(r'[a-z]+', title.lower()) if len(w) >= 4 and w not in STOP}
+
+
+def _choose(pool, groups, n, per_group, cfg):
+    """Up to n stories from pool: hometown first (max 3), then turns between the groups."""
+    home = [x for x in pool if is_hometown(x[0], cfg)]
+    rest = [x for x in pool if x not in home]
+    out = home[:3]
+    counts = {g: 0 for g in groups}
+    for it, g in out:
+        counts[g] = counts.get(g, 0) + 1
+    for want in groups:
+        for x in rest:
+            if len(out) >= n:
+                break
+            if x[1] == want and counts[want] < per_group and x not in out:
+                out.append(x)
+                counts[want] += 1
+    for x in rest + home:  # fill from whichever group still has stories
+        if len(out) >= n:
+            break
+        if x not in out:
+            out.append(x)
+    out = out[:n]
+    head = [x for x in out if is_hometown(x[0], cfg)]
+    lanes = [[x for x in out if x not in head and (x[1] == g or (g == groups[-1] and x[1] not in groups))] for g in groups]
+    mixed = head[:]
+    while any(lanes):
+        for lane in lanes:
+            if lane:
+                mixed.append(lane.pop(0))
+    return mixed
 
 
 def pick(items, seen, cfg, today, n=10, per_group=5, fresh_days=4):
@@ -178,38 +222,26 @@ def pick(items, seen, cfg, today, n=10, per_group=5, fresh_days=4):
         sigs.append(sg)
         keys.add(k)
         keep.append((it, g))
-    home = [(it, g) for it, g in keep if is_hometown(it, cfg)]
-    rest = [(it, g) for it, g in keep if not is_hometown(it, cfg)]
-    out = home[:3]
-    counts = {'animal': 0, 'local': 0}
-    for it, g in out:
-        counts[g] += 1
-    for want in ('animal', 'local'):
-        for it, g in rest:
-            if len(out) >= n:
-                break
-            if g == want and counts[g] < per_group and (it, g) not in out:
-                out.append((it, g))
-                counts[g] += 1
-    for it, g in rest + home:  # fill from whichever group still has stories
-        if len(out) >= n:
-            break
-        if (it, g) not in out:
-            out.append((it, g))
-    head = [x for x in out[:n] if is_hometown(x[0], cfg)]
-    a = [x for x in out[:n] if x not in head and x[1] == 'animal']
-    l = [x for x in out[:n] if x not in head and x[1] == 'local']
-    mixed = head[:]
-    while a or l:
-        if a:
-            mixed.append(a.pop(0))
-        if l:
-            mixed.append(l.pop(0))
+    loc = [x for x in keep if region_of(x[0], cfg) == 'local']
+    nat = [x for x in keep if region_of(x[0], cfg) == 'national']
+    n_nat = min(n // 2, len(nat))           # half the paper is national when there is enough
+    n_loc = min(n - n_nat, len(loc))
+    n_nat = min(n - n_loc, len(nat))        # short on local stories: national fills the gap
+    local_out = _choose(loc, ('animal', 'local'), n_loc, per_group, cfg)
+    nat_out = _choose(nat, ('animal', 'national'), n_nat, (n_nat + 1) // 2, cfg)
+    mixed = []
+    if local_out:
+        mixed.append((local_out.pop(0), 'local'))   # a Massachusetts story leads
+    while local_out or nat_out:
+        if nat_out:
+            mixed.append((nat_out.pop(0), 'national'))
+        if local_out:
+            mixed.append((local_out.pop(0), 'local'))
     stories = []
-    for it, g in mixed:
+    for (it, g), region in mixed:
         title = clean_title(it['title'], it.get('source', ''))
         stories.append({'title': title, 'blurb': clean_blurb(it.get('summary', ''), title), 'source': it.get('source', ''),
-                        'url': it['link'], 'group': g, 'doodle': doodle_for(dict(it, group=g)), 'key': story_key(it)})
+                        'url': it['link'], 'group': g, 'region': region, 'doodle': doodle_for(dict(it, group=g)), 'key': story_key(it)})
     return stories
 
 
@@ -235,7 +267,7 @@ def main():
     items = []
     for f in cfg['feeds']:
         try:
-            got = fetch_feed(f['url'], f.get('group', 'local'), f.get('trusted', False), fresh_days=f.get('fresh_days', 4))
+            got = fetch_feed(f['url'], f.get('group', 'local'), f.get('trusted', False), fresh_days=f.get('fresh_days', 4), region=f.get('region', 'local'))
             print(f"{f['name']}: {len(got)}")
             items += got
         except Exception as e:  # one broken feed never stops the paper

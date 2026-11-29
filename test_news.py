@@ -93,6 +93,31 @@ class Picking(unittest.TestCase):
         self.assertEqual(len(got), 10)
         self.assertEqual(sum(s['group'] == 'animal' for s in got), 2)
 
+    N = ['Teacher', 'Firefighter', 'Grandma', 'Mail carrier', 'Bus driver', 'Librarian', 'Nurse', 'Farmer']
+    S = ['Ohio', 'Texas', 'Oregon', 'Georgia', 'Iowa', 'Utah', 'Maine', 'Idaho']
+
+    def national(self, n):
+        return [dict(item(f'Heartwarming: {self.N[i]} from {self.S[i]} donates {self.X[i]}', domain='example.com', group='national'), region='national') for i in range(n)]
+
+    def test_half_national(self):
+        got = news.pick(self.pool(6, 6) + self.national(8), {}, CFG, TODAY)
+        self.assertEqual(len(got), 10)
+        self.assertEqual(sum(s['region'] == 'national' for s in got), 5)
+        self.assertEqual(got[0]['region'], 'local')       # Massachusetts leads
+        self.assertEqual(got[1]['region'], 'national')    # then they take turns
+
+    def test_massachusetts_story_from_national_feed_counts_as_local(self):
+        it = dict(item('Salem volunteers celebrate a heartwarming reunion', domain='example.com', group='national'), region='national')
+        self.assertEqual(news.region_of(it, CFG), 'local')
+
+    def test_no_national_feeds_still_fills_paper(self):
+        got = news.pick(self.pool(8, 8), {}, CFG, TODAY)
+        self.assertTrue(all(s['region'] == 'local' for s in got))
+
+    def test_short_on_local_national_fills(self):
+        got = news.pick(self.pool(1, 1) + self.national(8), {}, CFG, TODAY)
+        self.assertEqual(len(got), 10)
+
     def test_hometown_goes_first(self):
         pool = self.pool(5, 5) + [item('North Andover library celebrates 100 years')]
         self.assertIn('North Andover', news.pick(pool, {}, CFG, TODAY)[0]['title'])

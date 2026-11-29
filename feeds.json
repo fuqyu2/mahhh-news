@@ -35,7 +35,36 @@
    "group": "animal",
    "trusted": true,
    "url": "https://www.goodnewsnetwork.org/category/news/animals/feed/",
-   "fresh_days": 14
+   "fresh_days": 14,
+   "region": "national"
+  },
+  {
+   "name": "Good News Network USA",
+   "group": "national",
+   "region": "national",
+   "trusted": true,
+   "url": "https://www.goodnewsnetwork.org/category/news/usa/feed/",
+   "fresh_days": 7
+  },
+  {
+   "name": "Good News Network inspiring",
+   "group": "national",
+   "region": "national",
+   "trusted": true,
+   "url": "https://www.goodnewsnetwork.org/category/news/inspiring/feed/",
+   "fresh_days": 7
+  },
+  {
+   "name": "National heartwarming",
+   "group": "national",
+   "region": "national",
+   "url": "https://news.google.com/rss/search?q=(heartwarming+OR+reunited+OR+%22pays+it+forward%22+OR+%22hometown+hero%22+OR+%22good+samaritan%22)+-NFL+-NBA+-celebrity+when:2d&hl=en-US&gl=US&ceid=US:en"
+  },
+  {
+   "name": "National animal rescues",
+   "group": "animal",
+   "region": "national",
+   "url": "https://news.google.com/rss/search?q=(rescued+OR+adopted+OR+reunited)+(dog+OR+cat+OR+puppy+OR+kitten+OR+horse+OR+owl)+when:2d&hl=en-US&gl=US&ceid=US:en"
   }
  ],
  "towns": [
@@ -269,7 +298,26 @@
   "mourns",
   "mourning",
   "passed away",
-  "rip"
+  "rip",
+  "nfl",
+  "nba",
+  "mlb",
+  "nhl",
+  "quarterback",
+  "touchdown",
+  "playoff",
+  "playoffs",
+  "beckham",
+  "beckhams",
+  "kardashian",
+  "celebrity",
+  "celebrities",
+  "red carpet",
+  "divorce",
+  "feud",
+  "influencer",
+  "reality star",
+  "tiktok star"
  ],
  "blocked_sites": [
   "bostonglobe.com",
