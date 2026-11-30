@@ -6,9 +6,8 @@ window.LINES = {
     { at: 0.3, who: 'matt', text: 'Ma! Welcome to your website!' },
     { at: 5.6, who: 'carlos', on: 'news', text: 'Your paper got bigger. It even reads to you.' },
     { at: 10.9, who: 'matt', on: 'xw', text: 'Finish the crossword, win a rock show.' },
-    { at: 16.2, who: 'carlos', on: 'film', text: 'Your birthday movie is on the TV.' },
   ],
-  tourEnd: 21.4,
+  tourEnd: 16.2,
   acts: {
     matt: { cannon: ['Cannonball!', 'Brr. Refreshing!'], castle: ['Look, Ma! A castle!', 'FLOOFY!'], skip: ['Five skips!'], row: ['Ahoy, Ma!'], angel: ['Snow angel!'], slide: ['Wheee!'] },
     carlos: { coffee: ['Coffee for you, Maryellen.'], chair: ['Um. How do I get down?'], toe: ['NOPE.'], cookie: ['One for me\u2026', '\u2026KIKI.'], volley: ['I\u2019m better at dancing.'], dance: 'Watch! I can dance better than Matt!' },
