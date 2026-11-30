@@ -272,6 +272,8 @@ function lovePop(next) {
   d.appendChild(row); d.appendChild(t); d.className = 'on';
   setTimeout(() => { d.className = ''; next && next(); }, 3600);
 }
+// new version posted while she's on the site? reload quietly the next time she's back on the beach (her games and puzzles are saved)
+(() => { let v0 = null; const chk = async () => { try { const v = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim(); if (v0 === null) v0 = v; else if (v && v !== v0) { const go2 = () => { if (screen === 'home' && !scene.intro && !document.body.classList.contains('showing') && !scene.ep && !(scene.react && scene.react.act)) location.reload(); else setTimeout(go2, 5000); }; go2(); } } catch (e) {} }; chk(); setInterval(chk, 120000); })();
 // the welcome tour: Matt reads her a couple of today's headlines, then points at the crossword
 const TOUR = { heads: [], special: false };
 function buildTour() { if (!window.LINES) return; const L = [{ who: 'matt', text: 'Ma! Welcome to your website!' }, { who: 'carlos', on: 'news', text: 'Your paper got bigger. It even reads to you.' }];

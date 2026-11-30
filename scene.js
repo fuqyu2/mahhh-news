@@ -890,12 +890,14 @@
     { if (E.epNext === undefined) E.epNext = t + 26;
       const win = E.isWinter(), sum = E.isSummer(), dark = (E.night || 0) > 0.45, idle = !E.intro && !E.ep && !Object.keys(R).some((k) => R[k]) && !E.inTree && !Object.keys(E.cat2).some((k) => E.cat2[k]) && !E.kikiAuto;
       if (idle && t > E.epNext && E.mode === 'landing') {
-        const pool = ['ring', 'cookies', 'headline', 'guard'].concat(win ? ['snowball', 'skate', 'skate'] : ['volley', 'duck']).concat(sum && !dark ? ['canoe'] : []).filter((k) => !(dark && (k === 'volley' || k === 'guard' || k === 'canoe')) && k !== E.epLast && !(k === 'headline' && !E.headline));
-        const kind = E.forceEp || pool[Math.floor(Math.random() * pool.length)]; E.forceEp = null; E.epLast = kind; E.ep = { kind, t0: t, k: 0, len: { ring: 7, cookies: 14, headline: 7, guard: 8, snowball: 7.5, skate: 10, volley: 7, duck: 10.5, canoe: 11 }[kind] };
+        const pool = ['ring', 'cookies', 'headline', 'guard', 'cheer', 'dip'].concat(win ? ['snowball', 'skate', 'skate'] : ['volley', 'duck']).concat(sum && !dark ? ['canoe'] : []).filter((k) => !(dark && (k === 'volley' || k === 'guard' || k === 'canoe')) && k !== E.epLast && !(k === 'headline' && !E.headline));
+        const kind = E.forceEp || pool[Math.floor(Math.random() * pool.length)]; E.forceEp = null; E.epLast = kind; E.ep = { kind, t0: t, k: 0, len: { ring: 7, cookies: 14, headline: 7, guard: 8, snowball: 7.5, skate: 10, volley: 7, duck: 10.5, canoe: 11, cheer: 8, dip: 9 }[kind] };
         E.epNext = t + E.ep.len + 20 + Math.random() * 20; E.catNext = Math.max(E.catNext || 0, t + E.ep.len + 4); E.kikiNext = Math.max(E.kikiNext || 0, t + E.ep.len + 4);
         const P2 = (who) => E.headPos(who), F = (o) => E.epFx.push(Object.assign({ t0: t }, o));
         E.epFx = E.epFx || [];
         if (kind === 'ring') { const h = E.heads && E.heads.carlos; if (h) h.shut = t + 3.4; F({ k: 'ring', at: 1.6, dur: 1.1, a: [1356, 1000], b: () => { const q = P2('carlos'); return [q[0], q[1] + 175]; }, stay: 4 }); }
+        if (kind === 'cheer') ['tux', 'floofy', 'spidey'].forEach((w, i) => { if (!E.cat2[w]) E.cat2[w] = { t0: t + 0.8 + i * 0.5, kind: 'pounce' }; });   // the cats hop one after another
+        if (kind === 'dip' && !E.cat2.tux) E.cat2.tux = { t0: t + 0.5, kind: E.isWinter() ? 'ice' : 'splash' };
         if (kind === 'cookies') { E.kikiLap = false; E.kEat = { mode: 'heist', t0: t, len: 14, plate: { x: 0, y: 0, n: 3 }, px: 448, py: 1246 }; }
         if (kind === 'volley') { F({ k: 'ball', at: 0.6, dur: 1.3, a: () => { const q = P2('matt'); return [q[0] + 40, q[1] - 30]; }, b: () => P2('carlos'), hit: 1, then: [1500, 1010] }); }
         if (kind === 'duck') F({ k: 'duck', at: 0, dur: 10 });
@@ -908,7 +910,7 @@
         while (EP.k < L2.length && L2[EP.k].at <= u) { const ln = L2[EP.k++]; let txt = ln.text; if (EP.kind === 'headline' && EP.k === 1) { const hl = (E.headline || '').replace(/\s+-\s+.*$/, ''); txt = ln.text + '“' + (hl.length > 64 ? hl.slice(0, 62).replace(/\s+\S*$/, '') + '…' : hl) + '”'; } E.bubble(ln.who, txt, EP.kind === 'headline' && EP.k === 1 ? 4.2 : undefined); }
         if (u > EP.len) E.ep = null; }
       if (E.epFx) E.epFx = E.epFx.filter((f) => t - f.t0 < f.at + f.dur + (f.stay || 0) + 0.6);
-      if (E.porch === t && (!E.duskSaid || t - E.duskSaid > 150)) { E.duskSaid = t; E.ep = E.ep || { kind: 'dusk', t0: t, k: 0, len: 5 }; }
+      if (E.porch === t && (!E.duskSaid || t - E.duskSaid > 150)) { E.duskSaid = t; E.ep = E.ep || { kind: 'dusk', t0: t, k: 0, len: 10 }; }
     }
     // Kiki has a life of her own: onto Mom's head for a purr, a nap in the sun, a walk along the bench, batting at what falls
     { const kk = E.kiki, ys = E.ys, hk = E.heads && E.heads.kiki;
