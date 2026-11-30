@@ -275,7 +275,7 @@ def fill_summaries(stories, limit=12):
 
 GLOOM = ['war', 'battle', 'killed', 'kills', 'dies', 'died', 'death', 'deaths', 'massacre', 'bomb', 'bombing', 'attack', 'shooting', 'shot',
          'murder', 'assassinat', 'executed', 'execution', 'crash', 'disaster', 'earthquake', 'fire', 'flood', 'hurricane', 'terror', 'invasion',
-         'invade', 'genocide', 'riot', 'coup', 'sinks', 'sank', 'explosion', 'collapse', 'plague', 'epidemic', 'slave', 'arrested', 'prison', 'rebellion', 'revolt', 'revolution', 'protest', 'demonstrat', 'palestin', 'israel', 'resolution', 'voted', 'election', 'government', 'treaty', 'independence', 'military', 'army', 'navy', 'soviet', 'nazi', 'nuclear', 'mutin', 'soldier', 'trial', 'seized', 'legislature', 'parliament']
+         'invade', 'genocide', 'riot', 'coup', 'sinks', 'sank', 'explosion', 'collapse', 'plague', 'epidemic', 'slave', 'arrested', 'prison', 'rebellion', 'revolt', 'revolution', 'protest', 'demonstrat', 'palestin', 'israel', 'resolution', 'voted', 'election', 'government', 'treaty', 'independence', 'military', 'army', 'navy', 'soviet', 'nazi', 'nuclear', 'mutin', 'soldier', 'trial', 'seized', 'legislature', 'parliament', 'football', 'soccer', 'club', 'league']
 
 
 def _gloomy(t):
