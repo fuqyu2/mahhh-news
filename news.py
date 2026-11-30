@@ -106,10 +106,8 @@ def is_local(item, cfg):
 
 
 def region_of(item, cfg):
-    """'local' for Massachusetts stories, 'national' for stories from the national feeds."""
-    if item.get('region') == 'national' and not is_local(item, cfg):
-        return 'national'
-    return 'local'
+    """'local' only for Massachusetts stories; everything else is national."""
+    return 'local' if (is_local(item, cfg) or is_hometown(item, cfg)) else 'national'
 
 
 def group_of(item, cfg):
@@ -217,11 +215,12 @@ def pick(items, seen, cfg, today, n=10, per_group=5, fresh_days=4):
         if not g:
             continue
         sg = _sig(clean_title(it['title'], it.get('source', '')))
-        if any(len(sg & o) >= 3 for o in sigs):  # same story from another outlet
+        if any(len(sg & o) >= 2 for o in sigs):  # same story (or same topic) from another outlet
             continue
         sigs.append(sg)
         keys.add(k)
         keep.append((it, g))
+    keep.sort(key=lambda x: 0 if clean_blurb(x[0].get('summary', ''), x[0]['title']) else 1)
     loc = [x for x in keep if region_of(x[0], cfg) == 'local']
     nat = [x for x in keep if region_of(x[0], cfg) == 'national']
     n_nat = min(n // 2, len(nat))           # half the paper is national when there is enough
@@ -245,18 +244,173 @@ def pick(items, seen, cfg, today, n=10, per_group=5, fresh_days=4):
     return stories
 
 
-def publish(items, cfg, out_path, seen_path, today, minimum=6):
+# ---------- the rest of the paper: summaries, almanac, word, sports, tides, library, Matt's note
+
+def _get(url, timeout=25):
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15 good-news-for-mom', 'Accept': '*/*'})
+    return urllib.request.urlopen(req, timeout=timeout).read()
+
+
+def _strip(t):
+    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', t or ''))).strip()
+
+
+def fill_summaries(stories, limit=12):
+    """Stories without a summary: borrow the article's own description (og:description)."""
+    for s in stories:
+        if s['blurb'] or limit <= 0 or 'news.google.com' in s['url']:
+            continue
+        limit -= 1
+        try:
+            page = _get(s['url'], timeout=12)[:200000].decode('utf-8', 'ignore')
+            m = re.search(r'<meta[^>]+(?:property|name)=["\'](?:og:description|description)["\'][^>]+content=["\']([^"\']{40,400})', page, re.I) or \
+                re.search(r'<meta[^>]+content=["\']([^"\']{40,400})["\'][^>]+(?:property|name)=["\'](?:og:description|description)', page, re.I)
+            if m:
+                s['blurb'] = clean_blurb(html.unescape(m.group(1)), s['title'])
+        except Exception:
+            pass
+
+
+GLOOM = ['war', 'battle', 'killed', 'kills', 'dies', 'died', 'death', 'deaths', 'massacre', 'bomb', 'bombing', 'attack', 'shooting', 'shot',
+         'murder', 'assassinat', 'executed', 'execution', 'crash', 'disaster', 'earthquake', 'fire', 'flood', 'hurricane', 'terror', 'invasion',
+         'invade', 'genocide', 'riot', 'coup', 'sinks', 'sank', 'explosion', 'collapse', 'plague', 'epidemic', 'slave', 'arrested', 'prison', 'rebellion', 'revolt', 'revolution', 'protest', 'demonstrat', 'palestin', 'israel', 'resolution', 'voted', 'election', 'government', 'treaty', 'independence', 'military', 'army', 'navy', 'soviet', 'nazi', 'nuclear']
+
+
+def _gloomy(t):
+    low = t.lower()
+    return any(re.search(r'\b' + g, low) for g in GLOOM)
+
+
+def almanac(today):
+    d = json.loads(_get(f'https://en.wikipedia.org/api/rest_v1/feed/onthisday/all/{today.month:02d}/{today.day:02d}'))
+    pool = [e for e in d.get('selected', []) if e.get('year') and 1700 <= e['year'] <= today.year - 5 and not _gloomy(e.get('text', ''))]
+    if len(pool) < 3:
+        pool += [e for e in d.get('events', []) if e.get('year') and 1700 <= e['year'] <= today.year - 5 and not _gloomy(e.get('text', '')) and e not in pool]
+    pool.sort(key=lambda e: e['year'])
+    if len(pool) > 3:
+        pool = [pool[0], pool[len(pool) // 2], pool[-1]]
+    events = [{'year': e['year'], 'text': e['text']} for e in pool[:3]]
+    KNOWN = ('actor', 'actress', 'singer', 'musician', 'comedian', 'author', 'novelist', 'writer', 'television', 'film director', 'songwriter', 'host', 'chef', 'artist')
+    births = []
+    for b in d.get('births', []):
+        pg = (b.get('pages') or [{}])[0]
+        what = pg.get('description') or ''
+        if not b.get('year') or not 1920 <= b['year'] <= 1985 or not pg.get('thumbnail') or _gloomy(what):
+            continue
+        if not any(k in what.lower() for k in KNOWN):
+            continue
+        births.append({'year': b['year'], 'name': pg.get('normalizedtitle') or pg.get('title', '').replace('_', ' '), 'what': what,
+                       'size': len(pg.get('extract') or '')})
+    births.sort(key=lambda b: -b['size'])
+    births = sorted(births[:4], key=lambda b: b['year'])
+    for b in births:
+        b.pop('size')
+    return events, births
+
+
+def word_of_day():
+    root = ET.fromstring(_get('https://www.merriam-webster.com/wotd/feed/rss2'))
+    it = root.find('.//item')
+    word = (it.findtext('title') or '').strip()
+    text = _strip(it.findtext('description') or '')
+    m = re.search(r'\b(?:noun|verb|adjective|adverb|preposition|conjunction|interjection|pronoun)\b\s+(.*?)\s*//', text)
+    means = (m.group(1) if m else text).strip()
+    if len(means) > 260:
+        means = means[:260].rsplit(' ', 1)[0] + '…'
+    return {'word': word, 'means': means}
+
+
+TEAMS = [('football', 'nfl', 'NE', 'Patriots'), ('basketball', 'nba', 'BOS', 'Celtics'), ('hockey', 'nhl', 'BOS', 'Bruins'), ('baseball', 'mlb', 'BOS', 'Red Sox')]
+
+
+def sports(today, back=2):
+    out = []
+    for sport, league, ab, nick in TEAMS:
+        for k in range(0, back + 1):
+            day = today - datetime.timedelta(days=k)
+            try:
+                d = json.loads(_get(f'https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/scoreboard?dates={day:%Y%m%d}'))
+            except Exception:
+                continue
+            hit = None
+            for ev in d.get('events', []):
+                comp = ev['competitions'][0]
+                if not comp.get('status', {}).get('type', {}).get('completed'):
+                    continue
+                teams = comp['competitors']
+                if any(t['team']['abbreviation'] == ab for t in teams):
+                    us = next(t for t in teams if t['team']['abbreviation'] == ab)
+                    them = next(t for t in teams if t is not us)
+                    hit = {'team': nick, 'us': int(us['score']), 'them': int(them['score']), 'opp': them['team'].get('shortDisplayName') or them['team']['name'],
+                           'won': bool(us.get('winner')), 'day': day.isoformat()}
+            if hit:
+                out.append(hit)
+                break
+    return out
+
+
+def tides(today, station='8429489'):
+    d = json.loads(_get('https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&application=good-news-for-mom'
+                        f'&begin_date={today:%Y%m%d}&end_date={today:%Y%m%d}&datum=MLLW&station={station}&time_zone=lst_ldt&units=english&interval=hilo&format=json'))
+    return [{'time': p['t'][11:16], 'high': p['type'] == 'H'} for p in d.get('predictions', [])]
+
+
+def library(today):
+    root = ET.fromstring(_get('https://mhl.libcal.com/rss.php?cid=23561&m=month'))
+    ns = lambda el, tag: next((c.text for c in el if c.tag.split('}')[-1] == tag), '')
+    out = []
+    for it in root.iter('item'):
+        dt = ns(it, 'date')
+        try:
+            day = datetime.date.fromisoformat(dt)
+        except ValueError:
+            continue
+        if day < today or (day - today).days > 7:
+            continue
+        out.append({'title': _strip(ns(it, 'title')), 'date': dt, 'start': (ns(it, 'start') or '')[:5], 'url': ns(it, 'link')})
+    out.sort(key=lambda e: (e['date'], e['start']))
+    return out[:5]
+
+
+def todays_note(today):
+    p = os.path.join(HERE, 'note.json')
+    if not os.path.exists(p):
+        return None
+    n = json.load(open(p))
+    return n.get('text') if n.get('date') == today.isoformat() and n.get('text') else None
+
+
+def extras(today):
+    out = {}
+    for key, fn in [('almanac', lambda: almanac(today)), ('word', word_of_day), ('sports', lambda: sports(today)),
+                    ('tides', lambda: tides(today)), ('library', lambda: library(today)), ('note', lambda: todays_note(today))]:
+        try:
+            v = fn()
+            if key == 'almanac':
+                out['onthisday'], out['born'] = v
+            elif v:
+                out[key] = v
+        except Exception as e:  # one broken extra never stops the paper
+            print(f'{key}: failed ({e})')
+    return out
+
+
+def publish(items, cfg, out_path, seen_path, today, minimum=6, n=16, more=True):
     seen = {}
     if os.path.exists(seen_path):
         seen = json.load(open(seen_path))
-    stories = pick(items, seen, cfg, today)
+    stories = pick(items, seen, cfg, today, n=n, per_group=n // 2)
     if len(stories) < minimum:
         print(f'only {len(stories)} stories passed; keeping the last paper')
         return False
     for s in stories:
         seen[s.pop('key')] = today.isoformat()
     seen = {k: v for k, v in seen.items() if (today - datetime.date.fromisoformat(v)).days < 30}
-    json.dump({'updated': today.isoformat(), 'stories': stories}, open(out_path, 'w'), indent=1)
+    paper = {'updated': today.isoformat(), 'stories': stories, 'counts': {'read': len(items), 'kept': len(stories)}}
+    if more:
+        fill_summaries(stories)
+        paper.update(extras(today))
+    json.dump(paper, open(out_path, 'w'), indent=1)
     json.dump(seen, open(seen_path, 'w'), indent=0, sort_keys=True)
     print(f'wrote {len(stories)} stories')
     return True

@@ -79,8 +79,8 @@ class Picking(unittest.TestCase):
     X = ['quilts', 'banjos', 'tulips', 'kites', 'pianos', 'muffins', 'sailboats', 'lanterns', 'scarves', 'mittens', 'teapots', 'violins']
 
     def pool(self, n_animal, n_local):
-        a = [item(f'{self.A[i]} {self.V[i % 3]} after {self.X[i]} drive', group='animal') for i in range(n_animal)]
-        l = [item(f'{self.P[i]} festival celebrates {self.X[-1 - i]}') for i in range(n_local)]
+        a = [item(f'{self.A[i]} {self.V[i % 3]} in {self.P[i]} after {self.X[i]}', group='animal') for i in range(n_animal)]
+        l = [item(f'{self.P[-1 - i]} celebrates {self.X[(17 - i) % 12]}') for i in range(n_local)]
         return a + l
 
     def test_five_and_five(self):
@@ -97,7 +97,7 @@ class Picking(unittest.TestCase):
     S = ['Ohio', 'Texas', 'Oregon', 'Georgia', 'Iowa', 'Utah', 'Maine', 'Idaho']
 
     def national(self, n):
-        return [dict(item(f'Heartwarming: {self.N[i]} from {self.S[i]} donates {self.X[i]}', domain='example.com', group='national'), region='national') for i in range(n)]
+        return [dict(item(f'{self.N[i]} of {self.S[i]} {self.X[i]}, heartwarming', domain='example.com', group='national'), region='national') for i in range(n)]
 
     def test_half_national(self):
         got = news.pick(self.pool(6, 6) + self.national(8), {}, CFG, TODAY)
@@ -113,6 +113,15 @@ class Picking(unittest.TestCase):
     def test_no_national_feeds_still_fills_paper(self):
         got = news.pick(self.pool(8, 8), {}, CFG, TODAY)
         self.assertTrue(all(s['region'] == 'local' for s in got))
+
+    def test_non_massachusetts_story_from_local_feed_is_national(self):
+        it = item('Whale moms with calves spotted in Chesapeake Bay, rescued', domain='pilotonline.com', group='animal')
+        self.assertEqual(news.region_of(it, CFG), 'national')
+
+    def test_same_topic_kept_once(self):
+        a = item('Rare shark spotted off coast of Gloucester', domain='abc.com', group='animal')
+        b = item('Massive shark spotted swimming through a Salem marsh', domain='parade.com', group='animal')
+        self.assertEqual(len(news.pick([a, b], {}, CFG, TODAY)), 1)
 
     def test_short_on_local_national_fills(self):
         got = news.pick(self.pool(1, 1) + self.national(8), {}, CFG, TODAY)
@@ -131,7 +140,7 @@ class Picking(unittest.TestCase):
         d = tempfile.mkdtemp()
         out = os.path.join(d, 'news.json')
         pathlib.Path(out).write_text('{"updated": "2026-11-28", "stories": []}')
-        wrote = news.publish(self.pool(2, 2), CFG, out, os.path.join(d, 'seen.json'), TODAY)
+        wrote = news.publish(self.pool(2, 2), CFG, out, os.path.join(d, 'seen.json'), TODAY, more=False)
         self.assertFalse(wrote)
         self.assertIn('2026-11-28', pathlib.Path(out).read_text())
 
