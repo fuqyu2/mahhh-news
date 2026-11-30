@@ -385,7 +385,7 @@ def todays_note(today):
 def extras(today):
     out = {}
     for key, fn in [('almanac', lambda: almanac(today)), ('word', word_of_day), ('sports', lambda: sports(today)),
-                    ('tides', lambda: tides(today)), ('library', lambda: library(today)), ('note', lambda: todays_note(today))]:
+                    ('tides', lambda: tides(today)), ('note', lambda: todays_note(today))]:
         try:
             v = fn()
             if key == 'almanac':
