@@ -276,7 +276,6 @@ function lovePop(next) {
 const TOUR = { heads: [], special: false };
 function buildTour() { if (!window.LINES) return; const L = [{ who: 'matt', text: 'Ma! Welcome to your website!' }, { who: 'carlos', on: 'news', text: 'Your paper got bigger. It even reads to you.' }];
   if (TOUR.heads[0]) L.push({ who: 'matt', on: 'news', text: 'In today\u2019s paper: ' + TOUR.heads[0] });
-  if (TOUR.heads[1]) L.push({ who: 'matt', on: 'news', text: 'And: ' + TOUR.heads[1] });
   L.push({ who: 'matt', on: 'xw', text: TOUR.special ? 'I updated the crossword. It\u2019s a Carlos, Matt and cats challenge!' : 'Finish the crossword, win a rock show.' });
   let at = 0.3; for (const x of L) { x.at = at; at += Math.max(5.3, 1.8 + x.text.length * 0.075 + 1.1); } LINES.tour = L; LINES.tourEnd = at; }   // each bubble gets its full reading time
 async function todaysPuzzle() {
@@ -386,7 +385,7 @@ function tvPlay() { const v = $('#tvv'); if (!v.getAttribute('src')) { v.src = F
 $('#xwgo').addEventListener('click', () => $('#bXw').click());
 NEWS.load().then((j) => {
   if (j && j.stories && j.stories[0]) scene.headline = j.stories[0].title;
-  if (j && j.stories) { const cut = (x) => { x = String(x || '').trim(); if (x.length <= 70) return x; x = x.slice(0, 68); return x.slice(0, x.lastIndexOf(' ')) + '…'; }; const loc = j.stories.find((x) => x.region === 'local'), nat = j.stories.find((x) => x.region === 'national'); TOUR.heads = [loc, nat].filter(Boolean).map((x) => cut(x.title)); buildTour(); }
+  if (j && j.stories) { const cut = (x) => { x = String(x || '').trim(); if (x.length <= 70) return x; x = x.slice(0, 68); return x.slice(0, x.lastIndexOf(' ')) + '…'; }; const loc = j.stories.find((x) => x.region === 'local'), nat = j.stories.find((x) => x.region === 'national'); TOUR.heads = [nat || loc].filter(Boolean).map((x) => cut(x.title)); buildTour(); }
   if (!j || j.updated !== TODAY || store('paperDay') === TODAY) return;   // a fresh paper this morning: once it lands, Floofy goes to check it out
   let tries = 0; const peek = setInterval(() => {
     if (++tries > 60) return clearInterval(peek);
