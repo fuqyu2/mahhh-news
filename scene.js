@@ -1032,6 +1032,7 @@
   P.drawBanner = function (c, t) {   // a little plane tows the banner across the sky: 8 s across, then a 6 s gap
     const E = this, sp = E.sp[E.won ? 'bannerWon' : 'bannerPlay']; E.bnRect = null; if (!sp) return;
     const [bx, by, bw, bh] = BN, P0 = 14, p = (t - 0.6) % P0; if (t < 0.6 || p > 8) return;
+    { const n = Math.floor((t - 0.6) / P0); if (n % 3 === 1 && p > 2.5 && E.planetsSaid !== n && !E.intro) { E.planetsSaid = n; E.bubble('mom', 'Jesus, the planets are flying!', 4); } }   // Mom, every third pass
     const u = p / 8, x0 = lerp(W + 260, -bw - 420, u), DX = x0 - bx, DY = -175 + Math.sin(t * 1.3) * 6;
     const dy = (x) => { const v = clamp((x - x0) / bw, 0, 1); return Math.sin(v * Math.PI * 3 + t * 6) * 5 * v; };
     // the plane, ahead of the banner
