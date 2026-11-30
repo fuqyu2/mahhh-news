@@ -1,0 +1,1 @@
+window.SONG = {"src": "song.mp3", "take": "rockshow-3", "bpm": 136.0, "beat0": 0.012, "door": 1.8, "go": 3.576, "brk": 28.561, "stop": 30.349, "roll": 30.349, "toss": 29.161, "catch": 30.849, "hit": 32.125, "end": 40.13, "tail": 40.93};
