@@ -371,7 +371,7 @@ $('#startIntro').addEventListener('click', () => {   // the tap that lets the iP
 });
 
 // ---------- the birthday film: it plays in a window over the library, and the lawn goes quiet while it does
-const LIVE = /happybirthdaymahhh/.test(location.hostname), FILM = 'https://film.happybirthdaymahhh.com/film.mp4', FILMPAGE = LIVE ? 'film.html' : 'https://happybirthdaymahhh.com/film.html';
+const LIVE = /happybirthdaymahhh/.test(location.hostname), FILM = 'https://happybirthdaymahhh.netlify.app/film.mp4', FILMPAGE = LIVE ? 'film.html' : 'https://happybirthdaymahhh.com/film.html';
 function openFilm() { const v = $('#fvid'); scene.stopIntro(); scene.stop(); try { $('#tvv').pause(); } catch (e) { } $('#film').classList.add('on'); $('#ferr').style.display = 'none'; if (!v.getAttribute('src')) v.src = FILM; try { v.currentTime = 0; } catch (e) { } const p = v.play(); if (p && p.catch) p.catch(() => { }); }
 function closeFilm() { const v = $('#fvid'); v.pause(); $('#film').classList.remove('on'); scene.tapeIn = null; scene.camAnim = null; scene.goCam('land', true); if (screen === 'home') scene.run(); tvPlay(); }
 $('#fclose').addEventListener('click', closeFilm); $('#fvid').addEventListener('ended', closeFilm); $('#fvid').addEventListener('error', () => { $('#ferr').style.display = 'flex'; });
