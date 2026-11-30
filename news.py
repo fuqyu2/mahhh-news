@@ -207,12 +207,14 @@ def pick(items, seen, cfg, today, n=10, per_group=5, fresh_days=4):
         if k in keys:
             continue
         last = seen.get(k)
-        if last and (today - datetime.date.fromisoformat(last)).days < 14:
+        if last and 0 < (today - datetime.date.fromisoformat(last)).days < 14:   # a rerun the same day may reuse today's stories
             continue
         if is_dropped(it, cfg):
             continue
         g = group_of(it, cfg)
         if not g:
+            continue
+        if region_of(it, cfg) == 'national' and _has(_text(it), cfg.get('foreign', [])):   # 'Around the Country' means the US
             continue
         sg = _sig(clean_title(it['title'], it.get('source', '')))
         if any(len(sg & o) >= 2 for o in sigs):  # same story (or same topic) from another outlet
@@ -273,7 +275,7 @@ def fill_summaries(stories, limit=12):
 
 GLOOM = ['war', 'battle', 'killed', 'kills', 'dies', 'died', 'death', 'deaths', 'massacre', 'bomb', 'bombing', 'attack', 'shooting', 'shot',
          'murder', 'assassinat', 'executed', 'execution', 'crash', 'disaster', 'earthquake', 'fire', 'flood', 'hurricane', 'terror', 'invasion',
-         'invade', 'genocide', 'riot', 'coup', 'sinks', 'sank', 'explosion', 'collapse', 'plague', 'epidemic', 'slave', 'arrested', 'prison', 'rebellion', 'revolt', 'revolution', 'protest', 'demonstrat', 'palestin', 'israel', 'resolution', 'voted', 'election', 'government', 'treaty', 'independence', 'military', 'army', 'navy', 'soviet', 'nazi', 'nuclear']
+         'invade', 'genocide', 'riot', 'coup', 'sinks', 'sank', 'explosion', 'collapse', 'plague', 'epidemic', 'slave', 'arrested', 'prison', 'rebellion', 'revolt', 'revolution', 'protest', 'demonstrat', 'palestin', 'israel', 'resolution', 'voted', 'election', 'government', 'treaty', 'independence', 'military', 'army', 'navy', 'soviet', 'nazi', 'nuclear', 'mutin', 'soldier', 'trial', 'seized', 'legislature', 'parliament']
 
 
 def _gloomy(t):
