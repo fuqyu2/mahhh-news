@@ -37,15 +37,33 @@
     board = { x: bx, y: by, w: bw, h: bh, pw: bw / COLS, ph: bh / ROWS };
     const fr = root.querySelector('#puzFrame'); Object.assign(fr.style, { left: bx + 'px', top: by + 'px', width: bw + 'px', height: bh + 'px' });
   }
-  function scatterSpot(i) {   // a home in the margins around the board
-    const W = stage.clientWidth, H = stage.clientHeight, b = board, m = b.pw * 0.25, land = W > H;
-    if (land) { const left = i % 2 === 0, x = left ? rnd(m, Math.max(m + 1, b.x - b.pw * 1.4)) : rnd(b.x + b.w + m, W - b.pw * 1.5); return [x, rnd(70, H - b.ph * 1.5)]; }
-    return [rnd(m, W - b.pw * 1.5), rnd(b.y + b.h + m, H - b.ph * 1.5)];
+  let slots = null, LS = 0.7;
+  function makeSlots() {   // loose pieces laid out in tidy rows in the margins: none buried, all on screen
+    const W = stage.clientWidth, H = stage.clientHeight, b = board, land = W > H, regions = [];
+    if (land) { regions.push([8, 70, b.x - 8, H - 8]); regions.push([b.x + b.w + 8, 172, W - 8, H - 8]); }
+    else regions.push([8, b.y + b.h + 14, W - 8, H - 8]);
+    for (const k of [0.74, 0.68, 0.62, 0.56, 0.5]) {   // k: how small the loose pieces sit; each gets its tabs' worth of room
+      LS = k; const out = [], sx = b.pw * k * 1.32, sy = b.ph * k * 1.32;
+      for (const [x0, y0, x1, y1] of regions) {
+        const nc = Math.floor((x1 - x0) / sx), nr = Math.floor((y1 - y0) / sy); if (nc < 1 || nr < 1) continue;
+        const ox = x0 + (x1 - x0 - nc * sx) / 2 + sx / 2, oy = y0 + (y1 - y0 - nr * sy) / 2 + sy / 2;
+        for (let r = 0; r < nr; r++) for (let c = 0; c < nc; c++) out.push([ox + c * sx, oy + r * sy]);   // piece centres
+      }
+      if (out.length >= ROWS * COLS) { for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; } return out; }
+    }
+    return null;
+  }
+  function scatterSpot(i) {   // a home in the margins around the board (top-left of the piece canvas, so minus its padding)
+    if (!slots) slots = makeSlots();
+    const pad = Math.ceil(Math.max(board.pw, board.ph) * 0.3);
+    if (slots && slots[i]) return [slots[i][0] - board.pw / 2 - pad, slots[i][1] - board.ph / 2 - pad];
+    const W = stage.clientWidth, H = stage.clientHeight, b = board, m = b.pw * 0.25;
+    return [rnd(m, W - b.pw * 1.5), rnd(Math.min(b.y + b.h + m, H - b.ph * 1.5), H - b.ph * 1.5)];
   }
 
   function build() {
     stage.querySelectorAll('.pz').forEach((n) => n.remove());
-    layoutBoard();
+    layoutBoard(); slots = makeSlots();
     const saved = store.get(), cut = (saved && saved.cut) || cuts(), b = board, pad = Math.ceil(Math.max(b.pw, b.ph) * 0.3);
     const sx = img.naturalWidth / b.w, sy = img.naturalHeight / b.h;
     pieces = [];
@@ -58,8 +76,8 @@
       g.drawImage(img, (c * b.pw - pad) * sx, (r * b.ph - pad) * sy, cw * sx, ch * sy, 0, 0, cw, ch); g.restore();
       shapePath(g, b.pw, b.ph, pad, e); g.lineWidth = 1.6; g.strokeStyle = 'rgba(255,255,255,0.55)'; g.stroke(); g.lineWidth = 0.8; g.strokeStyle = 'rgba(0,0,0,0.35)'; g.stroke();
       const home = [b.x + c * b.pw - pad, b.y + r * b.ph - pad], done = !!(saved && saved.done && saved.done[i]);
-      const at = done ? home.slice() : (saved && saved.pos && saved.pos[i]) ? [saved.pos[i][0] * stage.clientWidth, saved.pos[i][1] * stage.clientHeight] : scatterSpot(i);
-      const p = { i, el: cv, home, x: at[0], y: at[1], tx: at[0], ty: at[1], s: 1, ts: 1, rot: done ? 0 : rnd(-0.12, 0.12), trot: 0, done, z: done ? 1 : 10 + i, pad, wob: 0 };
+      const at = done ? home.slice() : (saved && saved.lay === 2 && saved.pos && saved.pos[i]) ? [saved.pos[i][0] * stage.clientWidth, saved.pos[i][1] * stage.clientHeight] : scatterSpot(i);
+      const p = { i, el: cv, home, x: at[0], y: at[1], tx: at[0], ty: at[1], s: done ? 1 : LS, ts: done ? 1 : LS, rot: 0, trot: 0, done, z: done ? 1 : 10 + i, pad, wob: 0 };
       p.trot = p.done ? 0 : p.rot;
       cv.addEventListener('pointerdown', (ev) => grab(ev, p));
       stage.appendChild(cv); pieces.push(p); place(p);
@@ -84,9 +102,9 @@
   }
   function drop(ev) {
     if (!drag || ev.pointerId !== drag.id) return;
-    const p = drag.p; drag = null; p.ts = 1;
+    const p = drag.p; drag = null; p.ts = LS;
     if (Math.hypot(p.tx - p.home[0], p.ty - p.home[1]) < board.pw * 0.34) {   // close enough: it clicks into place
-      p.done = true; p.tx = p.home[0]; p.ty = p.home[1]; p.trot = 0; p.z = 1; p.wob = 1;
+      p.done = true; p.ts = 1; p.tx = p.home[0]; p.ty = p.home[1]; p.trot = 0; p.z = 1; p.wob = 1;
       try { G.SFX && G.SFX.step('brick', 0.8); } catch (e) { }
       if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) { }
     } else { p.trot = rnd(-0.05, 0.05); p.wob = 0.6; }
@@ -108,7 +126,7 @@
 
   function save() {
     const W = stage.clientWidth, H = stage.clientHeight, s = store.get() || {};
-    s.done = pieces.map((p) => p.done); s.pos = pieces.map((p) => [p.tx / W, p.ty / H]); store.set(s);
+    s.lay = 2; s.done = pieces.map((p) => p.done); s.pos = pieces.map((p) => [p.tx / W, p.ty / H]); store.set(s);
     toast('Progress saved ✓'); count();
   }
   function toast(msg, ms = 1500) { const t = root.querySelector('#puzToast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
