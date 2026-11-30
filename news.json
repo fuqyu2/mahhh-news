@@ -219,7 +219,7 @@
   }
  ],
  "counts": {
-  "read": 631,
+  "read": 627,
   "kept": 24
  },
  "onthisday": [
@@ -304,38 +304,6 @@
   {
    "time": "21:28",
    "high": false
-  }
- ],
- "library": [
-  {
-   "title": "Sew an Infinity Apron",
-   "date": "2026-12-01",
-   "start": "10:00",
-   "url": "https://mhl.libcal.com/event/17969057"
-  },
-  {
-   "title": "Drop-In Tech Help",
-   "date": "2026-12-01",
-   "start": "14:00",
-   "url": "https://mhl.libcal.com/event/18001221"
-  },
-  {
-   "title": "50+ Job Seekers Networking Group",
-   "date": "2026-12-02",
-   "start": "10:30",
-   "url": "https://mhl.libcal.com/event/17979516"
-  },
-  {
-   "title": "Teen Chess Club",
-   "date": "2026-12-02",
-   "start": "18:00",
-   "url": "https://mhl.libcal.com/event/17996142"
-  },
-  {
-   "title": "Sew an Infinity Apron",
-   "date": "2026-12-03",
-   "start": "10:00",
-   "url": "https://mhl.libcal.com/event/17969058"
   }
  ]
 }
