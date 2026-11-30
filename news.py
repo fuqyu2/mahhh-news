@@ -397,7 +397,7 @@ def extras(today):
     return out
 
 
-def publish(items, cfg, out_path, seen_path, today, minimum=6, n=16, more=True):
+def publish(items, cfg, out_path, seen_path, today, minimum=6, n=24, more=True):
     seen = {}
     if os.path.exists(seen_path):
         seen = json.load(open(seen_path))

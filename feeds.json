@@ -86,6 +86,27 @@
    "name": "WCVB Boston",
    "group": "local",
    "url": "https://www.wcvb.com/topstories-rss"
+  },
+  {
+   "name": "Boston.com",
+   "group": "local",
+   "url": "https://www.boston.com/feed/"
+  },
+  {
+   "name": "MassLive",
+   "group": "local",
+   "url": "https://www.masslive.com/arc/outboundfeeds/rss/?outputType=xml"
+  },
+  {
+   "name": "Boston 25",
+   "group": "local",
+   "url": "https://www.boston25news.com/arc/outboundfeeds/rss/?outputType=xml"
+  },
+  {
+   "name": "CBS On the Road",
+   "group": "national",
+   "region": "national",
+   "url": "https://news.google.com/rss/search?q=%22On+the+Road%22+cbsnews+when:3d&hl=en-US&gl=US&ceid=US:en"
   }
  ],
  "towns": [
