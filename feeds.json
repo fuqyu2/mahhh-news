@@ -55,12 +55,6 @@
    "fresh_days": 7
   },
   {
-   "name": "National heartwarming",
-   "group": "national",
-   "region": "national",
-   "url": "https://news.google.com/rss/search?q=(heartwarming+OR+reunited+OR+%22pays+it+forward%22+OR+%22hometown+hero%22+OR+%22good+samaritan%22)+-NFL+-NBA+-celebrity+when:2d&hl=en-US&gl=US&ceid=US:en"
-  },
-  {
    "name": "National animal rescues",
    "group": "animal",
    "region": "national",
