@@ -106,7 +106,7 @@
    "name": "Turns 100",
    "group": "local",
    "region": "national",
-   "url": "https://news.google.com/rss/search?q=(%22100th+birthday%22+OR+%22turns+100%22+OR+%22celebrates+100%22)+when:2d&hl=en-US&gl=US&ceid=US:en"
+   "url": "https://news.google.com/rss/search?q=%22100th+birthday%22+when:2d&hl=en-US&gl=US&ceid=US:en"
   },
   {
    "name": "New England holiday cheer",
@@ -432,7 +432,15 @@
   "grand opening",
   "ribbon cutting",
   "comedy drama",
-  "sheriff"
+  "sheriff",
+  "100 years of",
+  "years of service",
+  "rebrand",
+  "construction",
+  "travel day",
+  "recording",
+  "church celebrates",
+  "@"
  ],
  "blocked_sites": [
   "bostonglobe.com",
@@ -707,6 +715,12 @@
   "Lea",
   "recognises",
   "neighbourhood",
-  "Mangeshkar"
+  "Mangeshkar",
+  "Bengaluru",
+  "Udupi",
+  "Zumarraga",
+  "Castle Drogo",
+  "Port Arthur",
+  "Legion Branch"
  ]
 }
