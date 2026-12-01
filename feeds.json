@@ -127,14 +127,6 @@
    "trusted": true,
    "fresh_days": 10,
    "url": "https://www.goodnewsnetwork.org/category/news/inspiring/heroes/feed/"
-  },
-  {
-   "name": "Optimist Daily",
-   "group": "local",
-   "region": "national",
-   "trusted": true,
-   "fresh_days": 7,
-   "url": "https://www.optimistdaily.com/feed/"
   }
  ],
  "towns": [
@@ -416,7 +408,22 @@
   "actor",
   "actress",
   "K-pop",
-  "bonus"
+  "bonus",
+  "stock",
+  "sells",
+  "podcast",
+  "transcript",
+  "laundry",
+  "appetite",
+  "Porsche",
+  "jpg",
+  "myths",
+  "pay less",
+  "gas leak",
+  "hoarding",
+  "metal trap",
+  "goodbye",
+  "trapped"
  ],
  "blocked_sites": [
   "bostonglobe.com",
@@ -677,6 +684,11 @@
   "Australia",
   "Canada",
   "Princess",
-  "Prince "
+  "Prince Harry",
+  "King Charles",
+  "Meghan",
+  "Rajasthan",
+  "Balmoral",
+  "royal"
  ]
 }
