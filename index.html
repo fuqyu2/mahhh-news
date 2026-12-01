@@ -315,7 +315,8 @@ $('#devRestart').addEventListener('click', () => startShow());
 $('#devRefresh').style.display = DEV ? 'flex' : 'none';
 const audio = $('#song'); audio.src = SONG.src;
 const scene = new Scene($('#c'), { onShowEnd: () => { audio.pause(); document.body.classList.remove('showing'); scene.landing(); scene.afterShow(); scene.startYear(scene.season || CAL.season, 0); scene.year0 = (scene.year0 + 3.93) % 4; solvedLabel(); go('home'); scene.camTo(scene.focusLand, 2.8); }, onCam: () => placeHot() });
-scene.dec = TODAY.slice(5, 7) === '12' || HASH === 'dec'; scene.dec1 = TODAY.slice(5) === '12-01' || HASH === 'dec';   // December: snowy daytime, blizzards, the igloo, the skating prize
+window.MUTE = true;   // no sounds on the page (the film keeps its own)
+scene.dec = TODAY.slice(5, 7) === '12' || HASH === 'dec'; scene.skOnly = scene.dec; scene.dec1 = TODAY.slice(5) === '12-01' || HASH === 'dec';   // December: snowy daytime, blizzards, the igloo, the skating prize
 Object.assign(scene, { season: CAL.season, holiday: CAL.holiday, birthday: CAL.birthday });
 if (!CAL.still) scene.startYear(CAL.season, nightNow());   // on the lawn a year goes by every minute, starting from her real season and time of day
 const HOT = { xw: '#bXw', news: '#bNews', film: '#bFilm' };
@@ -369,7 +370,7 @@ function startShow(fromSolve) {
   if (fromSolve) { $('#xw').classList.add('solved'); setTimeout(() => { $('#xw').classList.remove('solved'); begin(); }, 450); } else begin();
 }
 function startSkate(fromSolve) {
-  const run = () => { go('home'); audio.currentTime = 0; const p = audio.play(); if (p && p.catch) p.catch(() => {}); scene.startSkate(audio, () => { audio.pause(); solvedLabel(); }); };
+  const run = () => { go('home'); scene.startSkate(null, () => { solvedLabel(); }); };
   if (fromSolve) { $('#xw').classList.add('solved'); setTimeout(() => { $('#xw').classList.remove('solved'); run(); }, 450); } else run();
 }
 function endShow() { audio.pause(); document.body.classList.remove('showing'); $('#endbar').style.display = 'none'; $('#playShow').style.display = 'none'; scene.landing(); solvedLabel(); go('home'); }

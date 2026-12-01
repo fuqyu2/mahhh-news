@@ -534,7 +534,7 @@
   // sounds made on the spot (no files): a pop, a whoosh, a boing, the cupola bell, a purr, a party horn
   const SFX = (() => {
     let ac = null;
-    const ctx = () => { if (!ac) { const AC = G.AudioContext || G.webkitAudioContext; if (!AC) return null; try { ac = new AC(); } catch (e) { return null; } } if (ac.state === 'suspended') ac.resume(); return ac; };
+    const ctx = () => { if (G.MUTE) return null; if (!ac) { const AC = G.AudioContext || G.webkitAudioContext; if (!AC) return null; try { ac = new AC(); } catch (e) { return null; } } if (ac.state === 'suspended') ac.resume(); return ac; };
     const tone = (type, f0, f1, dur, vol, at = 0) => { const a = ctx(); if (!a) return; const t = a.currentTime + at, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.05); };
     const noise = (dur, f0, f1, vol, type = 'bandpass') => { const a = ctx(); if (!a) return null; const t = a.currentTime, n = Math.round(a.sampleRate * dur), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
       const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); src.buffer = b; f.type = type; f.Q.value = 0.8; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
@@ -603,7 +603,7 @@
   const warmVoices = () => { for (const v of (LN().carlos || [])) if (v && v.sfx) { try { SFX.load(v.sfx); } catch (e) { } } };
   const VO = {};   // tapping you, Carlos or a cat plays their recordings in turn (voices.js lists them)
   const LN = () => G.LINES || {};
-  P.bubble = function (who, text, dur) { const E = this; if (!text) return; E.bubs = E.bubs || {}; const now = E.clock || 0, d = Math.max(4, dur || 0, 1.8 + text.length * 0.075), start = Math.max(now, (E.bubEnd || 0) + 1);
+  P.bubble = function (who, text, dur) { const E = this; if (!text || E.skOnly) return; E.bubs = E.bubs || {}; const now = E.clock || 0, d = Math.max(4, dur || 0, 1.8 + text.length * 0.075), start = Math.max(now, (E.bubEnd || 0) + 1);
     if (start - now > 6) return;   // too much backed up: drop the line rather than make her wait
     E.bubs[who + '#' + start.toFixed(2)] = { who, text, t0: start, dur: d }; E.bubEnd = start + d; };
   P.say = function (who) { const list = LN()[who]; if (!Array.isArray(list) || !list.length) return false; const i = (VO[who] = ((VO[who] === undefined ? -1 : VO[who]) + 1) % list.length), it = list[i];
@@ -635,6 +635,7 @@
   // a tap at world (wx, wy): starts that character's trick; returns 'xw' when the banner or Mom's newspaper was tapped
   P.tapAt = function (wx, wy) {
     const E = this; if (E.mode !== 'landing' || !E.ready || E.intro) return null;
+    if (E.skOnly && !E.skate) { const hit = E.rinkTap(wx, wy); if (hit) return hit; }
     const t = E.clock || 0, R = E.react;
     if (E.birthday && Math.abs(wx - CAKE[0]) < 46 && wy > CAKE[1] - 72 && wy < CAKE[1] + 6) { E.blowCake(t); return 'cake'; }
     for (const id of ['news', 'film']) { const b = E.propBox(id); if (wx > b.x && wx < b.x + b.w && wy > b.y && wy < b.y + b.h) { E.lastTap = t;
@@ -652,6 +653,7 @@
     if (!who) { const [bx, by, bw, bh] = E.bnRect || [-9e9, 0, 0, 0]; if (wx > bx - 20 && wx < bx + bw + 20 && wy > by - 20 && wy < by + bh + 24) return 'xw'; if (wx > 744 && wx < 856 && wy > 20 && wy < 172) who = 'bell'; }
     if (!who) return null;
     if (who === 'paper') return 'xw';
+    if (E.skOnly) return null;   // December: the characters are out skating; only a tap on a skater does anything
     if (who === 'cup') who = 'mom'; if (who === 'cupB') who = 'carlos';
     if (CATS.includes(who) && E.heads && E.heads[who]) { E.heads[who].meow = t + 0.05; E.heads[who].shut = t + 1.1; SFX.meow(who); { const q = E.headPos(who); for (let i = 0; i < 4; i++) E.fx.push({ k: 'heart', x: q[0] + (Math.random() - 0.5) * 50, y: q[1] - 30 - i * 14, s: 10 + Math.random() * 7, c: i % 2 ? '#e2536b' : '#f08fa6', ph: Math.random() * 6, t0: t + i * 0.12, life: 1.6 }); } if (E.beardOn === who) { const q = E.headPos(who); E.dropBeard(q[0], q[1]); }   // a meow face; the beard falls off
       if (E.cat2[who]) return who; const k = ((E.catTaps[who] = (E.catTaps[who] || 0) + 1) - 1) % 4; if (k && !R[who]) { E.cat2[who] = { t0: t, kind: TRICKS[who][k - 1] }; return who; } }   // each cat has three tricks, one per tap
@@ -1158,6 +1160,57 @@
     for (let i = 0; i < n; i++) { const k = clamp((t - S.cards - i * 0.22) / 0.35, 0, 1); if (k <= 0) continue; const x = x0 + ww * (0.18 + 0.64 * i / (n - 1)), h = 70 * sc, w = 96 * sc, y = yb - h * ease(k) - 10 * sc;
       c.save(); c.translate(x, y); c.rotate((i - 2) * 0.05); c.fillStyle = '#fffdf6'; c.strokeStyle = INK; c.lineWidth = 3 * sc; c.beginPath(); c.roundRect ? c.roundRect(-w / 2, -h / 2, w, h, 8 * sc) : c.rect(-w / 2, -h / 2, w, h); c.fill(); c.stroke();
       c.fillStyle = '#1f4e8c'; c.font = `bold ${38 * sc}px "Patrick Hand", "Comic Sans MS", cursive`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('10.0', 0, 2 * sc); c.restore(); } };
+  // ---- December rink: everyone skates on the frozen pond all day; tap a skater and down they go
+  const RINK = { x0: 300, x1: 1080, y0: 712, y1: 840 };
+  P.rinkInit = function () { const E = this; if (E.rink) return; const t = E.clock || 0;
+    const mk = (id, rig, s, kind, sp, ph) => ({ id, a: id === 'kiki' ? E.kiki : CATS.includes(id) ? E[id] : E.actor(rig, 600, 760, s), s, kind, sp, ph, cat: CATS.includes(id) || id === 'kiki', trail: [], fall: null, trick: null, nextTrick: t + 3 + Math.random() * 6, px: 600, py: 760 });
+    E.rink = [mk('mom', 'momShow', 0.4, 'grace', 0.42, 0), mk('carlos', 'carlos', 0.66, 'grace', 0.42, 0.35), mk('matt', 'mattStand', 0.4, 'wobbly', 0.5, 2.1),
+      mk('kiki', null, 0.33, 'cat', 0.62, 3.3), mk('tux', null, 0.3, 'cat', 0.7, 4.2), mk('floofy', null, 0.3, 'cat', 0.66, 5.0), mk('spidey', null, 0.3, 'cat', 0.74, 5.9)];
+    for (const w of ['matt', 'carlos', 'mom']) E[w].vis = false; };
+  P.rinkPath = function (k, u) { // each skater draws their own loop on the ice: big ovals, figure-eights, a chain of cats
+    const cx = (RINK.x0 + RINK.x1) / 2, cy = (RINK.y0 + RINK.y1) / 2, rx = (RINK.x1 - RINK.x0) / 2, ry = (RINK.y1 - RINK.y0) / 2, w = u * k.sp + k.ph;
+    if (k.id === 'mom') return [cx + rx * 0.62 * Math.sin(w), cy + ry * 0.55 * Math.cos(w)];
+    if (k.id === 'carlos') return [cx + rx * 0.62 * Math.sin(w) + 62, cy + ry * 0.55 * Math.cos(w) + 6];   // skates beside Mom, a pair
+    if (k.id === 'matt') return [cx - rx * 0.2 + rx * 0.7 * Math.sin(w), cy + ry * 0.8 * Math.sin(2 * w) * 0.6];   // figure-eights, more or less
+    const lead = u * 0.66 + 4.2, lag = { kiki: 0, tux: 0.55, floofy: 1.1, spidey: 1.65 }[k.id]; const w2 = lead - lag;   // the cats skate in a conga line
+    return [cx + rx * 0.85 * Math.sin(w2), cy + ry * 0.85 * Math.sin(2 * w2) * 0.7]; };
+  P.rinkTap = function (wx, wy) { const E = this; if (!E.rink) return null; const t = E.clock || 0;
+    for (const k of E.rink) { const a = k.a; if (!a || k.fall) continue; const s = a.s, hit = E.hitActor(a, wx, wy) || Math.hypot(wx - a.x, wy - (a.y + a.oy - (k.cat ? 50 : 110) * s / 0.45)) < (k.cat ? 42 : 58);
+      if (hit) { k.fall = { t0: t, dir: Math.random() < 0.5 ? -1 : 1, x0: a.x, y0: a.y, kind: ['flop', 'windmill', 'spinout'][Math.floor(Math.random() * 3)] }; k.trick = null; return 'skater'; } }
+    return null; };
+  P.updRink = function (t) { const E = this; E.rinkInit(); for (const w of ['matt', 'carlos', 'mom']) E[w].vis = false; E.epNext = t + 999; E.catNext = t + 999; E.kikiNext = t + 999; E.ep = null; E.cat2 = {}; E.kikiAuto = null; E.kikiLap = false;
+    for (const k of E.rink) { const a = k.a, s0 = k.s; a.rot = 0; a.oy = 0; a.sy = 1; a.vis = true; if (k.cat) { a.pose = 'stand'; a.kids[k.id + 'Head'] = 0; a.kids[k.id + 'Tail'] = 0; } else a.kids = {};
+      const p = E.rinkPath(k, t), p2 = E.rinkPath(k, t + 0.05), dx = p2[0] - p[0], dy = p2[1] - p[1]; let x = p[0], y = p[1];
+      const facing = dx >= 0 ? 1 : -1; a.sx = k.cat ? -facing * (CATGEO[k.id] ? CATGEO[k.id][1] : 1) : facing; a.s = s0 * (0.92 + 0.18 * (y - RINK.y0) / (RINK.y1 - RINK.y0));
+      const push = Math.sin(t * (k.cat ? 9 : 5.5) + k.ph * 3);   // the stride: lean into each push
+      a.rot = (k.cat ? 0.06 : 0.07) * push + 0.25 * dy * facing;
+      // tricks every few seconds, each skater their own
+      if (!k.trick && !k.fall && t > k.nextTrick) { const pool = k.cat ? (k.id === 'floofy' ? ['belly', 'belly', 'spin'] : k.id === 'spidey' ? ['hop', 'spin', 'tail'] : ['spin', 'hop', 'belly']) : k.kind === 'wobbly' ? ['wobble', 'wobble', 'spin', 'jump'] : ['spin', 'spiral', 'twizzle']; k.trick = { kind: pool[Math.floor(Math.random() * pool.length)], t0: t }; }
+      if (k.trick) { const u = t - k.trick.t0, K = k.trick.kind, D = { spin: 1.8, hop: 0.9, belly: 2.2, tail: 1.6, wobble: 2.4, jump: 1.3, spiral: 2.4, twizzle: 1.6 }[K];
+        if (u > D) { k.trick = null; k.nextTrick = t + 3 + Math.random() * 7; }
+        else if (K === 'spin' || K === 'twizzle') { const ang = u * (K === 'spin' ? 16 : 22) * Math.sin(Math.PI * u / D) + u * 4; a.sx = Math.sign(Math.cos(ang)) * Math.max(0.2, Math.abs(Math.cos(ang))) * (k.cat ? -1 : 1); a.rot = 0; if (!k.cat) k.arms = 1.7; }
+        else if (K === 'hop' || K === 'jump') { const j = Math.sin(Math.PI * u / D); a.oy = -j * (K === 'jump' ? 120 : 60) * s0 / 0.45; if (K === 'jump') { const ang = (u / D) * TAU * 2; a.sx = Math.sign(Math.cos(ang)) * Math.max(0.2, Math.abs(Math.cos(ang))); } a.rot = 0; }
+        else if (K === 'belly') { a.pose = 'loaf'; a.rot = Math.sin(u * 3) * 0.3; x += facing * 30 * Math.sin(Math.PI * u / D); a.sy = 0.9; }   // a belly slide
+        else if (K === 'tail') { a.kids[k.id + 'Tail'] = Math.sin(u * 14) * 0.6; a.rot = 0.2 * Math.sin(u * 7); }
+        else if (K === 'spiral') { a.rot = facing * 0.5 * Math.sin(Math.PI * u / D); k.arms = 1.3; }
+        else if (K === 'wobble') { const w = Math.sin(u * 11) * Math.sin(Math.PI * u / D); a.rot = 0.42 * w; k.arms = 1 + 0.9 * Math.sin(u * 16); a.oy = -Math.abs(Math.sin(u * 9)) * 6; } }   // Matt, windmilling, nearly
+      if (k.fall) { const u = t - k.fall.t0, F = k.fall, d = F.dir;
+        if (u > 3.2) { k.fall = null; k.nextTrick = t + 2; }
+        else if (u < 0.45) { const e = u / 0.45; a.rot = d * (F.kind === 'windmill' ? 0.4 * Math.sin(u * 30) : 0) + d * 1.4 * e * e; k.arms = F.kind === 'windmill' ? 1 + Math.sin(u * 40) : 1.8; a.oy = -Math.sin(Math.PI * e) * 30; x = F.x0 + d * 30 * e; y = F.y0; if (F.kind === 'spinout') { const ang = e * TAU * 1.5; a.sx = Math.sign(Math.cos(ang)) * Math.max(0.2, Math.abs(Math.cos(ang))); } }
+        else if (u < 2.2) { const e = (u - 0.45) / 1.75, sl = 1 - Math.pow(1 - Math.min(1, e * 2), 2); a.rot = d * 1.45 + Math.sin(u * 5) * 0.05 * (1 - e); x = F.x0 + d * (30 + 70 * sl); y = F.y0 + 6; a.oy = 8 * (k.cat ? 0.5 : 1); a.sy = 0.96; k.arms = 0.2 + 0.4 * Math.abs(Math.sin(u * 3)); if (k.cat) a.pose = 'loaf'; F.x1 = x;
+          if (!F.stars) F.stars = 1; }
+        else { const e = (u - 2.2) / 1.0, up = ease(Math.min(1, e)); x = (F.x1 || F.x0); y = F.y0 + 6 * (1 - up); a.rot = d * 1.45 * (1 - up) + (up > 0.6 ? Math.sin(u * 18) * 0.12 * (1 - e) : 0); a.oy = -Math.sin(Math.PI * up) * 18; k.arms = 1.3 * up; }   // up again, a little wobbly
+        k.px = x; k.py = y; }
+      else if (k.back) { const b = clamp((t - k.back) / 1.2, 0, 1); x = lerp(k.px, x, ease(b)); y = lerp(k.py, y, ease(b)); if (b >= 1) k.back = 0; }
+      if (k.fall && t - k.fall.t0 > 3.1) k.back = t;
+      a.x = x; a.y = y; if (!k.fall && !k.back) { k.px = x; k.py = y; }
+      if (!k.cat) { const up = k.arms === undefined ? 1 : k.arms; if (k.id === 'mom') { a.kids.momArmL = -0.17 + 1.63 * up; a.kids.momArmUp = 2.83 - 1.7 * up; } else if (k.id === 'matt') { a.kids.mattArmL = -1.1 * up; a.kids.mattArm = 1.1 * up; } k.arms = undefined; }
+      k.trail.push([a.x, a.y + 2]); if (k.trail.length > 26) k.trail.shift(); } };
+  P.drawRink = function (c, t) { const E = this; if (!E.rink) return;
+    c.save(); c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineCap = 'round'; c.lineWidth = 2.5; for (const k of E.rink) { c.beginPath(); k.trail.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.stroke(); } c.restore();
+    for (const k of E.rink.filter((q) => !q.cat).sort((p, q) => p.a.y - q.a.y)) E.drawActor(c, k.a);
+    for (const k of E.rink) if (k.fall) { const u = t - k.fall.t0; if (u > 0.5 && u < 2.6) { const a = k.a, q = [a.x - k.fall.dir * (k.cat ? 14 : 38), a.y - (k.cat ? 26 : 40)]; c.save(); c.fillStyle = '#f6c95a'; c.strokeStyle = INK; c.lineWidth = 1.5;   // little stars round the head
+        for (let i = 0; i < 3; i++) { const an = u * 4 + i * TAU / 3, sx = q[0] + Math.cos(an) * 22, sy = q[1] + Math.sin(an) * 7; c.beginPath(); for (let j = 0; j < 10; j++) { const r = j % 2 ? 3 : 7, b = j * Math.PI / 5 - Math.PI / 2; c.lineTo(sx + Math.cos(b) * r, sy + Math.sin(b) * r); } c.closePath(); c.fill(); c.stroke(); } c.restore(); } } };
   P.drawTowel = function (c) { const x0 = 560, x1 = 806, y0 = 1192, y1 = 1250, sk = 18; c.save(); c.lineJoin = 'round';
     const q = (u, v) => [lerp(x0 + sk, x0, v) + (x1 - x0 - 0) * u + (v ? 0 : -sk * u * 0), lerp(y0, y1, v) + Math.sin(u * 7) * 2];
     const cols = ['#e2536b', '#fffaf0', '#3f8db0', '#fffaf0', '#f6c95a', '#fffaf0', '#e2536b', '#fffaf0', '#3f8db0'];
@@ -1166,7 +1219,7 @@
     c.globalAlpha = 0.18; c.fillStyle = '#000'; c.beginPath(); c.ellipse((x0 + x1) / 2, y1 + 6, (x1 - x0) / 2, 7, 0, 0, TAU); c.fill(); c.restore(); };
   P.drawLanding = function (c) {
     const E = this;
-    E.drawBanner(c, E.clock); E.drawSeason(c, E.clock); E.drawExtras(c, E.clock); E.drawProps(c, E.clock); E.drawTowel(c); if (E.dec) { E.drawLights(c, E.clock); E.drawIgloo(c, E.clock); } if (E.skate) { E.updSkate(E.clock); if (E.skate) E.drawSkate(c, E.clock); } if (E.kEat && E.kEat.plate) { const fc = E.kEat.face; E.kEat.face = 0; E.drawKEat(c, E.clock); E.kEat.face = fc; }
+    E.drawBanner(c, E.clock); E.drawSeason(c, E.clock); E.drawExtras(c, E.clock); E.drawProps(c, E.clock); if (!E.skOnly) E.drawTowel(c); if (E.dec) { E.drawLights(c, E.clock); E.drawIgloo(c, E.clock); } if (E.skOnly && !E.skate) { E.updRink(E.clock); E.drawRink(c, E.clock); } if (E.skate) { E.updSkate(E.clock); if (E.skate) E.drawSkate(c, E.clock); } if (E.kEat && E.kEat.plate) { const fc = E.kEat.face; E.kEat.face = 0; E.drawKEat(c, E.clock); E.kEat.face = fc; }
     const front = (a) => a.y > 1040 || (a === E.spidey && a.chute > 0);
     for (const a of [E.spidey, E.floofy, E.tux]) if (!front(a)) E.drawActor(c, a);
     for (const lf of E.leaves) E.drawBit(c, lf);
@@ -1176,7 +1229,7 @@
     E.drawActor(c, E.kiki); if (E.kEat && E.kEat.face) { const pl = E.kEat.plate; E.kEat.plate = null; E.drawKEat(c, E.clock); E.kEat.plate = pl; }
     E.drawActor(c, E.mattNow()); E.drawGag(c, E.clock);
     for (const a of [E.spidey, E.floofy, E.tux]) if (front(a)) { E.drawActor(c, a); if (a.chute > 0) E.drawChute(c, a); }
-    E.drawBirds(c, E.clock); E.drawEp(c, E.clock); if (!E.skate) E.drawBlizzard(c, E.clock); E.drawBubbles(c, E.clock); E.drawCards(c, E.clock);
+    E.drawBirds(c, E.clock); E.drawEp(c, E.clock); if (!E.skate && !E.skOnly) E.drawBlizzard(c, E.clock); E.drawBubbles(c, E.clock); E.drawCards(c, E.clock);
     if (E.confetti && E.confetti.length) { const dt = E.dt || 0.016, t = E.clock; c.save(); for (const f of E.confetti) { if (f.y < f.gy) { f.y += f.vy * dt; f.x += Math.sin(t * 3 + f.ph) * 40 * dt; } else f.rest += dt; c.globalAlpha = clamp(2.5 - f.rest, 0, 1); c.fillStyle = f.col; c.save(); c.translate(f.x, f.y); c.rotate(f.y < f.gy ? t * 5 + f.ph : f.ph); c.fillRect(-7, -4, 14, 8); c.restore(); } c.restore(); E.confetti = E.confetti.filter((f) => f.rest < 2.5); }
   };
   P.drawSprite = function (c, id, x, y, s, r) { const sp = this.sp[id]; if (!sp) return; c.save(); c.translate(x, y); c.rotate(r || 0); c.scale(s, s); c.drawImage(sp.img, -sp.w / 2, -sp.h / 2); c.restore(); };
