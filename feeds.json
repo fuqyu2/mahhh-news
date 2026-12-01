@@ -109,40 +109,32 @@
    "url": "https://news.google.com/rss/search?q=%22On+the+Road%22+cbsnews+when:3d&hl=en-US&gl=US&ceid=US:en"
   },
   {
-   "name": "Turns 100 / milestones",
+   "name": "Turns 100",
    "group": "local",
-   "url": "https://news.google.com/rss/search?q=(%22100th+birthday%22+OR+%22turns+100%22+OR+%2250th+anniversary%22+OR+%22married+70+years%22)+when:2d&hl=en-US&gl=US&ceid=US:en",
-   "region": "national"
+   "region": "national",
+   "url": "https://news.google.com/rss/search?q=(%22100th+birthday%22+OR+%22turns+100%22+OR+%22celebrates+100%22)+when:2d&hl=en-US&gl=US&ceid=US:en"
   },
   {
-   "name": "Reunions",
+   "name": "New England holiday cheer",
    "group": "local",
-   "url": "https://news.google.com/rss/search?q=(reunited+OR+reunion)+(dog+OR+cat+OR+family+OR+veteran+OR+%22after+decades%22)+when:2d&hl=en-US&gl=US&ceid=US:en",
-   "region": "national"
+   "region": "local",
+   "url": "https://news.google.com/rss/search?q=(Massachusetts+OR+%22New+Hampshire%22+OR+%22Cape+Cod%22+OR+%22North+Shore%22)+(%22tree+lighting%22+OR+%22holiday+parade%22+OR+%22toy+drive%22+OR+%22Christmas+market%22+OR+%22Santa%22)+when:2d&hl=en-US&gl=US&ceid=US:en"
   },
   {
-   "name": "Kindness",
+   "name": "GNN heroes",
    "group": "local",
-   "url": "https://news.google.com/rss/search?q=(%22act+of+kindness%22+OR+%22pays+it+forward%22+OR+%22surprised+with%22+OR+%22heartwarming%22)+when:2d&hl=en-US&gl=US&ceid=US:en",
-   "region": "national"
+   "region": "national",
+   "trusted": true,
+   "fresh_days": 10,
+   "url": "https://www.goodnewsnetwork.org/category/news/inspiring/heroes/feed/"
   },
   {
-   "name": "Holiday cheer",
+   "name": "Optimist Daily",
    "group": "local",
-   "url": "https://news.google.com/rss/search?q=(holiday+OR+Christmas)+(%22lights+display%22+OR+toy+drive+OR+%22Santa+visits%22+OR+parade+OR+volunteers)+when:2d&hl=en-US&gl=US&ceid=US:en",
-   "region": "national"
-  },
-  {
-   "name": "Record & wonder",
-   "group": "animal",
-   "url": "https://news.google.com/rss/search?q=(%22world+record%22+OR+%22first+ever%22+OR+%22rare+sighting%22+OR+%22baby+animal%22+OR+zoo+welcomes)+when:2d&hl=en-US&gl=US&ceid=US:en",
-   "region": "national"
-  },
-  {
-   "name": "New England cheer",
-   "group": "local",
-   "url": "https://news.google.com/rss/search?q=(%22New+Hampshire%22+OR+Maine+OR+%22Cape+Cod%22+OR+%22North+Shore%22)+(festival+OR+holiday+OR+celebrates+OR+rescued+OR+heartwarming)+when:2d&hl=en-US&gl=US&ceid=US:en",
-   "region": "local"
+   "region": "national",
+   "trusted": true,
+   "fresh_days": 7,
+   "url": "https://www.optimistdaily.com/feed/"
   }
  ],
  "towns": [
@@ -409,7 +401,22 @@
   "barcelona",
   "la liga",
   "premier league",
-  "soccer club"
+  "soccer club",
+  "Dear Abby",
+  "sad ending",
+  "prices",
+  "Player of the Week",
+  "ordeal",
+  "cast of",
+  "lacrosse",
+  "Spears",
+  "Kardashian",
+  "studio to record",
+  "documentary",
+  "actor",
+  "actress",
+  "K-pop",
+  "bonus"
  ],
  "blocked_sites": [
   "bostonglobe.com",
@@ -648,6 +655,28 @@
   "tanzania",
   "south africa",
   "bangladesh",
-  "nepal"
+  "nepal",
+  "Mallorca",
+  "Southend",
+  "Kibungan",
+  "Philippines",
+  "Korea",
+  "Korean",
+  "Filipino",
+  "Antwerp",
+  "Kenya",
+  "Uganda",
+  "India",
+  "Nigeria",
+  "UK",
+  "Britain",
+  "British",
+  "England",
+  "Scotland",
+  "Ireland",
+  "Australia",
+  "Canada",
+  "Princess",
+  "Prince "
  ]
 }
