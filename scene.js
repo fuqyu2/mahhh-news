@@ -1170,11 +1170,12 @@
     for (const w of ['matt', 'carlos', 'mom']) E[w].vis = false; };
   P.rinkPath = function (k, u) { // each skater's loop: the pair's big oval (backwards for part of it), Matt's figure-eights, the cats' conga line
     const cx = (RINK.x0 + RINK.x1) / 2, cy = (RINK.y0 + RINK.y1) / 2, rx = (RINK.x1 - RINK.x0) / 2, ry = (RINK.y1 - RINK.y0) / 2, surge = 0.09 * Math.sin(u * (k.cat ? 7 : 3.2) + k.ph), w = u * k.sp + k.ph + surge;   // speed surges with each push
-    if (k.id === 'mom') return [cx + rx * 0.66 * Math.sin(w), cy + ry * 0.6 * Math.cos(w)];
-    if (k.id === 'carlos') { const n = [Math.cos(w), -Math.sin(w)]; return [cx + rx * 0.66 * Math.sin(w) + 64 * Math.abs(n[0]) + 20, cy + ry * 0.6 * Math.cos(w) + 8]; }
-    if (k.id === 'matt') return [cx + rx * 0.62 * Math.sin(w), cy + ry * 0.75 * Math.sin(2 * w)];
-    const lag = { kiki: 0, tux: 0.5, floofy: 1.0, spidey: 1.5 }[k.id], w2 = u * 0.62 + 4.2 - lag + surge * 0.5;
-    return [cx - rx * 0.1 + rx * 0.8 * Math.sin(w2), cy + ry * 0.8 * Math.sin(2 * w2) * 0.75]; };
+    // people keep to the right of the pond, the cats to their own loop on the left, so nobody skates over anybody
+    if (k.id === 'mom') return [800 + 175 * Math.sin(w), cy + ry * 0.6 * Math.cos(w)];
+    if (k.id === 'carlos') return [800 + 175 * Math.sin(w) + 70, cy + ry * 0.6 * Math.cos(w) + 8];
+    if (k.id === 'matt') return [820 + 190 * Math.sin(w), cy + ry * 0.75 * Math.sin(2 * w)];
+    const lag = { kiki: 0, tux: 0.85, floofy: 1.7, spidey: 2.55 }[k.id], w2 = u * 0.7 + 4.2 - lag + surge * 0.5;
+    return [425 + 85 * Math.sin(w2), cy + ry * 0.7 * Math.cos(w2)]; };
   P.rinkTap = function (wx, wy) { const E = this; if (!E.rink || (E.rinkOpen && E.clock - E.rinkOpen < 11)) return null; const t = E.clock || 0;
     for (const k of E.rink) { const a = k.a; if (!a || k.fall) continue; const s = a.s, hit = E.hitActor(a, wx, wy) || Math.hypot(wx - a.x, wy - (a.y + a.oy - (k.cat ? 50 : 110) * s / 0.45)) < (k.cat ? 42 : 58);
       if (hit) { k.fall = { t0: t, dir: Math.random() < 0.5 ? -1 : 1, x0: a.x, y0: a.y, kind: ['flop', 'windmill', 'spinout'][Math.floor(Math.random() * 3)] }; k.trick = null; return 'skater'; } }
@@ -1195,14 +1196,14 @@
       // the pair skate backwards for part of each lap
       if ((k.id === 'mom' || k.id === 'carlos') && Math.sin((t * k.sp + k.ph) * 0.5) > 0.55) facing = -facing;
       // ---- the opening: Matt alone on one leg, sweeping a circle; everybody else at the edge clapping
-      if (opening) { const SPOT = { mom: [410, 858], carlos: [476, 864], kiki: [548, 868], tux: [880, 866], floofy: [930, 868], spidey: [980, 866] };
+      if (opening) { const SPOT = { mom: [380, 858], carlos: [446, 864], kiki: [586, 870], tux: [640, 870], floofy: [690, 870], spidey: [736, 868] };
         const OP = O < 0 ? 0 : O, gl = ease(clamp(OP / 1.6, 0, 1));
-        if (k.id === 'matt') { const C = [800, 772], ang = clamp((OP - 1.6) / 7, 0, 1) * TAU * 1.15 - Math.PI / 2;
+        if (k.id === 'matt') { const C = [870, 768], ang = clamp((OP - 1.6) / 7, 0, 1) * TAU * 1.15 - Math.PI / 2;
           if (OP < 1.6) { x = lerp(330, C[0], gl); y = lerp(840, C[1] + 44, gl); facing = 1; }
           else if (OP < 8.6) { x = C[0] + 150 * Math.cos(ang); y = C[1] + 44 * Math.sin(ang) + 44 * 0; facing = -Math.sin(ang) >= 0 ? 1 : -1; leg = ease(clamp((OP - 1.6) / 0.8, 0, 1)) * (OP > 7.8 ? 1 - (OP - 7.8) / 0.8 : 1); lean = 0.22 * leg; arms = 1.5; }
           else if (OP < 10) { x = C[0] + 150 * Math.cos(TAU * 1.15 - Math.PI / 2); y = C[1] + 44 * Math.sin(TAU * 1.15 - Math.PI / 2); facing = 1; const b = Math.sin(Math.PI * clamp((OP - 8.6) / 1.2, 0, 1)); lean = 0; a.rot = 0.5 * b; arms = 1.5 - 1.2 * b; }   // the bow
           else { const e = ease((OP - 10) / 1.5); x = lerp(C[0] + 150 * Math.cos(TAU * 1.15 - Math.PI / 2), p[0], e); y = lerp(C[1] + 44 * Math.sin(TAU * 1.15 - Math.PI / 2), p[1], e); } }
-        else { const sp = SPOT[k.id]; if (OP < 10) { x = lerp(p[0], sp[0], gl); y = lerp(p[1], sp[1], gl); facing = sp[0] < 800 ? 1 : -1;
+        else { const sp = SPOT[k.id]; if (OP < 10) { x = lerp(p[0], sp[0], gl); y = lerp(p[1], sp[1], gl); facing = sp[0] < 870 ? 1 : -1;
             if (OP > 1.6) { const cl = Math.abs(Math.sin(OP * 9 + k.ph)); if (k.cat) { a.pose = null; a.oy = -cl * 6; a.kids[k.id + 'Head'] = 0.12 * Math.sin(OP * 9 + k.ph); a.kids[k.id + 'Tail'] = 0.4 * Math.sin(OP * 5); } else { arms = 0.9 + 0.6 * cl; a.oy = -cl * 4; } } }   // clapping along
           else { const e = ease((OP - 10) / 1.5); x = lerp(sp[0], p[0], e); y = lerp(sp[1], p[1], e); } }
         a.sx = k.cat ? -facing * CATGEO[k.id][1] : facing; }
