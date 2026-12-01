@@ -237,7 +237,6 @@ body.showing #showBack{display:block}
 <script src="news.js"></script>
 <script src="song.js"></script>
 <script src="lines.js"></script>
-<script src="puzzle.js"></script>
 <script>
 const $ = (s) => document.querySelector(s);
 const Q = new URLSearchParams(location.search); const HASH = location.hash.replace('#', '');
@@ -278,7 +277,8 @@ function lovePop(next) {
 const TOUR = { heads: [], special: false };
 function buildTour() { if (!window.LINES) return; const L = [{ who: 'matt', text: 'Ma! Welcome to your website!' }, { who: 'carlos', on: 'news', text: 'Your paper got bigger. It even reads to you.' }];
   if (TOUR.heads[0]) L.push({ who: 'matt', on: 'news', text: 'In today\u2019s paper: ' + TOUR.heads[0] });
-  L.push({ who: 'matt', on: 'xw', text: TOUR.special ? 'I updated the crossword. It\u2019s a Carlos, Matt and cats challenge!' : 'Finish the crossword, win a rock show.' });
+  L.push({ who: 'matt', on: 'xw', text: TOUR.special ? 'I updated the crossword. It\u2019s a Carlos, Matt and cats challenge!' : scene.dec ? 'Finish the crossword, win a skating show.' : 'Finish the crossword, win a rock show.' });
+  if (scene.dec1) { L.push({ who: 'matt', text: 'First of December. Do we really have to put up with the decorations already?' }); L.push({ who: 'carlos', text: 'I think they\u2019re nice.' }); }
   let at = 0.3; for (const x of L) { x.at = at; at += Math.max(5.3, 1.8 + x.text.length * 0.075 + 1.1); } LINES.tour = L; LINES.tourEnd = at; }   // each bubble gets its full reading time
 async function todaysPuzzle() {
   const stones = { data: window.XWDATA, key: 'xwStones', title: 'The Rolling Stones Crossword' };
@@ -315,6 +315,7 @@ $('#devRestart').addEventListener('click', () => startShow());
 $('#devRefresh').style.display = DEV ? 'flex' : 'none';
 const audio = $('#song'); audio.src = SONG.src;
 const scene = new Scene($('#c'), { onShowEnd: () => { audio.pause(); document.body.classList.remove('showing'); scene.landing(); scene.afterShow(); scene.startYear(scene.season || CAL.season, 0); scene.year0 = (scene.year0 + 3.93) % 4; solvedLabel(); go('home'); scene.camTo(scene.focusLand, 2.8); }, onCam: () => placeHot() });
+scene.dec = TODAY.slice(5, 7) === '12' || HASH === 'dec'; scene.dec1 = TODAY.slice(5) === '12-01' || HASH === 'dec';   // December: snowy daytime, blizzards, the igloo, the skating prize
 Object.assign(scene, { season: CAL.season, holiday: CAL.holiday, birthday: CAL.birthday });
 if (!CAL.still) scene.startYear(CAL.season, nightNow());   // on the lawn a year goes by every minute, starting from her real season and time of day
 const HOT = { xw: '#bXw', news: '#bNews', film: '#bFilm' };
@@ -335,7 +336,6 @@ function go(name) {
   if (name === 'home' || name === 'show') scene.run(); else scene.stop();
   if (name === 'xw') { XW.layout(); requestAnimationFrame(XW.layout); }
   if (name === 'news') openNews($('#news'));
-  if (name === 'puz') PUZZLE.open($('#puz'));
   fit();
 }
 function solvedLabel() { const s = XW && XW.solved(); scene.won = !!s; $('#bXw').textContent = s ? 'Watch the show again' : 'Do the crossword'; $('#bXw').classList.toggle('show', !!s); }
@@ -344,7 +344,7 @@ $('#c').addEventListener('pointerdown', (e) => {   // tapping someone in the dra
   if (screen !== 'home' || document.body.classList.contains('showing')) return;
   SFX.unlock(); const [wx, wy] = scene.toWorld(e.clientX, e.clientY);
   const hit = scene.tapAt(wx, wy);
-  if (hit === 'xw') $('#bXw').click(); else if (hit === 'puzzle') go('puz'); else if (hit === 'news') { store('newsRead', TODAY); scene.newsRead = true; go('news'); } else if (hit === 'film') { const a = document.createElement('a'); a.href = FILMPAGE; if (!LIVE) { a.target = '_blank'; a.rel = 'noopener'; } document.body.appendChild(a); a.click(); a.remove(); scene.tapeIn = null; }   // straight to the film page (it has a button back to the library)
+  if (hit === 'xw') $('#bXw').click(); else if (hit === 'news') { store('newsRead', TODAY); scene.newsRead = true; go('news'); } else if (hit === 'film') { const a = document.createElement('a'); a.href = FILMPAGE; if (!LIVE) { a.target = '_blank'; a.rel = 'noopener'; } document.body.appendChild(a); a.click(); a.remove(); scene.tapeIn = null; }   // straight to the film page (it has a button back to the library)
 });
 for (const [id, sel] of Object.entries(HOT)) {   // the drawn button sinks in while it is held
   const e = $(sel); e.addEventListener('pointerdown', () => { scene.pressed = id; });
@@ -353,13 +353,13 @@ for (const [id, sel] of Object.entries(HOT)) {   // the drawn button sinks in wh
 $('#bXw').addEventListener('click', () => { if (!XW) return; if (XW.solved()) startShow(); else go('xw'); });
 $('#xback').addEventListener('click', () => go('home'));
 $('#pback').addEventListener('click', () => go('home'));
-$('#puzAgain').addEventListener('click', () => PUZZLE.reset());
 $('#nback').addEventListener('click', () => { try { speechSynthesis.cancel(); } catch (e) { } go('home'); });
 $('#cluebtn').addEventListener('click', () => $('#clues').classList.toggle('open'));
 $('#clues').addEventListener('click', () => $('#clues').classList.remove('open'));
 
 // ---------- the show
 function startShow(fromSolve) {
+  if (scene.dec) return startSkate(fromSolve);   // December: the prize is a skating routine on the frozen pond
   $('#endbar').style.display = 'none'; $('#playShow').style.display = 'none';
   audio.currentTime = 0;
   const p = audio.play();
@@ -367,6 +367,10 @@ function startShow(fromSolve) {
   const begin = () => { document.body.classList.add('showing'); go('show'); scene.startShow(audio, SONG, { shuffle: plays > 0 || HASH === 'mix' }); fit(); };
   if (p && p.catch) p.catch(() => { audio.pause(); document.body.classList.add('showing'); go('show'); $('#playShow').style.display = 'flex'; });
   if (fromSolve) { $('#xw').classList.add('solved'); setTimeout(() => { $('#xw').classList.remove('solved'); begin(); }, 450); } else begin();
+}
+function startSkate(fromSolve) {
+  const run = () => { go('home'); audio.currentTime = 0; const p = audio.play(); if (p && p.catch) p.catch(() => {}); scene.startSkate(audio, () => { audio.pause(); solvedLabel(); }); };
+  if (fromSolve) { $('#xw').classList.add('solved'); setTimeout(() => { $('#xw').classList.remove('solved'); run(); }, 450); } else run();
 }
 function endShow() { audio.pause(); document.body.classList.remove('showing'); $('#endbar').style.display = 'none'; $('#playShow').style.display = 'none'; scene.landing(); solvedLabel(); go('home'); }
 $('#again').addEventListener('click', () => startShow());
@@ -415,7 +419,7 @@ setInterval(() => { const d = new Date(), h = d.getHours(); if (h !== lastHour) 
 // ---------- start
 document.querySelectorAll('.xdate').forEach((e) => { const d = new Date(); e.textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }); });
 todaysPuzzle().then((pz) => {
-  TOUR.special = !!(pz.data && pz.data.special); buildTour();
+  TOUR.special = !!(pz.data && pz.data.special && /Matt/.test(pz.data.title || '')); buildTour();
   $('#xtitle').textContent = pz.title; $('#xwteaser').textContent = 'Today\u2019s crossword: ' + pz.title;
   XW = mountCrossword({ data: pz.data, storageKey: pz.key, onWord: (w) => { const who = { TUX: 'tux', FLOOFY: 'floofy', SPIDEY: 'spidey' }[w.answer]; if (pz.data.special && who) catPop(who); }, onSolved: () => { if (pz.key === 'xwStones') store('xwStonesDay', TODAY); markSolved(); if (pz.data.special) lovePop(() => startShow(true)); else startShow(true); } });
   solvedLabel(); fit();

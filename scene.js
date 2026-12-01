@@ -8,7 +8,7 @@
   const SPRITES = ['mom', 'momHead', 'paper', 'matt', 'mattArm', 'mattStand', 'carlos', 'carlosL', 'carlosR', 'cup', 'kiki', 'kikiHead', 'kikiTail',
     'tux', 'tuxHead', 'tuxTail', 'floofy', 'floofyHead', 'floofyTail', 'spidey', 'spideyHead', 'spideyTail',
     'rkSinger', 'rkSingerArmL', 'rkSingerArmR', 'rkGuitar', 'rkGuitarArmL', 'rkGuitarArmR', 'rkBass', 'rkBassArmL', 'rkBassArmR', 'rkDrums', 'rkDrumsArmL', 'rkDrumsArmR',
-    'momBody', 'momArmL', 'momArmUp', 'mattArmL', 'momHood', 'momCoat', 'bflyW1', 'bflyW2', 'bflyW3', 'bflyW4', 'bflyB', 'kikiStand', 'kikiLoaf', 'tuxStand', 'tuxLoaf', 'floofyStand', 'floofyLoaf', 'spideyStand', 'spideyLoaf', 'drumKit', 'mic', 'leaf', 'leaf2', 'leaf3', 'bannerPlay', 'bannerWon', 'icNews', 'icPencil', 'icReel', 'icPlay', 'partyHat', 'wreath', 'cake', 'petal', 'petal2'];
+    'momBody', 'momArmL', 'momArmUp', 'mattArmL', 'momHood', 'momCoat', 'bflyW1', 'bflyW2', 'bflyW3', 'bflyW4', 'bflyB', 'kikiStand', 'kikiLoaf', 'tuxStand', 'tuxLoaf', 'floofyStand', 'floofyLoaf', 'spideyStand', 'spideyLoaf', 'drumKit', 'mic', 'leaf', 'leaf2', 'leaf3', 'bannerPlay', 'bannerSkate', 'bannerWon', 'icNews', 'icPencil', 'icReel', 'icPlay', 'partyHat', 'wreath', 'cake', 'petal', 'petal2'];
   const PIVOT = { carlosL: [1201, 788], carlosR: [1229, 788], momHead: [850, 712], mattArm: [624, 794], kikiTail: [813, 930], kikiHead: [850, 835], tuxTail: [332, 1085], tuxHead: [300, 1002], floofyTail: [1359, 1115], floofyHead: [1390, 1034], spideyTail: [1456, 961], spideyHead: [1480, 899],
     momArmL: [778, 748], momArmR: [922, 748], momArmUp: [922, 748], mattArmL: [494, 796], rkSingerArmL: [340, 650], rkSingerArmR: [460, 650],
     rkGuitarArmL: [338, 652], rkGuitarArmR: [462, 652], rkBassArmL: [336, 652], rkBassArmR: [464, 652], rkDrumsArmL: [338, 652], rkDrumsArmR: [462, 652] };
@@ -121,6 +121,7 @@
   P.startYear = function (season, night) { const i = Math.max(0, SEAS.indexOf(season)); this.year0 = night > 0.4 ? (i + 3 + 0.66) % 4 : i + 0.05; this.yearT0 = undefined; this.cycle = true; };
   P.yearState = function (t) {
     const E = this; if (E.yearT0 === undefined) E.yearT0 = t;
+    if (E.dec) return { Y: 0.2, i: 0, u: 0.2, a: 'winter', b: 'winter', blend: 0, w: { winter: 1, spring: 0, summer: 0, fall: 0 }, night: 0, sun: 0.4, moon: -9, glow: 0, rain: 0 };   // December: a snowy day all month
     const Y = (E.year0 + (t - E.yearT0) / 15) % 4, i = Math.floor(Y), u = Y - i, sm = (a, b) => { const v = clamp((u - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
     const a = SEAS[i], b = SEAS[(i + 1) % 4], blend = sm(0.2, 0.5), w = { winter: 0, spring: 0, summer: 0, fall: 0 }; w[a] += 1 - blend; w[b] += blend;
     return { Y, i, u, a, b, blend, w, night: 0.78 * sm(0.45, 0.57) * (1 - sm(0.9, 1)), sun: u < 0.52 ? u / 0.5 : u > 0.97 ? (u - 1) / 0.5 : -9, moon: u > 0.5 ? (u - 0.5) / 0.5 : -9,
@@ -636,7 +637,6 @@
     const E = this; if (E.mode !== 'landing' || !E.ready || E.intro) return null;
     const t = E.clock || 0, R = E.react;
     if (E.birthday && Math.abs(wx - CAKE[0]) < 46 && wy > CAKE[1] - 72 && wy < CAKE[1] + 6) { E.blowCake(t); return 'cake'; }
-    if (Math.abs(wx - PZB[0]) < 110 && wy > PZB[1] - 120 && wy < PZB[1] + 30) { E.lastTap = t; SFX.pop(); return 'puzzle'; }
     for (const id of ['news', 'film']) { const b = E.propBox(id); if (wx > b.x && wx < b.x + b.w && wy > b.y && wy < b.y + b.h) { E.lastTap = t;
       if (id === 'news' && E.paperCat) { E.paperCat = false; const k = E.cats.indexOf(E.tux); if (k >= 0) E.catHome[k] = [PROP.news[0] + 236, PROP.news[1] + 8]; if (E.heads.tux) E.heads.tux.meow = t; SFX.meow('tux'); return 'cat'; }
       if (id === 'film') { if (E.tapeIn) return null; E.tapeIn = { t0: t }; E.tapeClunk = 0; } return id; } }
@@ -717,7 +717,7 @@
     // Mom's crossword: a pencil tapping on it, a gold star once today's is done
     { const q = [E.paperA.x, E.paperA.y], tp = Math.abs(Math.sin(t * 5)) * (Math.floor(t / 3) % 2 ? 1 : 0), PA = E.pencilAt; E.pencilDraw = PA; c.save(); if (PA) c.globalAlpha = 0; c.translate(q[0] + 86, q[1] - 56 - tp * 9); c.rotate(0.7); c.scale(1.5, 1.5); box(-5, -34, 10, 50, '#f6c95a', 2); c.fillStyle = '#e9836f'; c.fillRect(-5, -40, 10, 8); c.strokeRect(-5, -40, 10, 8); c.fillStyle = '#e8cfa0'; c.beginPath(); c.moveTo(-5, 16); c.lineTo(0, 28); c.lineTo(5, 16); c.closePath(); c.fill(); c.stroke(); c.restore();
       if (E.won) { c.save(); c.translate(q[0] - 88, q[1] - 84); c.scale(1.5, 1.5); c.rotate(Math.sin(t * 2) * 0.15); c.fillStyle = '#f6c95a'; c.strokeStyle = INKC; c.lineWidth = 2.4; c.beginPath(); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU - Math.PI / 2, r = k % 2 ? 9 : 21; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill(); c.stroke(); c.restore(); }
-      else label('play now!', q[0] + 170, q[1] - 250, q[0] + 70, q[1] - 110, 4, E.focus === 'xw', 62); }
+      else if (!E.skate) label('play now!', q[0] + 170, q[1] - 250, q[0] + 70, q[1] - 110, 4, E.focus === 'xw', 62); }
     c.restore();
   };
   const BEAR = [1316, 862];   // where a beard hangs on the lifeguard chair's backrest
@@ -849,7 +849,7 @@
       if (!E.momDo) E.paperA.s = 1.15; }
     // the cats' other tricks (second and third taps), and what they get up to on their own
     for (const who of CATS) { const T2 = E.cat2[who], c = E[who]; if (!T2) { if (!(who === 'floofy' && E.inTree) && !(who === 'kiki' && E.kikiAuto) && !R[who]) c.pose = null; continue; }
-      const u = t - T2.t0; if (u < 0) continue; const K = T2.kind, dur = { pounce: 1.3, roll: 1.4, stretch: 1.6, chase: 2.6, zoom: 2.1, tv: 4.4, tape: 3.6, coffee: 5, tvtop: 6.5, tent: 6, pencil: 5.5, bear: 6.5, startle: 1.0, zoomies: 3.6, skate: 9, splash: 5.2, ice: 5.4 }[K], v = u / dur, d = Math.sign(800 - c.x) || 1, g = ease(seg(v, 0, 0.25)) * (1 - ease(seg(v, 0.75, 1)));
+      const u = t - T2.t0; if (u < 0) continue; const K = T2.kind, dur = { pounce: 1.3, roll: 1.4, stretch: 1.6, chase: 2.6, zoom: 2.1, tv: 4.4, tape: 3.6, coffee: 5, tvtop: 6.5, tent: 6, pencil: 5.5, bear: 6.5, startle: 1.0, zoomies: 3.6, skate: 9, splash: 5.2, ice: 5.4, build: 5.6 }[K], v = u / dur, d = Math.sign(800 - c.x) || 1, g = ease(seg(v, 0, 0.25)) * (1 - ease(seg(v, 0.75, 1)));
       if (v >= 1) { E.cat2[who] = null; Object.assign(c, { pose: null, rot: 0, sx: 1, sy: 1, py: 0, vis: true, skate: 0 }); if (K === 'tape') E.tapeNudge = 0; if (K === 'tent') E.tent = null; if (K === 'pencil') E.pencilAt = null; if (K === 'coffee') E.cupDrop = null; continue; }
       if (K !== 'tent' && !(E.ep && E.ep.kind === 'canoe')) c.vis = true;   // out from under the paper for anything else
       const goTo = (tx, ty, pose) => { c.x = lerp(c.x, tx, g); c.y = lerp(c.y, ty, g); c.oy = -Math.sin(Math.PI * Math.min(1, seg(v, 0, 0.25) + seg(v, 0.75, 1))) * 60; c.pose = g < 0.98 ? 'stand' : pose; return g >= 0.98; };
@@ -865,6 +865,11 @@
         else if (v < 0.86) { const w = (v - 0.14) / 0.72, q = path(w), q2 = path(w + 0.01); c.x = q[0]; c.y = q[1]; c.oy = 0; c.sx = (q2[0] > q[0] ? -1 : 1) * CATGEO[who][1]; c.rot = Math.sin(w * TAU * 3) * 0.12;
           if (T2.wipe && w > 0.55 && w < 0.75) { const z = (w - 0.55) / 0.2; c.rot = TAU * 2 * ease(z); c.pose = 'loaf'; c.oy = -Math.sin(Math.PI * z) * 20; if (!T2.wiped) { T2.wiped = 1; SFX.boing(); } } }
         else { const q = path(1), e2 = ease((v - 0.86) / 0.14); c.x = lerp(q[0], hm[0], e2); c.y = lerp(q[1], hm[1], e2); c.oy = -Math.sin(Math.PI * e2) * 70; c.rot = 0; c.skate = 0; } }
+      else if (K === 'build') { const hm = E.catHome[E.cats.indexOf(c)] || [c.x, c.y], side = ['tux', 'floofy', 'spidey'].indexOf(who) - 1, ex = IG[0] + side * 84 + (side === 0 ? 0 : 0), ey = IG[1] + 22 + (side === 0 ? 10 : 0), G = E.igloo || (E.igloo = { n: 9, coat: 0 });   // a snow block for the igloo
+        if (v < 0.32) { const e2 = ease(v / 0.32); c.pose = 'stand'; c.x = lerp(hm[0], ex, e2); c.y = lerp(hm[1], ey, e2); c.sx = -CATGEO[who][1] * Math.sign(hm[0] - ex || 1) * -1; c.oy = -Math.abs(Math.sin(u * 10)) * 5; }
+        else if (v < 0.68) { const w = (v - 0.32) / 0.36; c.x = ex; c.y = ey; c.pose = 'stand'; c.sx = -CATGEO[who][1] * Math.sign(IG[0] - ex || 1) * -1 || c.sx; c.oy = -Math.abs(Math.sin(w * Math.PI * 3)) * 10; c.kids[who + 'Head'] = 0.2 * Math.sin(w * Math.PI * 3);
+          if (w > 0.5 && !T2.bk) { T2.bk = 1; G.n = Math.min(15, G.n + 1); G.coat = Math.max(0, G.coat - 0.25); if (SFX.pop) SFX.pop(); for (let i = 0; i < 6; i++) E.fx.push({ k: 'crumb', x: IG[0] + (Math.random() - 0.5) * 60, y: IG[1] - 40, vx: (Math.random() - 0.5) * 120, vy: -90, gy: IG[1], t0: t, life: 1, r: 3, snow: 1 }); } }
+        else { const e2 = ease((v - 0.68) / 0.32); c.pose = 'stand'; c.x = lerp(ex, hm[0], e2); c.y = lerp(ey, hm[1], e2); c.sx = -CATGEO[who][1] * Math.sign(ex - hm[0] || 1) * -1; c.oy = -Math.abs(Math.sin(u * 10)) * 5; c.kids[who + 'Head'] = 0; } }
       else if (K === 'splash' || K === 'ice') { const hm = E.catHome[E.cats.indexOf(c)] || [c.x, c.y], ice = K === 'ice', ex = 66 + ['tux', 'floofy', 'spidey'].indexOf(who) * 26, ey = shoreY(ex) + (ice ? -34 : 74);   // creeps to the water and regrets it
         if (v < 0.3) { const e2 = ease(v / 0.3); c.pose = 'stand'; c.x = lerp(hm[0], ex, e2); c.y = lerp(hm[1], ey, e2); c.sx = -CATGEO[who][1] * Math.sign(hm[0] - ex || 1) * -1; c.oy = -Math.abs(Math.sin(u * 10)) * 5; }
         else if (v < 0.62) { const w = (v - 0.3) / 0.32; c.x = ex; c.y = ey;
@@ -881,17 +886,17 @@
       else if (K === 'zoom') { c.pose = 'stand'; c.x += d * 600 * Math.sin(Math.PI * v); c.oy -= Math.abs(Math.sin(u * 16)) * 10; c.sx = (v < 0.5 ? d : -d) * -CATGEO[who][1]; }
       else { const tg = K === 'tv' ? [PROP.tv[0] - 150, PROP.tv[1] + 8] : [PROP.tape[0] + 96, PROP.tape[1] + 6]; c.x = lerp(c.x, tg[0], g); c.y = lerp(c.y, tg[1], g); c.pose = g < 0.98 ? 'stand' : null; c.sx = g < 0.98 ? (v < 0.5 ? Math.sign(tg[0] - E.catHome[E.cats.indexOf(c)][0]) : -Math.sign(tg[0] - E.catHome[E.cats.indexOf(c)][0])) * -CATGEO[who][1] : 1;
         if (g >= 0.98) { c.rot = Math.sin(u * 9) * 0.07; c.kids[who + 'Head'] = Math.sin(u * 9) * 0.12; if (K === 'tape') E.tapeNudge = Math.sin(u * 9) * 9; } else c.rot = 0; } }
-    if (t > (E.catNext || 24) && !E.intro && !Object.keys(E.cat2).some((k) => E.cat2[k]) && !R.floofy && !R.spidey && !R.tux && !E.inTree) { E.catNext = t + 14 + Math.random() * 10; const night = (E.night || 0) > 0.5, pick = night ? 7 : Math.floor(Math.random() * 9), rc = () => ['tux', 'floofy', 'spidey'][Math.floor(Math.random() * 3)];
+    if (t > (E.catNext || 24) && !E.intro && !Object.keys(E.cat2).some((k) => E.cat2[k]) && !R.floofy && !R.spidey && !R.tux && !E.inTree) { E.catNext = t + 14 + Math.random() * 10; const night = (E.night || 0) > 0.5, pick = night ? 7 : E.dec && (E.igloo ? E.igloo.n : 4) < 15 && Math.random() < 0.55 ? 9 : Math.floor(Math.random() * 9), rc = () => ['tux', 'floofy', 'spidey'][Math.floor(Math.random() * 3)];
       if (pick === 0) { E.cat2.floofy = { t0: t, kind: 'zoom' }; E.cat2.spidey = { t0: t + 0.35, kind: 'zoom' }; } else if (pick === 1) E.cat2.spidey = { t0: t, kind: 'tv' }; else if (pick === 2) E.cat2.floofy = { t0: t, kind: 'tape' };
-      else if (pick === 3) E.cat2[rc()] = { t0: t, kind: 'bear' }; else if (pick === 4) { E.cat2.tux = { t0: t, kind: 'startle' }; E.cat2.floofy = { t0: t + 0.08, kind: 'startle' }; SFX.meow('floofy'); } else if (pick === 5) E.cat2[rc()] = { t0: t, kind: 'chase' }; else if (pick === 6) E.cat2.spidey = { t0: t, kind: 'tvtop' }; else if (pick === 8) E.cat2[rc()] = { t0: t, kind: E.isWinter() ? 'ice' : 'splash' }; else E.cat2[rc()] = { t0: t, kind: 'zoomies' }; }
+      else if (pick === 3) E.cat2[rc()] = { t0: t, kind: 'bear' }; else if (pick === 4) { E.cat2.tux = { t0: t, kind: 'startle' }; E.cat2.floofy = { t0: t + 0.08, kind: 'startle' }; SFX.meow('floofy'); } else if (pick === 5) E.cat2[rc()] = { t0: t, kind: 'chase' }; else if (pick === 6) E.cat2.spidey = { t0: t, kind: 'tvtop' }; else if (pick === 8) E.cat2[rc()] = { t0: t, kind: E.isWinter() ? 'ice' : 'splash' }; else if (E.dec && pick === 9) E.cat2[rc()] = { t0: t, kind: 'build' }; else E.cat2[rc()] = { t0: t, kind: 'zoomies' }; }
     E.catIdle(t); E.sandGuard();
     E.updateAct(t);
     // ---- little scenes that play on their own every 20 to 40 seconds (the interactive movie); lines in lines.js
     { if (E.epNext === undefined) E.epNext = t + 26;
       const win = E.isWinter(), sum = E.isSummer(), dark = (E.night || 0) > 0.45, idle = !E.intro && !E.ep && !Object.keys(R).some((k) => R[k]) && !E.inTree && !Object.keys(E.cat2).some((k) => E.cat2[k]) && !E.kikiAuto;
       if (idle && t > E.epNext && E.mode === 'landing') {
-        const pool = ['ring', 'cookies', 'headline', 'guard', 'cheer', 'dip'].concat(win ? ['snowball', 'skate', 'skate'] : ['volley', 'duck']).concat(sum && !dark ? ['canoe'] : []).filter((k) => !(dark && (k === 'volley' || k === 'guard' || k === 'canoe')) && k !== E.epLast && !(k === 'headline' && !E.headline));
-        const kind = E.forceEp || pool[Math.floor(Math.random() * pool.length)]; E.forceEp = null; E.epLast = kind; E.ep = { kind, t0: t, k: 0, len: { ring: 7, cookies: 14, headline: 7, guard: 8, snowball: 7.5, skate: 10, volley: 7, duck: 10.5, canoe: 11, cheer: 8, dip: 9 }[kind] };
+        const pool = E.dec ? ['cookies', 'cheer', 'dip', 'headline', 'snowball', 'skate'].concat(E.dec1 ? ['decor', 'decor'] : []) : ['ring', 'cookies', 'headline', 'guard', 'cheer', 'dip'].concat(win ? ['snowball', 'skate', 'skate'] : ['volley', 'duck']).concat(sum && !dark ? ['canoe'] : []).filter((k) => !(dark && (k === 'volley' || k === 'guard' || k === 'canoe')) && k !== E.epLast && !(k === 'headline' && !E.headline));
+        const kind = E.forceEp || pool[Math.floor(Math.random() * pool.length)]; E.forceEp = null; E.epLast = kind; E.ep = { kind, t0: t, k: 0, len: { ring: 7, cookies: 14, headline: 7, guard: 8, snowball: 7.5, skate: 10, volley: 7, duck: 10.5, canoe: 11, cheer: 8, dip: 9, decor: 9 }[kind] };
         E.epNext = t + E.ep.len + 20 + Math.random() * 20; E.catNext = Math.max(E.catNext || 0, t + E.ep.len + 4); E.kikiNext = Math.max(E.kikiNext || 0, t + E.ep.len + 4);
         const P2 = (who) => E.headPos(who), F = (o) => E.epFx.push(Object.assign({ t0: t }, o));
         E.epFx = E.epFx || [];
@@ -1032,7 +1037,7 @@
     c.restore();
   };
   P.drawBanner = function (c, t) {   // a little plane tows the banner across the sky: 8 s across, then a 6 s gap
-    const E = this, sp = E.sp[E.won ? 'bannerWon' : 'bannerPlay']; E.bnRect = null; if (!sp) return;
+    const E = this, sp = E.sp[E.won ? 'bannerWon' : E.dec && E.sp.bannerSkate ? 'bannerSkate' : 'bannerPlay']; E.bnRect = null; if (!sp) return;
     const [bx, by, bw, bh] = BN, P0 = 14, p = (t - 0.6) % P0; if (t < 0.6 || p > 8) return;
     { const n = Math.floor((t - 0.6) / P0); if (n % 3 === 1 && p > 2.5 && E.planetsSaid !== n && !E.intro) { E.planetsSaid = n; E.bubble('mom', 'Jesus, the planets are flying!', 4); } }   // Mom, every third pass
     const u = p / 8, x0 = lerp(W + 260, -bw - 420, u), DX = x0 - bx, DY = -175 + Math.sin(t * 1.3) * 6;
@@ -1056,7 +1061,7 @@
   // the sand guard: a cat on the ground never stands in the pond (the chair, the TV, the beach house roof, the canoe and the winter ice are the planned exceptions)
   P.sandGuard = function () { const E = this, R = E.react || {};
     for (const who of ['tux', 'floofy', 'spidey']) { const c = E[who]; if (!c || c.vis === false) continue; const T2 = E.cat2[who], K = T2 && T2.kind;
-      if (K === 'skate' || K === 'ice' || K === 'bear' || K === 'tvtop' || R[who] || (who === 'floofy' && E.inTree) || (E.ep && E.ep.kind === 'canoe')) continue;
+      if (K === 'skate' || K === 'ice' || K === 'build' || K === 'bear' || K === 'tvtop' || R[who] || (who === 'floofy' && E.inTree) || (E.ep && E.ep.kind === 'canoe')) continue;
       const sy = shoreY(c.x), m = K === 'splash' ? 66 : 70; if (c.y > sy - 80 && c.y < sy + m) c.y = sy + m; } };
   // little cat things between the big ones: slow blinks, ear twitches, a yawn, kneading the towel
   P.catIdle = function (t) { const E = this, R = E.react || {}; E.idle = E.idle || {};
@@ -1094,6 +1099,65 @@
     if (K.plate) { const p = K.plate; c.save(); c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 3.5; c.fillStyle = '#fffaf0'; c.beginPath(); c.ellipse(p.x, p.y, 34, 11, 0, 0, TAU); c.fill(); c.stroke(); c.strokeStyle = '#3f8db0'; c.lineWidth = 2; c.beginPath(); c.ellipse(p.x, p.y, 25, 7, 0, 0, TAU); c.stroke();
       for (let i = 0; i < p.n; i++) { const x = p.x - 14 + i * 14, y = p.y - 6 - (i === 1 ? 6 : 0); c.fillStyle = '#c98a4a'; c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.ellipse(x, y, 12, 7, 0, 0, TAU); c.fill(); c.stroke(); c.fillStyle = '#4a2c18'; for (const [dx, dy] of [[-4, -2], [4, 1], [0, 3]]) { c.beginPath(); c.arc(x + dx, y + dy, 1.8, 0, TAU); c.fill(); } } c.restore(); }
     if (K.face) { const q = E.headPos('kiki'), sc = E.kiki.s / 0.55; c.save(); c.fillStyle = '#c98a4a'; c.strokeStyle = '#6b4220'; c.lineWidth = 1.2; for (let i = 0; i < K.face; i++) { const x = q[0] + [-16, 13, -6, 18, 4, -20][i] * sc, y = q[1] + [16, 20, 26, 10, 30, 6][i] * sc; c.beginPath(); c.arc(x, y, (i % 2 ? 3.2 : 2.6) * sc, 0, TAU); c.fill(); c.stroke(); } c.restore(); } };
+  // ---- December: the igloo the cats build, the blizzards, the lights on the beach house
+  const IG = [905, 812];
+  P.drawIgloo = function (c, t) { const E = this, G = E.igloo || (E.igloo = { n: 9, coat: 0 }), n = Math.min(15, G.n), [x0, y0] = IG, R0 = 92, bh = 24, rows = [5, 4, 3, 2, 1];
+    c.save(); c.lineJoin = 'round'; c.globalAlpha = 0.2; c.fillStyle = '#3d6a8a'; c.beginPath(); c.ellipse(x0, y0 + 4, R0 + 14, 9, 0, 0, TAU); c.fill(); c.globalAlpha = 1;
+    let k = 0;
+    for (let r = 0; r < rows.length; r++) { const yb = y0 - r * bh, rr = R0 * Math.cos(Math.asin(Math.min(0.97, (r * bh) / (R0 * 1.12)))), m = rows[r];
+      for (let i = 0; i < m; i++) { if (k >= n) break; k++; const w = (rr * 2) / m, x = x0 - rr + i * w;
+        c.fillStyle = (i + r) % 2 ? '#f4f9fd' : '#e6f1f8'; c.strokeStyle = '#7fa6c2'; c.lineWidth = 2.2; c.beginPath(); c.roundRect ? c.roundRect(x + 1, yb - bh + 1, w - 2, bh - 2, 5) : c.rect(x + 1, yb - bh + 1, w - 2, bh - 2); c.fill(); c.stroke(); } }
+    if (n >= 6) { c.fillStyle = '#2c3e52'; c.beginPath(); c.moveTo(x0 - 15, y0); c.lineTo(x0 - 15, y0 - 16); c.arc(x0, y0 - 16, 15, Math.PI, 0); c.lineTo(x0 + 15, y0); c.closePath(); c.fill(); c.strokeStyle = '#7fa6c2'; c.lineWidth = 2; c.stroke(); }
+    if (G.coat > 0.02 && n > 0) { c.globalAlpha = Math.min(1, G.coat); c.fillStyle = '#ffffff'; const top = y0 - Math.min(5, Math.ceil(n / 3)) * bh; c.beginPath(); c.ellipse(x0, top + 6, R0 * 0.55, 8, 0, 0, TAU); c.fill(); c.globalAlpha = 1; }
+    c.restore(); };
+  P.blizzardLevel = function (t) { const E = this; if (!E.dec || E.mode !== 'landing' || E.intro) return 0; const u = (t - (E.blzT0 === undefined ? (E.blzT0 = t) : E.blzT0)) % 15;   // every 15 s: rolls in, howls for a few seconds, clears
+    return u < 9 ? 0 : u < 10.2 ? ease((u - 9) / 1.2) : u < 13 ? 1 : u < 14.6 ? 1 - ease((u - 13) / 1.6) : 0; };
+  P.drawBlizzard = function (c, t) { const E = this, L = E.blizzardLevel(t); if (L <= 0.01) { if (E.blzOn) { E.blzOn = 0; if (E.igloo) E.igloo.coat = 1; } return; } E.blzOn = 1;
+    if (L > 0.55) for (const w of ['matt', 'carlos', 'mom']) { const h = E.heads && E.heads[w]; if (h) h.shut = t + 0.12; }   // everyone squints
+    const v = E.v, x0 = v.x, y0 = v.y, ww = E.vw / v.s, hh = E.vh / v.s; c.save();
+    c.globalAlpha = 0.52 * L; c.fillStyle = '#eef4fa'; c.fillRect(x0, y0, ww, hh);
+    c.strokeStyle = '#ffffff'; c.lineCap = 'round';
+    for (let i = 0; i < 260; i++) { const sp = 900 + (i % 7) * 140, yy = y0 + ((i * 97.13) % 1) * hh + ((i * 53) % hh), xx = x0 + ww - (((t * sp + i * 211) % (ww + 300))) + 150, len = 26 + (i % 5) * 14;
+      c.globalAlpha = L * (0.35 + 0.5 * ((i % 3) / 2)); c.lineWidth = 2 + (i % 3); c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx + len, yy - len * 0.18); c.stroke(); }
+    c.restore(); };
+  P.drawLights = function (c, t) { const cols = ['#e2536b', '#f6c95a', '#3fae6a', '#3f8db0', '#f08fa6'], pts = [];
+    const seg2 = (a, b, n, sag) => { for (let i = 0; i <= n; i++) { const u = i / n; pts.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + Math.sin(Math.PI * ((u * 3) % 1)) * sag]); } };
+    seg2([1094, 648], [1150, 582], 6, 3); seg2([1150, 582], [1372, 582], 18, 6); seg2([1372, 582], [1426, 648], 6, 3); seg2([1094, 650], [1426, 650], 24, 7);
+    c.save(); c.strokeStyle = '#2f4a2f'; c.lineWidth = 1.6; c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(...p) : c.moveTo(...p))); c.stroke();
+    pts.forEach((p, i) => { const on = 0.55 + 0.45 * Math.sin(t * 2.2 + i * 1.7); c.globalAlpha = 0.35 * on; c.fillStyle = cols[i % 5]; c.beginPath(); c.arc(p[0], p[1] + 5, 9, 0, TAU); c.fill(); c.globalAlpha = 1; c.beginPath(); c.ellipse(p[0], p[1] + 5, 3.2, 4.6, 0, 0, TAU); c.fill(); });
+    c.restore(); };
+  // ---- December's prize: a skating routine on the frozen pond, scored all tens
+  P.startSkate = function (audio, onEnd) { const E = this; E.skate = { t0: E.clock, audio, onEnd, trail: { m: [], c: [], w: [] } };
+    E.skM = E.actor('mattStand', -200, 780, 0.4); E.skC = E.actor('carlos', -320, 790, 0.66); E.skW = E.actor('momShow', -260, 785, 0.4);
+    E.ep = null; E.react = {}; E.kEat = null; E.bubs = {}; E.bubEnd = 0; for (const w of ['matt', 'carlos', 'mom']) E[w].vis = false; E.paperA.vis = false;
+    ['tux', 'floofy', 'spidey'].forEach((w, i) => { E.cat2[w] = { t0: E.clock + 17.5 + i * 0.6, kind: 'skate' }; }); E.catNext = E.clock + 40; E.epNext = E.clock + 45; };
+  P.endSkate = function () { const E = this, S = E.skate; if (!S) return; E.skate = null; for (const w of ['matt', 'carlos', 'mom']) E[w].vis = true; E.paperA.vis = true; E.skM = E.skC = E.skW = null; if (S.onEnd) S.onEnd(); };
+  P.updSkate = function (t) { const E = this, S = E.skate; if (!S) return; const u = S.audio && !S.audio.paused && S.audio.currentTime > 0 ? S.audio.currentTime : t - S.t0;
+    if (t - S.t0 > 36) return E.endSkate();
+    const M = E.skM, C = E.skC, W = E.skW, Y = 772;
+    const spinS = (a, ang) => { const k = Math.cos(ang); a.sx = Math.sign(k || 1) * Math.max(0.18, Math.abs(k)); };
+    const arms = (a, up) => { if (a === W) { a.kids.momArmL = -0.17 + 1.63 * up; a.kids.momArmUp = 2.83 - 1.7 * up; } else if (a === M) { a.kids.mattArmL = -1.1 * up; a.kids.mattArm = 1.1 * up; } };
+    const fig = (a, cx, ph, r, sp) => { const w = u * sp + ph, x = cx + r * Math.sin(w), y = Y + 26 * Math.sin(2 * w), dx = Math.cos(w); a.x = x; a.y = y; a.sx = dx >= 0 ? 1 : -1; a.rot = 0.12 * Math.sin(2 * w); a.oy = 0; };
+    for (const a of [M, C, W]) { a.rot = 0; a.oy = 0; a.sy = 1; }
+    if (u < 3.3) { const e = ease(u / 3.3); M.x = lerp(-200, 930, e); W.x = lerp(-280, 560, e); C.x = lerp(-380, 700, e); M.y = Y + 4; W.y = Y; C.y = Y + 10; for (const a of [M, C, W]) { a.sx = 1; a.rot = -0.08; } arms(W, 1); arms(M, 1); }
+    else if (u < 10.5) { fig(W, 560, 0, 150, 1.4); fig(C, 720, 0.25, 150, 1.4); fig(M, 960, 1.6, 110, 1.6); arms(W, 1.1); arms(M, 0.9); }
+    else if (u < 14) { const k = (u - 10.5) / 3.5, x = lerp(460, 760, ease(k)); C.x = x; C.y = Y + 8; W.x = x - 58; W.y = Y; C.sx = W.sx = 1; C.rot = W.rot = -0.06; arms(W, 1.4); fig(M, 960, 2.2, 110, 1.6); arms(M, 1); }
+    else if (u < 17.5) { const k = (u - 14) / 3.5, lift = Math.sin(Math.PI * clamp(k * 1.15, 0, 1)), ang = k * TAU * 2.2; C.x = 760; C.y = Y + 8; W.x = 760 + 6 * Math.sin(ang); W.y = Y; W.oy = -150 * lift; spinS(C, ang); spinS(W, ang + Math.PI); arms(W, 1.6); W.rot = 0.3 * lift * Math.sin(ang);   // the lift
+      fig(M, 990, 2.6, 90, 1.6); }
+    else if (u < 21) { const k = (u - 17.5) / 3.5, j = clamp((k - 0.15) / 0.4, 0, 1), air = j > 0 && j < 1; M.x = lerp(1060, 860, ease(k)); M.y = Y + 4; M.oy = air ? -170 * Math.sin(Math.PI * j) : 0; if (air) spinS(M, j * TAU * 3); else M.sx = -1; arms(M, air ? 0.2 : 1.3);   // Matt's triple
+      C.x = 640 + 30 * Math.sin(u); C.y = Y + 8; W.x = 560 - 30 * Math.sin(u); W.y = Y; C.sx = 1; W.sx = -1; arms(W, 1); }
+    else if (u < 26) { const ang = (u - 21) * (6 + (u - 21) * 3); W.x = 540; W.y = Y; C.x = 700; C.y = Y + 8; M.x = 870; M.y = Y + 4; spinS(W, ang); spinS(C, ang + 1); spinS(M, ang + 2); arms(W, 1.7); arms(M, 1.7); W.sy = M.sy = C.sy = 1 + 0.03 * Math.sin(ang * 2); }
+    else { const k = ease(clamp((u - 26) / 1.6, 0, 1)); W.x = lerp(540, 610, k); C.x = lerp(700, 720, k); M.x = lerp(870, 830, k); W.y = M.y = C.y = lerp(Y, Y + 70, k); for (const a of [M, C, W]) a.sx = 1; arms(W, u > 28.4 ? 0.3 : 1.7); arms(M, u > 28.4 ? 0.3 : 1.7); if (u > 28.4) { const b = Math.sin(Math.PI * clamp((u - 28.4) / 1.4, 0, 1)); for (const a of [M, C, W]) a.rot = 0.25 * b; } }
+    for (const [a, k] of [[M, 'm'], [C, 'c'], [W, 'w']]) { const tr = S.trail[k]; tr.push([a.x, a.y + 2]); if (tr.length > 40) tr.shift(); }
+    if (u > 28.8 && !S.cards) S.cards = t;
+    if (u > 29.6 && !S.said) { S.said = 1; E.bubble('carlos', 'Perfect tens!', 4); } };
+  P.drawSkate = function (c, t) { const E = this, S = E.skate; if (!S) return;
+    c.save(); c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 3; c.lineCap = 'round'; for (const k of ['m', 'c', 'w']) { const tr = S.trail[k]; c.beginPath(); tr.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.stroke(); } c.restore();
+    for (const a of [E.skC, E.skW, E.skM].sort((p, q) => p.y - q.y)) E.drawActor(c, a); };
+  P.drawCards = function (c, t) { const E = this, S = E.skate; if (!S || !S.cards) return; const v = E.v, x0 = v.x, ww = E.vw / v.s, yb = v.y + E.vh / v.s - 26 / v.s, n = 5, sc = 1 / v.s;
+    for (let i = 0; i < n; i++) { const k = clamp((t - S.cards - i * 0.22) / 0.35, 0, 1); if (k <= 0) continue; const x = x0 + ww * (0.18 + 0.64 * i / (n - 1)), h = 70 * sc, w = 96 * sc, y = yb - h * ease(k) - 10 * sc;
+      c.save(); c.translate(x, y); c.rotate((i - 2) * 0.05); c.fillStyle = '#fffdf6'; c.strokeStyle = INK; c.lineWidth = 3 * sc; c.beginPath(); c.roundRect ? c.roundRect(-w / 2, -h / 2, w, h, 8 * sc) : c.rect(-w / 2, -h / 2, w, h); c.fill(); c.stroke();
+      c.fillStyle = '#1f4e8c'; c.font = `bold ${38 * sc}px "Patrick Hand", "Comic Sans MS", cursive`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('10.0', 0, 2 * sc); c.restore(); } };
   P.drawTowel = function (c) { const x0 = 560, x1 = 806, y0 = 1192, y1 = 1250, sk = 18; c.save(); c.lineJoin = 'round';
     const q = (u, v) => [lerp(x0 + sk, x0, v) + (x1 - x0 - 0) * u + (v ? 0 : -sk * u * 0), lerp(y0, y1, v) + Math.sin(u * 7) * 2];
     const cols = ['#e2536b', '#fffaf0', '#3f8db0', '#fffaf0', '#f6c95a', '#fffaf0', '#e2536b', '#fffaf0', '#3f8db0'];
@@ -1102,7 +1166,7 @@
     c.globalAlpha = 0.18; c.fillStyle = '#000'; c.beginPath(); c.ellipse((x0 + x1) / 2, y1 + 6, (x1 - x0) / 2, 7, 0, 0, TAU); c.fill(); c.restore(); };
   P.drawLanding = function (c) {
     const E = this;
-    E.drawBanner(c, E.clock); E.drawSeason(c, E.clock); E.drawExtras(c, E.clock); E.drawProps(c, E.clock); E.drawPuzzleBox(c, E.clock); E.drawTowel(c); if (E.kEat && E.kEat.plate) { const fc = E.kEat.face; E.kEat.face = 0; E.drawKEat(c, E.clock); E.kEat.face = fc; }
+    E.drawBanner(c, E.clock); E.drawSeason(c, E.clock); E.drawExtras(c, E.clock); E.drawProps(c, E.clock); E.drawTowel(c); if (E.dec) { E.drawLights(c, E.clock); E.drawIgloo(c, E.clock); } if (E.skate) { E.updSkate(E.clock); if (E.skate) E.drawSkate(c, E.clock); } if (E.kEat && E.kEat.plate) { const fc = E.kEat.face; E.kEat.face = 0; E.drawKEat(c, E.clock); E.kEat.face = fc; }
     const front = (a) => a.y > 1040 || (a === E.spidey && a.chute > 0);
     for (const a of [E.spidey, E.floofy, E.tux]) if (!front(a)) E.drawActor(c, a);
     for (const lf of E.leaves) E.drawBit(c, lf);
@@ -1112,7 +1176,7 @@
     E.drawActor(c, E.kiki); if (E.kEat && E.kEat.face) { const pl = E.kEat.plate; E.kEat.plate = null; E.drawKEat(c, E.clock); E.kEat.plate = pl; }
     E.drawActor(c, E.mattNow()); E.drawGag(c, E.clock);
     for (const a of [E.spidey, E.floofy, E.tux]) if (front(a)) { E.drawActor(c, a); if (a.chute > 0) E.drawChute(c, a); }
-    E.drawBirds(c, E.clock); E.drawEp(c, E.clock); E.drawBubbles(c, E.clock);
+    E.drawBirds(c, E.clock); E.drawEp(c, E.clock); if (!E.skate) E.drawBlizzard(c, E.clock); E.drawBubbles(c, E.clock); E.drawCards(c, E.clock);
     if (E.confetti && E.confetti.length) { const dt = E.dt || 0.016, t = E.clock; c.save(); for (const f of E.confetti) { if (f.y < f.gy) { f.y += f.vy * dt; f.x += Math.sin(t * 3 + f.ph) * 40 * dt; } else f.rest += dt; c.globalAlpha = clamp(2.5 - f.rest, 0, 1); c.fillStyle = f.col; c.save(); c.translate(f.x, f.y); c.rotate(f.y < f.gy ? t * 5 + f.ph : f.ph); c.fillRect(-7, -4, 14, 8); c.restore(); } c.restore(); E.confetti = E.confetti.filter((f) => f.rest < 2.5); }
   };
   P.drawSprite = function (c, id, x, y, s, r) { const sp = this.sp[id]; if (!sp) return; c.save(); c.translate(x, y); c.rotate(r || 0); c.scale(s, s); c.drawImage(sp.img, -sp.w / 2, -sp.h / 2); c.restore(); };
@@ -1574,7 +1638,7 @@
       else if (f.k === 'heart') { const x = f.x + Math.sin(u * 3 + f.ph) * 10, y = f.y - 70 * u, z = f.s; c.globalAlpha = clamp(1.2 - u / f.life * 1.2, 0, 1); c.fillStyle = f.c; c.beginPath(); c.moveTo(x, y + z * 0.9); c.bezierCurveTo(x - z * 1.4, y, x - z * 0.7, y - z * 1.1, x, y - z * 0.35); c.bezierCurveTo(x + z * 0.7, y - z * 1.1, x + z * 1.4, y, x, y + z * 0.9); c.fill(); }
       else if (f.k === 'drop') { const k = u / f.life; c.globalAlpha = clamp(1.3 - k * 1.3, 0, 1); c.fillStyle = '#7fc0e0'; c.strokeStyle = '#2f6e94'; c.lineWidth = 2; const x = f.x + f.vx * u, y = f.y + f.vy * u + 700 * u * u; c.beginPath(); c.ellipse(x, y, 5, 7, 0, 0, TAU); c.fill(); c.stroke(); }
       else if (f.k === 'burp') { const k = u / f.life; c.globalAlpha = clamp(1.4 - k * 1.4, 0, 1); c.save(); c.translate(f.x + 10 * k, f.y - 40 * k); c.scale(0.7 + 0.5 * Math.min(1, k * 4), 0.7 + 0.5 * Math.min(1, k * 4)); c.fillStyle = '#fffaf0'; c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; c.moveTo(Math.cos(a) * 34 + 14, Math.sin(a) * 18); c.arc(Math.cos(a) * 34, Math.sin(a) * 18, 14, 0, TAU); } c.fill(); c.beginPath(); c.ellipse(0, 0, 44, 26, 0, 0, TAU); c.fill(); c.stroke(); c.fillStyle = INK; c.font = 'bold 22px "Patrick Hand", "Comic Sans MS", cursive'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('burp!', 0, 1); c.restore(); }
-      else if (f.k === 'crumb') { const x = f.x + f.vx * u, y = Math.min(f.gy, f.y + f.vy * u + 600 * u * u); c.globalAlpha = clamp((f.life - u) / 0.5, 0, 1); c.fillStyle = '#b97a3e'; dot(x, y, f.r || 3); }
+      else if (f.k === 'crumb') { const x = f.x + f.vx * u, y = Math.min(f.gy, f.y + f.vy * u + 600 * u * u); c.globalAlpha = clamp((f.life - u) / 0.5, 0, 1); c.fillStyle = f.snow ? '#ffffff' : '#b97a3e'; dot(x, y, f.r || 3); }
       else if (f.k === 'dust') { c.globalAlpha = 0.45 * (1 - u / f.life); c.fillStyle = '#d9cfbf'; dot(f.x, f.y - 12 * u, 7 + 16 * u); }
       else if (f.k === 'conf') { const x = f.x + f.vx * u / (1 + u * 0.5) + Math.sin(u * 6 + f.ph) * 12, y = f.y + f.vy * u + 270 * u * u; c.globalAlpha = clamp((f.life - u) / 0.6, 0, 1); c.fillStyle = f.c; c.save(); c.translate(x, y); c.rotate(f.r + f.vr * u); c.fillRect(-7, -4, 14, 8); c.restore(); }
     }

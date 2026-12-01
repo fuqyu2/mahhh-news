@@ -644,6 +644,7 @@ function draw(C, K, P, only) { // C colour layer, K ink layer, P paper silhouett
     }
   };
   if (ex('bannerPlay')) banner('DO TODAY\u2019S CROSSWORD', 'WIN A ROCK SHOW!');
+  if (ex('bannerSkate')) banner('DO TODAY\u2019S CROSSWORD', 'WIN A SKATING SHOW!');
   if (ex('bannerWon')) banner('YOU DID IT!', 'YOU WON THE SHOW!');
   if (ex('mic')) { const x = 800, y = 600; line(K, [[x, y], [x, y + 46]], { smooth: false, w: 7, color: '#2b2622' }); S(ell(x, y - 8, 12, 15, 10), '#9a9a9a', { gap: 2, base: 0.85 }, { w: 1.8 }); }
   for (const [id, c1, c2] of [['bflyW1', '#f08a2c', '#f6c95a'], ['bflyW2', '#3f78b5', '#9fd0f0'], ['bflyW3', '#d8453a', '#f6b0a0'], ['bflyW4', '#b46bd6', '#e3c4f2']]) if (ex(id)) { const x = 800, y = 600;

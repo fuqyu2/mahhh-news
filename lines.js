@@ -50,6 +50,7 @@ window.LINES = {
     skate: [{ at: 1.6, who: 'spidey', text: 'Triple axel!' }, { at: 6.2, who: 'floofy', text: 'I meant to fall.' }],
     canoe: [{ at: 2.0, who: 'floofy', text: 'Row, row, row!' }, { at: 7.0, who: 'tux', text: 'I\u2019m the captain.' }],
     guard: [{ at: 1.8, who: 'tux', text: 'Everybody out of the pond!' }, { at: 6.6, who: 'carlos', text: 'Nobody is in the pond.' }],
+    decor: [{ at: 0.3, who: 'matt', text: 'First of December. Do we really have to put up with the decorations already?' }, { at: 5.0, who: 'carlos', text: 'I think they\u2019re nice.' }],
     cheer: [{ at: 0.3, who: 'carlos', text: 'Three cheers for Maryellen!' }, { at: 4.8, who: 'matt', text: 'Hip hip HOORAY!' }],
     dip: [{ at: 0.3, who: 'tux', text: 'I\u2019m going in.' }, { at: 5.0, who: 'tux', text: 'Nope. Nope. Nope.' }],
     dusk: [{ at: 0.4, who: 'mom', text: 'Look at that sky. Somebody paint that.' }, { at: 5.4, who: 'carlos', text: 'Matt already did. With crayons.' }],
