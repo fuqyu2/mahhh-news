@@ -720,7 +720,7 @@
     // Mom's crossword: a pencil tapping on it, a gold star once today's is done
     { const q = [E.paperA.x, E.paperA.y], tp = Math.abs(Math.sin(t * 5)) * (Math.floor(t / 3) % 2 ? 1 : 0), PA = E.pencilAt; E.pencilDraw = PA; c.save(); if (PA) c.globalAlpha = 0; c.translate(q[0] + 86, q[1] - 56 - tp * 9); c.rotate(0.7); c.scale(1.5, 1.5); box(-5, -34, 10, 50, '#f6c95a', 2); c.fillStyle = '#e9836f'; c.fillRect(-5, -40, 10, 8); c.strokeRect(-5, -40, 10, 8); c.fillStyle = '#e8cfa0'; c.beginPath(); c.moveTo(-5, 16); c.lineTo(0, 28); c.lineTo(5, 16); c.closePath(); c.fill(); c.stroke(); c.restore();
       if (E.won) { c.save(); c.translate(q[0] - 88, q[1] - 84); c.scale(1.5, 1.5); c.rotate(Math.sin(t * 2) * 0.15); c.fillStyle = '#f6c95a'; c.strokeStyle = INKC; c.lineWidth = 2.4; c.beginPath(); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU - Math.PI / 2, r = k % 2 ? 9 : 21; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill(); c.stroke(); c.restore(); }
-      else if (!E.skate) label('play now!', q[0] + 170, q[1] - 250, q[0] + 70, q[1] - 110, 4, E.focus === 'xw', 62); }
+      else if (!E.skate) label('play now!', q[0] + 170, q[1] + 150, q[0] + 70, q[1] + 50, 4, E.focus === 'xw', 62); }
     c.restore();
   };
   const BEAR = [1316, 862];   // where a beard hangs on the lifeguard chair's backrest
