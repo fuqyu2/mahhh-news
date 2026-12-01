@@ -107,6 +107,42 @@
    "group": "national",
    "region": "national",
    "url": "https://news.google.com/rss/search?q=%22On+the+Road%22+cbsnews+when:3d&hl=en-US&gl=US&ceid=US:en"
+  },
+  {
+   "name": "Turns 100 / milestones",
+   "group": "local",
+   "url": "https://news.google.com/rss/search?q=(%22100th+birthday%22+OR+%22turns+100%22+OR+%2250th+anniversary%22+OR+%22married+70+years%22)+when:2d&hl=en-US&gl=US&ceid=US:en",
+   "region": "national"
+  },
+  {
+   "name": "Reunions",
+   "group": "local",
+   "url": "https://news.google.com/rss/search?q=(reunited+OR+reunion)+(dog+OR+cat+OR+family+OR+veteran+OR+%22after+decades%22)+when:2d&hl=en-US&gl=US&ceid=US:en",
+   "region": "national"
+  },
+  {
+   "name": "Kindness",
+   "group": "local",
+   "url": "https://news.google.com/rss/search?q=(%22act+of+kindness%22+OR+%22pays+it+forward%22+OR+%22surprised+with%22+OR+%22heartwarming%22)+when:2d&hl=en-US&gl=US&ceid=US:en",
+   "region": "national"
+  },
+  {
+   "name": "Holiday cheer",
+   "group": "local",
+   "url": "https://news.google.com/rss/search?q=(holiday+OR+Christmas)+(%22lights+display%22+OR+toy+drive+OR+%22Santa+visits%22+OR+parade+OR+volunteers)+when:2d&hl=en-US&gl=US&ceid=US:en",
+   "region": "national"
+  },
+  {
+   "name": "Record & wonder",
+   "group": "animal",
+   "url": "https://news.google.com/rss/search?q=(%22world+record%22+OR+%22first+ever%22+OR+%22rare+sighting%22+OR+%22baby+animal%22+OR+zoo+welcomes)+when:2d&hl=en-US&gl=US&ceid=US:en",
+   "region": "national"
+  },
+  {
+   "name": "New England cheer",
+   "group": "local",
+   "url": "https://news.google.com/rss/search?q=(%22New+Hampshire%22+OR+Maine+OR+%22Cape+Cod%22+OR+%22North+Shore%22)+(festival+OR+holiday+OR+celebrates+OR+rescued+OR+heartwarming)+when:2d&hl=en-US&gl=US&ceid=US:en",
+   "region": "local"
   }
  ],
  "towns": [
