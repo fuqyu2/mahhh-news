@@ -497,6 +497,10 @@ function draw(C, K, P, only) { // C colour layer, K ink layer, P paper silhouett
   if (ex('cup')) coffee(800, 600, 1.1);
 
   // Matt standing (same top half as the approved drawing, legs and shorts for dancing)
+  if (ex('mattSk') || ex('mattSkLeg')) { const x = 560, y = 1040, legs = ex('mattSk') ? [-1] : [1];   // Matt on skates: one leg drawn apart so it can lift into an arabesque
+    for (const d of legs) { taper([[x + d * 30, y - 20], [x + d * 33, y + 66]], 24, 18, skin); taper([[x + d * 33, y + 66], [x + d * 34, y + 146]], 17, 13, skin); line(K, [[x + d * 22, y + 62], [x + d * 44, y + 64]], { w: 1.4, passes: 1, alpha: 0.6 }); shoe(x + d * 34, y + 158, d, 1, '#3a3a3a'); line(K, [[x + d * 34 - 26, y + 176], [x + d * 34 + 26, y + 176]], { w: 4, passes: 1, color: '#8a8f96' }); }
+    if (ex('mattSk')) { S([[x - 68, y - 92], [x + 68, y - 92], [x + 74, y + 36], [x + 10, y + 38], [x, y + 2], [x - 10, y + 38], [x - 74, y + 36]], SHORTS, { smooth: false }, { smooth: false }); mattTop(x, y); }
+  }
   if (ex('mattStand')) { const x = 560, y = 1040;
     for (const d of [-1, 1]) { taper([[x + d * 30, y - 20], [x + d * 33, y + 66]], 24, 18, skin); taper([[x + d * 33, y + 66], [x + d * 34, y + 146]], 17, 13, skin); line(K, [[x + d * 22, y + 62], [x + d * 44, y + 64]], { w: 1.4, passes: 1, alpha: 0.6 }); shoe(x + d * 34, y + 158, d, 1, '#3a3a3a'); }
     S([[x - 68, y - 92], [x + 68, y - 92], [x + 74, y + 36], [x + 10, y + 38], [x, y + 2], [x - 10, y + 38], [x - 74, y + 36]], SHORTS, { smooth: false }, { smooth: false });

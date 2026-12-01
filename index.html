@@ -12,7 +12,7 @@
 <style>
 html,body{margin:0;height:100%;background:#efe6d4;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:"Patrick Hand","Comic Sans MS",sans-serif;color:#2b2622}
 button,a.btn{touch-action:manipulation}
-#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:#d6e2dc;z-index:60;transition:opacity .6s;overflow:hidden}#loadArt{position:absolute;inset:0;width:100%;height:100%}#lBoat{animation:lbob 2.6s ease-in-out infinite;transform-origin:200px 195px}#lWaves{animation:lwave 4s linear infinite}@keyframes lbob{50%{transform:translateY(5px) rotate(-3deg)}}@keyframes lwave{to{transform:translateX(30px)}}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:#d6e2dc;z-index:60;transition:opacity .6s;overflow:hidden}#loadArt{position:absolute;inset:0;width:100%;height:100%}#lBoat{animation:lglide 3.2s ease-in-out infinite;transform-origin:200px 200px}#lWaves{animation:lwave 4s linear infinite}@keyframes lglide{0%{transform:translateX(-40px) rotate(-6deg)}50%{transform:translateX(40px) rotate(6deg)}100%{transform:translateX(-40px) rotate(-6deg)}}@keyframes lwave{to{transform:translateX(30px)}}
 #loadCard{position:relative;margin-bottom:9vh;text-align:center}#loadCard p{margin:0 0 14px;font:bold clamp(30px,5vw,46px) 'Patrick Hand','Comic Sans MS',cursive;color:#fffdf6;text-shadow:0 2px 0 #2b2622,0 0 14px rgba(43,38,34,.5)}#loadRope{display:flex;align-items:center;justify-content:center;gap:10px;position:relative}#loadRope:before{content:'';position:absolute;left:0;right:0;top:50%;height:3px;background:#2b2622;border-radius:2px}#loadRope i{position:relative;width:22px;height:16px;border-radius:50%;border:2.5px solid #2b2622;background:#fffdf6;opacity:.35;transform:scale(.7);transition:all .35s}#loadRope i.on{opacity:1;transform:scale(1)}#loadRope i.on:nth-child(odd){background:#d8453a}
 
 @keyframes b{to{transform:translateY(-18px)}}
@@ -197,12 +197,14 @@ body.showing #showBack{display:block}
 <linearGradient id="lsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8dbbd9"/><stop offset="0.7" stop-color="#d6e2dc"/><stop offset="1" stop-color="#f1e2c0"/></linearGradient></defs>
 <rect width="400" height="260" fill="url(#lsky)"/>
 <g filter="url(#lc)" stroke="#2b2622" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-<path d="M-10 150 Q20 120 45 146 Q70 112 98 146 L140 142 Q165 118 190 144 Q220 116 250 146 Q280 120 300 144 L330 140 Q355 116 380 142 Q400 128 410 140 L410 160 L-10 160Z" fill="#4f7d3c" stroke-width="1.2"/>
-<rect x="-10" y="156" width="420" height="110" fill="#3f8db0" stroke="none"/>
-<g id="lWaves" fill="none" stroke="#ffffff" stroke-width="2.2" opacity="0.8"><path d="M20 180 q15 -6 30 0 t30 0"/><path d="M150 196 q15 -6 30 0 t30 0"/><path d="M290 176 q15 -6 30 0 t30 0"/><path d="M60 222 q15 -6 30 0 t30 0"/><path d="M240 232 q15 -6 30 0 t30 0"/></g>
-<g id="lBoat"><path d="M150 186 L250 186 L238 204 L162 204Z" fill="#d8453a"/><path d="M156 186 L244 186 L240 192 L160 192Z" fill="#6b4a32" stroke-width="1"/><path d="M200 182 L234 160" stroke="#8a5f3c" stroke-width="3"/></g>
+<path d="M-10 150 Q20 120 45 146 Q70 112 98 146 L140 142 Q165 118 190 144 Q220 116 250 146 Q280 120 300 144 L330 140 Q355 116 380 142 Q400 128 410 140 L410 160 L-10 160Z" fill="#5d7a63" stroke-width="1.2"/>
+<path d="M-10 146 Q20 128 45 144 Q70 124 98 144 L140 141 Q165 128 190 142 Q220 126 250 144 Q280 130 300 142 L330 139 Q355 126 380 140 Q400 132 410 138" fill="none" stroke="#ffffff" stroke-width="4"/>
+<rect x="-10" y="156" width="420" height="110" fill="#cfe4f1" stroke="none"/>
+<g fill="none" stroke="#ffffff" stroke-width="2.4" opacity="0.95"><path d="M30 200 q60 -30 130 -6 t140 4"/><path d="M90 230 q70 -24 150 0 t110 -10"/><path d="M180 176 q40 -14 90 0"/></g>
+<g fill="none" stroke="#9cc3dc" stroke-width="1.4"><path d="M40 170 l18 8 l-6 12"/><path d="M300 206 l14 -6 l10 10"/><path d="M220 238 l-12 -8"/></g>
+<g id="lBoat"><ellipse cx="200" cy="205" rx="34" ry="6" fill="#9cc3dc" stroke="none" opacity="0.6"/><path d="M188 150 q12 -14 24 0 l-3 22 h-18z" fill="#e2536b"/><circle cx="200" cy="140" r="11" fill="#f2d4b8"/><path d="M188 134 q12 -16 24 0z" fill="#3f8db0"/><path d="M191 172 l-8 26 M209 172 l8 26" stroke-width="5"/><path d="M174 200 h20 M206 200 h20" stroke-width="3" stroke="#8a8f96"/><path d="M188 154 l-20 8 M212 154 l20 -6" stroke-width="4"/></g>
 <circle cx="70" cy="44" r="16" fill="#f6c95a"/></g></svg>
-<div id="loadCard"><p>Heading to Pomps Pond&hellip;</p><div id="loadRope"><i style="--d:0"></i><i style="--d:1"></i><i style="--d:2"></i><i style="--d:3"></i><i style="--d:4"></i><i style="--d:5"></i><i style="--d:6"></i><i style="--d:7"></i><i style="--d:8"></i><i style="--d:9"></i></div></div></div>
+<div id="loadCard"><p>Lacing up at Pomps Pond&hellip;</p><div id="loadRope"><i style="--d:0"></i><i style="--d:1"></i><i style="--d:2"></i><i style="--d:3"></i><i style="--d:4"></i><i style="--d:5"></i><i style="--d:6"></i><i style="--d:7"></i><i style="--d:8"></i><i style="--d:9"></i></div></div></div>
 
 <div id="stage"><canvas id="c" width="1600" height="1200"></canvas></div>
 <button class="hot" id="bXw">Do the crossword</button><button class="hot" id="bNews">Today&rsquo;s good news</button><a class="hot" id="bFilm" href="https://happybirthdaymahhh.com/film.html">Your birthday film</a>

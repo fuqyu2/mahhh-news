@@ -5,18 +5,19 @@
   const BG = ['libSky', 'libBuilding', 'libGround', 'libTrees', 'libProps', 'bear'];
   // the world around the picture, drawn at half size behind it so the drawing fills any screen
   const WB = A.WB, EXT = 0.5, EXT_PARTS = ['worldSky', 'worldGround', 'worldTrees', 'libTrees', 'libProps'];
-  const SPRITES = ['mom', 'momHead', 'paper', 'matt', 'mattArm', 'mattStand', 'carlos', 'carlosL', 'carlosR', 'cup', 'kiki', 'kikiHead', 'kikiTail',
+  const SPRITES = ['mom', 'momHead', 'paper', 'matt', 'mattArm', 'mattStand', 'mattSk', 'mattSkLeg', 'carlos', 'carlosL', 'carlosR', 'cup', 'kiki', 'kikiHead', 'kikiTail',
     'tux', 'tuxHead', 'tuxTail', 'floofy', 'floofyHead', 'floofyTail', 'spidey', 'spideyHead', 'spideyTail',
     'rkSinger', 'rkSingerArmL', 'rkSingerArmR', 'rkGuitar', 'rkGuitarArmL', 'rkGuitarArmR', 'rkBass', 'rkBassArmL', 'rkBassArmR', 'rkDrums', 'rkDrumsArmL', 'rkDrumsArmR',
     'momBody', 'momArmL', 'momArmUp', 'mattArmL', 'momHood', 'momCoat', 'bflyW1', 'bflyW2', 'bflyW3', 'bflyW4', 'bflyB', 'kikiStand', 'kikiLoaf', 'tuxStand', 'tuxLoaf', 'floofyStand', 'floofyLoaf', 'spideyStand', 'spideyLoaf', 'drumKit', 'mic', 'leaf', 'leaf2', 'leaf3', 'bannerPlay', 'bannerSkate', 'bannerWon', 'icNews', 'icPencil', 'icReel', 'icPlay', 'partyHat', 'wreath', 'cake', 'petal', 'petal2'];
   const PIVOT = { carlosL: [1201, 788], carlosR: [1229, 788], momHead: [850, 712], mattArm: [624, 794], kikiTail: [813, 930], kikiHead: [850, 835], tuxTail: [332, 1085], tuxHead: [300, 1002], floofyTail: [1359, 1115], floofyHead: [1390, 1034], spideyTail: [1456, 961], spideyHead: [1480, 899],
-    momArmL: [778, 748], momArmR: [922, 748], momArmUp: [922, 748], mattArmL: [494, 796], rkSingerArmL: [340, 650], rkSingerArmR: [460, 650],
+    momArmL: [778, 748], momArmR: [922, 748], momArmUp: [922, 748], mattArmL: [494, 796], mattSkLeg: [590, 1022], rkSingerArmL: [340, 650], rkSingerArmR: [460, 650],
     rkGuitarArmL: [338, 652], rkGuitarArmR: [462, 652], rkBassArmL: [336, 652], rkBassArmR: [464, 652], rkDrumsArmL: [338, 652], rkDrumsArmR: [462, 652] };
   const RIG = {
     mom: { parts: ['momHood', 'mom', 'momCoat', 'momHead'], anchor: [850, 1112] },   // the hood and coat only show when it is cold
     matt: { parts: ['matt', 'mattArm'], anchor: [560, 1074] },
     momShow: { parts: ['momBody', 'momHead', 'momArmL', 'momArmUp'], anchor: [850, 1112] },
     mattStand: { parts: ['mattStand', 'mattArmL', 'mattArm'], anchor: [560, 1200] },
+    mattSkate: { parts: ['mattSkLeg', 'mattSk', 'mattArmL', 'mattArm'], anchor: [560, 1216] },
     carlos: { parts: ['carlosL', 'carlosR', 'carlos'], anchor: [1215, 905] },
     kiki: { parts: ['kikiTail', 'kiki', 'kikiHead'], anchor: [850, 986] },
     tux: { parts: ['tuxTail', 'tux', 'tuxHead'], anchor: [300, 1100] },
@@ -52,7 +53,7 @@
   };
   // ---- photo-traced crayon heads: layered (base, eyes open/closed, 3 mouths, fake beard, side view), 3 crayon passes each
   // heads drawn over a body sprite (chin point in drawing units, head height chin-to-top), and head parts replaced outright
-  const HEADMAP = { matt: { who: 'matt', chin: [560, 760], h: 210 }, mattStand: { who: 'matt', chin: [560, 760], h: 210 }, carlos: { who: 'carlos', chin: [1215, 650], h: 125 } };
+  const HEADMAP = { matt: { who: 'matt', chin: [560, 760], h: 210 }, mattStand: { who: 'matt', chin: [560, 760], h: 210 }, mattSk: { who: 'matt', chin: [560, 760], h: 210 }, mattSkate: { who: 'matt', chin: [560, 760], h: 210 }, carlos: { who: 'carlos', chin: [1215, 650], h: 125 } };
   const HEADPART = { momHead: { who: 'mom', chin: [850, 712], h: 185 }, kikiHead: { who: 'kiki', chin: [850, 842], h: 166 }, tuxHead: { who: 'tux', chin: [300, 1006], h: 146 },
     floofyHead: { who: 'floofy', chin: [1390, 1039], h: 142 }, spideyHead: { who: 'spidey', chin: [1480, 903], h: 110 } };
   P.loadHeads = async function () {
@@ -1102,7 +1103,7 @@
       for (let i = 0; i < p.n; i++) { const x = p.x - 14 + i * 14, y = p.y - 6 - (i === 1 ? 6 : 0); c.fillStyle = '#c98a4a'; c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.ellipse(x, y, 12, 7, 0, 0, TAU); c.fill(); c.stroke(); c.fillStyle = '#4a2c18'; for (const [dx, dy] of [[-4, -2], [4, 1], [0, 3]]) { c.beginPath(); c.arc(x + dx, y + dy, 1.8, 0, TAU); c.fill(); } } c.restore(); }
     if (K.face) { const q = E.headPos('kiki'), sc = E.kiki.s / 0.55; c.save(); c.fillStyle = '#c98a4a'; c.strokeStyle = '#6b4220'; c.lineWidth = 1.2; for (let i = 0; i < K.face; i++) { const x = q[0] + [-16, 13, -6, 18, 4, -20][i] * sc, y = q[1] + [16, 20, 26, 10, 30, 6][i] * sc; c.beginPath(); c.arc(x, y, (i % 2 ? 3.2 : 2.6) * sc, 0, TAU); c.fill(); c.stroke(); } c.restore(); } };
   // ---- December: the igloo the cats build, the blizzards, the lights on the beach house
-  const IG = [905, 812];
+  const IG = [196, 830];   // the igloo sits off the rink, by the bare tree
   P.drawIgloo = function (c, t) { const E = this, G = E.igloo || (E.igloo = { n: 9, coat: 0 }), n = Math.min(15, G.n), [x0, y0] = IG, R0 = 92, bh = 24, rows = [5, 4, 3, 2, 1];
     c.save(); c.lineJoin = 'round'; c.globalAlpha = 0.2; c.fillStyle = '#3d6a8a'; c.beginPath(); c.ellipse(x0, y0 + 4, R0 + 14, 9, 0, 0, TAU); c.fill(); c.globalAlpha = 1;
     let k = 0;
@@ -1161,55 +1162,86 @@
       c.save(); c.translate(x, y); c.rotate((i - 2) * 0.05); c.fillStyle = '#fffdf6'; c.strokeStyle = INK; c.lineWidth = 3 * sc; c.beginPath(); c.roundRect ? c.roundRect(-w / 2, -h / 2, w, h, 8 * sc) : c.rect(-w / 2, -h / 2, w, h); c.fill(); c.stroke();
       c.fillStyle = '#1f4e8c'; c.font = `bold ${38 * sc}px "Patrick Hand", "Comic Sans MS", cursive`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('10.0', 0, 2 * sc); c.restore(); } };
   // ---- December rink: everyone skates on the frozen pond all day; tap a skater and down they go
-  const RINK = { x0: 300, x1: 1080, y0: 712, y1: 840 };
+  const RINK = { x0: 330, x1: 1080, y0: 716, y1: 842 };
   P.rinkInit = function () { const E = this; if (E.rink) return; const t = E.clock || 0;
-    const mk = (id, rig, s, kind, sp, ph) => ({ id, a: id === 'kiki' ? E.kiki : CATS.includes(id) ? E[id] : E.actor(rig, 600, 760, s), s, kind, sp, ph, cat: CATS.includes(id) || id === 'kiki', trail: [], fall: null, trick: null, nextTrick: t + 3 + Math.random() * 6, px: 600, py: 760 });
-    E.rink = [mk('mom', 'momShow', 0.4, 'grace', 0.42, 0), mk('carlos', 'carlos', 0.66, 'grace', 0.42, 0.35), mk('matt', 'mattStand', 0.4, 'wobbly', 0.5, 2.1),
+    const mk = (id, rig, s, kind, sp, ph) => ({ id, a: id === 'kiki' ? E.kiki : CATS.includes(id) ? E[id] : E.actor(rig, 600, 760, s), s, kind, sp, ph, cat: CATS.includes(id) || id === 'kiki', trail: [], fall: null, trick: null, nextTrick: t + 14 + Math.random() * 5, px: 600, py: 760, mx: 600, my: 760 });
+    E.rink = [mk('mom', 'momShow', 0.4, 'grace', 0.42, 0), mk('carlos', 'carlos', 0.66, 'grace', 0.42, 0.35), mk('matt', 'mattSkate', 0.4, 'wobbly', 0.5, 2.1),
       mk('kiki', null, 0.33, 'cat', 0.62, 3.3), mk('tux', null, 0.3, 'cat', 0.7, 4.2), mk('floofy', null, 0.3, 'cat', 0.66, 5.0), mk('spidey', null, 0.3, 'cat', 0.74, 5.9)];
     for (const w of ['matt', 'carlos', 'mom']) E[w].vis = false; };
-  P.rinkPath = function (k, u) { // each skater draws their own loop on the ice: big ovals, figure-eights, a chain of cats
-    const cx = (RINK.x0 + RINK.x1) / 2, cy = (RINK.y0 + RINK.y1) / 2, rx = (RINK.x1 - RINK.x0) / 2, ry = (RINK.y1 - RINK.y0) / 2, w = u * k.sp + k.ph;
-    if (k.id === 'mom') return [cx + rx * 0.62 * Math.sin(w), cy + ry * 0.55 * Math.cos(w)];
-    if (k.id === 'carlos') return [cx + rx * 0.62 * Math.sin(w) + 62, cy + ry * 0.55 * Math.cos(w) + 6];   // skates beside Mom, a pair
-    if (k.id === 'matt') return [cx - rx * 0.2 + rx * 0.7 * Math.sin(w), cy + ry * 0.8 * Math.sin(2 * w) * 0.6];   // figure-eights, more or less
-    const lead = u * 0.66 + 4.2, lag = { kiki: 0, tux: 0.55, floofy: 1.1, spidey: 1.65 }[k.id]; const w2 = lead - lag;   // the cats skate in a conga line
-    return [cx + rx * 0.85 * Math.sin(w2), cy + ry * 0.85 * Math.sin(2 * w2) * 0.7]; };
-  P.rinkTap = function (wx, wy) { const E = this; if (!E.rink) return null; const t = E.clock || 0;
+  P.rinkPath = function (k, u) { // each skater's loop: the pair's big oval (backwards for part of it), Matt's figure-eights, the cats' conga line
+    const cx = (RINK.x0 + RINK.x1) / 2, cy = (RINK.y0 + RINK.y1) / 2, rx = (RINK.x1 - RINK.x0) / 2, ry = (RINK.y1 - RINK.y0) / 2, surge = 0.09 * Math.sin(u * (k.cat ? 7 : 3.2) + k.ph), w = u * k.sp + k.ph + surge;   // speed surges with each push
+    if (k.id === 'mom') return [cx + rx * 0.66 * Math.sin(w), cy + ry * 0.6 * Math.cos(w)];
+    if (k.id === 'carlos') { const n = [Math.cos(w), -Math.sin(w)]; return [cx + rx * 0.66 * Math.sin(w) + 64 * Math.abs(n[0]) + 20, cy + ry * 0.6 * Math.cos(w) + 8]; }
+    if (k.id === 'matt') return [cx + rx * 0.62 * Math.sin(w), cy + ry * 0.75 * Math.sin(2 * w)];
+    const lag = { kiki: 0, tux: 0.5, floofy: 1.0, spidey: 1.5 }[k.id], w2 = u * 0.62 + 4.2 - lag + surge * 0.5;
+    return [cx - rx * 0.1 + rx * 0.8 * Math.sin(w2), cy + ry * 0.8 * Math.sin(2 * w2) * 0.75]; };
+  P.rinkTap = function (wx, wy) { const E = this; if (!E.rink || (E.rinkOpen && E.clock - E.rinkOpen < 11)) return null; const t = E.clock || 0;
     for (const k of E.rink) { const a = k.a; if (!a || k.fall) continue; const s = a.s, hit = E.hitActor(a, wx, wy) || Math.hypot(wx - a.x, wy - (a.y + a.oy - (k.cat ? 50 : 110) * s / 0.45)) < (k.cat ? 42 : 58);
       if (hit) { k.fall = { t0: t, dir: Math.random() < 0.5 ? -1 : 1, x0: a.x, y0: a.y, kind: ['flop', 'windmill', 'spinout'][Math.floor(Math.random() * 3)] }; k.trick = null; return 'skater'; } }
     return null; };
-  P.updRink = function (t) { const E = this; E.rinkInit(); for (const w of ['matt', 'carlos', 'mom']) E[w].vis = false; E.epNext = t + 999; E.catNext = t + 999; E.kikiNext = t + 999; E.ep = null; E.cat2 = {}; E.kikiAuto = null; E.kikiLap = false;
+  const spinSx = (ang, flip) => Math.sign(Math.cos(ang)) * Math.max(0.2, Math.abs(Math.cos(ang))) * flip;
+  P.updRink = function (t) { const E = this; E.rinkInit(); for (const w of ['matt', 'carlos', 'mom', 'cupA', 'cupB']) if (E[w]) E[w].vis = false;
+    E.epNext = t + 999; E.catNext = t + 999; E.kikiNext = t + 999; E.ep = null; E.cat2 = {}; E.kikiAuto = null; E.kikiLap = false;
+    if (!E.rinkOpen && !E.intro) E.rinkOpen = t;
+    const O = E.rinkOpen ? t - E.rinkOpen : -1, opening = !E.rinkOpen || O < 11.5;
+    const byId = {}; for (const k of E.rink) byId[k.id] = k;
     for (const k of E.rink) { const a = k.a, s0 = k.s; a.rot = 0; a.oy = 0; a.sy = 1; a.vis = true; if (k.cat) { a.pose = 'stand'; a.kids[k.id + 'Head'] = 0; a.kids[k.id + 'Tail'] = 0; } else a.kids = {};
-      const p = E.rinkPath(k, t), p2 = E.rinkPath(k, t + 0.05), dx = p2[0] - p[0], dy = p2[1] - p[1]; let x = p[0], y = p[1];
-      const facing = dx >= 0 ? 1 : -1; a.sx = k.cat ? -facing * (CATGEO[k.id] ? CATGEO[k.id][1] : 1) : facing; a.s = s0 * (0.92 + 0.18 * (y - RINK.y0) / (RINK.y1 - RINK.y0));
-      const push = Math.sin(t * (k.cat ? 9 : 5.5) + k.ph * 3);   // the stride: lean into each push
-      a.rot = (k.cat ? 0.06 : 0.07) * push + 0.25 * dy * facing;
-      // tricks every few seconds, each skater their own
-      if (!k.trick && !k.fall && t > k.nextTrick) { const pool = k.cat ? (k.id === 'floofy' ? ['belly', 'belly', 'spin'] : k.id === 'spidey' ? ['hop', 'spin', 'tail'] : ['spin', 'hop', 'belly']) : k.kind === 'wobbly' ? ['wobble', 'wobble', 'spin', 'jump'] : ['spin', 'spiral', 'twizzle']; k.trick = { kind: pool[Math.floor(Math.random() * pool.length)], t0: t }; }
-      if (k.trick) { const u = t - k.trick.t0, K = k.trick.kind, D = { spin: 1.8, hop: 0.9, belly: 2.2, tail: 1.6, wobble: 2.4, jump: 1.3, spiral: 2.4, twizzle: 1.6 }[K];
-        if (u > D) { k.trick = null; k.nextTrick = t + 3 + Math.random() * 7; }
-        else if (K === 'spin' || K === 'twizzle') { const ang = u * (K === 'spin' ? 16 : 22) * Math.sin(Math.PI * u / D) + u * 4; a.sx = Math.sign(Math.cos(ang)) * Math.max(0.2, Math.abs(Math.cos(ang))) * (k.cat ? -1 : 1); a.rot = 0; if (!k.cat) k.arms = 1.7; }
-        else if (K === 'hop' || K === 'jump') { const j = Math.sin(Math.PI * u / D); a.oy = -j * (K === 'jump' ? 120 : 60) * s0 / 0.45; if (K === 'jump') { const ang = (u / D) * TAU * 2; a.sx = Math.sign(Math.cos(ang)) * Math.max(0.2, Math.abs(Math.cos(ang))); } a.rot = 0; }
-        else if (K === 'belly') { a.pose = 'loaf'; a.rot = Math.sin(u * 3) * 0.3; x += facing * 30 * Math.sin(Math.PI * u / D); a.sy = 0.9; }   // a belly slide
-        else if (K === 'tail') { a.kids[k.id + 'Tail'] = Math.sin(u * 14) * 0.6; a.rot = 0.2 * Math.sin(u * 7); }
-        else if (K === 'spiral') { a.rot = facing * 0.5 * Math.sin(Math.PI * u / D); k.arms = 1.3; }
-        else if (K === 'wobble') { const w = Math.sin(u * 11) * Math.sin(Math.PI * u / D); a.rot = 0.42 * w; k.arms = 1 + 0.9 * Math.sin(u * 16); a.oy = -Math.abs(Math.sin(u * 9)) * 6; } }   // Matt, windmilling, nearly
-      if (k.fall) { const u = t - k.fall.t0, F = k.fall, d = F.dir;
-        if (u > 3.2) { k.fall = null; k.nextTrick = t + 2; }
-        else if (u < 0.45) { const e = u / 0.45; a.rot = d * (F.kind === 'windmill' ? 0.4 * Math.sin(u * 30) : 0) + d * 1.4 * e * e; k.arms = F.kind === 'windmill' ? 1 + Math.sin(u * 40) : 1.8; a.oy = -Math.sin(Math.PI * e) * 30; x = F.x0 + d * 30 * e; y = F.y0; if (F.kind === 'spinout') { const ang = e * TAU * 1.5; a.sx = Math.sign(Math.cos(ang)) * Math.max(0.2, Math.abs(Math.cos(ang))); } }
-        else if (u < 2.2) { const e = (u - 0.45) / 1.75, sl = 1 - Math.pow(1 - Math.min(1, e * 2), 2); a.rot = d * 1.45 + Math.sin(u * 5) * 0.05 * (1 - e); x = F.x0 + d * (30 + 70 * sl); y = F.y0 + 6; a.oy = 8 * (k.cat ? 0.5 : 1); a.sy = 0.96; k.arms = 0.2 + 0.4 * Math.abs(Math.sin(u * 3)); if (k.cat) a.pose = 'loaf'; F.x1 = x;
-          if (!F.stars) F.stars = 1; }
-        else { const e = (u - 2.2) / 1.0, up = ease(Math.min(1, e)); x = (F.x1 || F.x0); y = F.y0 + 6 * (1 - up); a.rot = d * 1.45 * (1 - up) + (up > 0.6 ? Math.sin(u * 18) * 0.12 * (1 - e) : 0); a.oy = -Math.sin(Math.PI * up) * 18; k.arms = 1.3 * up; }   // up again, a little wobbly
-        k.px = x; k.py = y; }
-      else if (k.back) { const b = clamp((t - k.back) / 1.2, 0, 1); x = lerp(k.px, x, ease(b)); y = lerp(k.py, y, ease(b)); if (b >= 1) k.back = 0; }
-      if (k.fall && t - k.fall.t0 > 3.1) k.back = t;
-      a.x = x; a.y = y; if (!k.fall && !k.back) { k.px = x; k.py = y; }
-      if (!k.cat) { const up = k.arms === undefined ? 1 : k.arms; if (k.id === 'mom') { a.kids.momArmL = -0.17 + 1.63 * up; a.kids.momArmUp = 2.83 - 1.7 * up; } else if (k.id === 'matt') { a.kids.mattArmL = -1.1 * up; a.kids.mattArm = 1.1 * up; } k.arms = undefined; }
-      k.trail.push([a.x, a.y + 2]); if (k.trail.length > 26) k.trail.shift(); } };
+      let x, y, facing, arms = 1, leg = 0, lean = 0;
+      const p = E.rinkPath(k, t), p2 = E.rinkPath(k, t + 0.06), p0 = E.rinkPath(k, t - 0.06), dx = p2[0] - p[0], dy = p2[1] - p[1];
+      x = p[0]; y = p[1]; facing = dx >= 0 ? 1 : -1;
+      const turn = (p2[0] - p[0]) * (p[1] - p0[1]) - (p2[1] - p[1]) * (p[0] - p0[0]);   // which way the path is curving: lean into it
+      lean = clamp(turn * 0.004, -0.28, 0.28);
+      const stride = Math.sin(t * (k.cat ? 9 : 4.4) + k.ph * 3);
+      // the pair skate backwards for part of each lap
+      if ((k.id === 'mom' || k.id === 'carlos') && Math.sin((t * k.sp + k.ph) * 0.5) > 0.55) facing = -facing;
+      // ---- the opening: Matt alone on one leg, sweeping a circle; everybody else at the edge clapping
+      if (opening) { const SPOT = { mom: [410, 858], carlos: [476, 864], kiki: [548, 868], tux: [880, 866], floofy: [930, 868], spidey: [980, 866] };
+        const OP = O < 0 ? 0 : O, gl = ease(clamp(OP / 1.6, 0, 1));
+        if (k.id === 'matt') { const C = [800, 772], ang = clamp((OP - 1.6) / 7, 0, 1) * TAU * 1.15 - Math.PI / 2;
+          if (OP < 1.6) { x = lerp(330, C[0], gl); y = lerp(840, C[1] + 44, gl); facing = 1; }
+          else if (OP < 8.6) { x = C[0] + 150 * Math.cos(ang); y = C[1] + 44 * Math.sin(ang) + 44 * 0; facing = -Math.sin(ang) >= 0 ? 1 : -1; leg = ease(clamp((OP - 1.6) / 0.8, 0, 1)) * (OP > 7.8 ? 1 - (OP - 7.8) / 0.8 : 1); lean = 0.22 * leg; arms = 1.5; }
+          else if (OP < 10) { x = C[0] + 150 * Math.cos(TAU * 1.15 - Math.PI / 2); y = C[1] + 44 * Math.sin(TAU * 1.15 - Math.PI / 2); facing = 1; const b = Math.sin(Math.PI * clamp((OP - 8.6) / 1.2, 0, 1)); lean = 0; a.rot = 0.5 * b; arms = 1.5 - 1.2 * b; }   // the bow
+          else { const e = ease((OP - 10) / 1.5); x = lerp(C[0] + 150 * Math.cos(TAU * 1.15 - Math.PI / 2), p[0], e); y = lerp(C[1] + 44 * Math.sin(TAU * 1.15 - Math.PI / 2), p[1], e); } }
+        else { const sp = SPOT[k.id]; if (OP < 10) { x = lerp(p[0], sp[0], gl); y = lerp(p[1], sp[1], gl); facing = sp[0] < 800 ? 1 : -1;
+            if (OP > 1.6) { const cl = Math.abs(Math.sin(OP * 9 + k.ph)); if (k.cat) { a.pose = null; a.oy = -cl * 6; a.kids[k.id + 'Head'] = 0.12 * Math.sin(OP * 9 + k.ph); a.kids[k.id + 'Tail'] = 0.4 * Math.sin(OP * 5); } else { arms = 0.9 + 0.6 * cl; a.oy = -cl * 4; } } }   // clapping along
+          else { const e = ease((OP - 10) / 1.5); x = lerp(sp[0], p[0], e); y = lerp(sp[1], p[1], e); } }
+        a.sx = k.cat ? -facing * CATGEO[k.id][1] : facing; }
+      else {
+        a.sx = k.cat ? -facing * CATGEO[k.id][1] : facing;
+        // tricks every few seconds, each skater their own
+        if (!k.trick && !k.fall && t > k.nextTrick) { const pool = k.cat ? (k.id === 'floofy' ? ['belly', 'belly', 'spin'] : k.id === 'spidey' ? ['hop', 'spin', 'tail'] : ['spin', 'hop', 'belly']) : k.id === 'matt' ? ['wobble', 'save', 'spin', 'jump', 'arab'] : ['spin', 'spiral', 'twizzle', 'pair', 'pair'];
+          k.trick = { kind: pool[Math.floor(Math.random() * pool.length)], t0: t }; if (k.trick.kind === 'pair') { const o = byId[k.id === 'mom' ? 'carlos' : 'mom']; if (!o.fall) { o.trick = { kind: 'pair', t0: t }; } } }
+        if (k.trick) { const u = t - k.trick.t0, K = k.trick.kind, D = { spin: 1.8, hop: 0.9, belly: 2.2, tail: 1.6, wobble: 2.4, jump: 1.3, spiral: 2.4, twizzle: 1.6, pair: 2.6, save: 2.2, arab: 2.8 }[K];
+          if (u > D) { k.trick = null; k.nextTrick = t + 4 + Math.random() * 7; }
+          else if (K === 'spin' || K === 'twizzle') { const ang = u * (K === 'spin' ? 16 : 22) * Math.sin(Math.PI * u / D) + u * 4; a.sx = spinSx(ang, k.cat ? -1 : 1); lean = 0; arms = 1.7 - 1.2 * Math.sin(Math.PI * u / D); }
+          else if (K === 'pair') { const ang = u * 9 * Math.sin(Math.PI * u / D) + u * 2; a.sx = spinSx(ang + (k.id === 'mom' ? Math.PI : 0), 1); lean = 0; arms = k.id === 'mom' ? 1.8 : 1; }   // side-by-side spin, Mom twirling
+          else if (K === 'hop' || K === 'jump') { const j = Math.sin(Math.PI * u / D); a.oy = -j * (K === 'jump' ? 120 : 60) * s0 / 0.45; if (K === 'jump') a.sx = spinSx((u / D) * TAU * 2, 1); lean = 0; arms = 0.4; }
+          else if (K === 'belly') { a.pose = 'loaf'; a.rot = Math.sin(u * 3) * 0.3; x += facing * 30 * Math.sin(Math.PI * u / D); a.sy = 0.9; }
+          else if (K === 'tail') { a.kids[k.id + 'Tail'] = Math.sin(u * 14) * 0.6; lean = 0.2 * Math.sin(u * 7); }
+          else if (K === 'spiral' || K === 'arab') { const e = Math.sin(Math.PI * u / D); lean = 0.45 * e; arms = 1.4; leg = k.id === 'matt' ? e : 0; }
+          else if (K === 'wobble') { const w = Math.sin(u * 11) * Math.sin(Math.PI * u / D); lean = 0.42 * w; arms = 1 + 0.9 * Math.sin(u * 16); a.oy = -Math.abs(Math.sin(u * 9)) * 6; leg = Math.max(0, Math.sin(u * 8)) * 0.5; }
+          else if (K === 'save') { const e = u / D; lean = (e < 0.35 ? e / 0.35 : 1 - (e - 0.35) / 0.65) * 1.05 * (e < 0.6 ? 1 : 0.6) + Math.sin(u * 30) * 0.06; arms = 1 + Math.sin(u * 34); leg = e < 0.5 ? 0.9 : 0.2; } }   // nearly goes down, saves it
+        if (!k.trick) { leg = Math.max(0, stride) * 0.35; arms = 1 + 0.12 * stride; }
+      }
+      // the fall, when she taps
+      if (k.fall) { const u = t - k.fall.t0, F = k.fall, d = F.dir; lean = 0;
+        if (u > 3.2) { k.fall = null; k.nextTrick = t + 2; k.back = t; }
+        else if (u < 0.45) { const e = u / 0.45; a.rot = d * (F.kind === 'windmill' ? 0.4 * Math.sin(u * 30) : 0) + d * 1.4 * e * e; arms = F.kind === 'windmill' ? 1 + Math.sin(u * 40) : 1.8; leg = 1; a.oy = -Math.sin(Math.PI * e) * 30; x = F.x0 + d * 30 * e; y = F.y0; if (F.kind === 'spinout') a.sx = spinSx(e * TAU * 1.5, 1); }
+        else if (u < 2.2) { const e = (u - 0.45) / 1.75, sl = 1 - Math.pow(1 - Math.min(1, e * 2), 2); a.rot = d * 1.45 + Math.sin(u * 5) * 0.05 * (1 - e); x = F.x0 + d * (30 + 70 * sl); y = F.y0 + 6; a.oy = 8 * (k.cat ? 0.5 : 1); a.sy = 0.96; arms = 0.2 + 0.4 * Math.abs(Math.sin(u * 3)); leg = 0.6; if (k.cat) a.pose = 'loaf'; F.x1 = x; }
+        else { const e = (u - 2.2) / 1.0, up = ease(Math.min(1, e)); x = (F.x1 || F.x0); y = F.y0 + 6 * (1 - up); a.rot = d * 1.45 * (1 - up) + (up > 0.6 ? Math.sin(u * 18) * 0.12 * (1 - e) : 0); a.oy = -Math.sin(Math.PI * up) * 18; arms = 1.3 * up; }
+        k.mx = x; k.my = y; }
+      else if (k.back) { const b = clamp((t - k.back) / 1.2, 0, 1); x = lerp(k.mx, x, ease(b)); y = lerp(k.my, y, ease(b)); if (b >= 1) k.back = 0; }
+      if (!k.fall) a.rot = (a.rot || 0) + (k.cat ? 0.5 : 1) * lean * (a.sx > 0 ? 1 : -1) + (k.cat ? 0.04 : 0.05) * stride * (opening ? 0 : 1);
+      a.x = x; a.y = y; a.s = s0 * (0.92 + 0.18 * (y - RINK.y0) / (RINK.y1 - RINK.y0));
+      if (k.id === 'mom') { a.kids.momArmL = -0.17 + 1.63 * arms; a.kids.momArmUp = 2.83 - 1.7 * arms; }
+      else if (k.id === 'matt') { a.kids.mattArmL = -1.1 * arms; a.kids.mattArm = 1.1 * arms; a.kids.mattSkLeg = -1.35 * leg; }
+      else if (k.id === 'carlos') { const pl = leg || (k.fall ? 0.5 : 0); a.kids.carlosL = 0.3 * Math.max(0, stride) + pl * 0.4; a.kids.carlosR = -0.3 * Math.max(0, -stride) - pl * 0.4; }
+      const tr = k.trail; if (!tr.length || Math.hypot(tr[tr.length - 1][0] - a.x, tr[tr.length - 1][1] - a.y) > 4) tr.push([a.x, a.y + 2, t]); while (tr.length && t - tr[0][2] > 2.6) tr.shift(); } };
   P.drawRink = function (c, t) { const E = this; if (!E.rink) return;
-    c.save(); c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineCap = 'round'; c.lineWidth = 2.5; for (const k of E.rink) { c.beginPath(); k.trail.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.stroke(); } c.restore();
+    c.save(); c.strokeStyle = '#ffffff'; c.lineCap = 'round';   // blade marks that fade out behind each skater
+    for (const k of E.rink) { const tr = k.trail; for (let i = 1; i < tr.length; i++) { c.globalAlpha = 0.85 * (1 - (t - tr[i][2]) / 2.6); c.lineWidth = k.cat ? 1.6 : 2.6; c.beginPath(); c.moveTo(tr[i - 1][0], tr[i - 1][1]); c.lineTo(tr[i][0], tr[i][1]); c.stroke(); } } c.restore();
     for (const k of E.rink.filter((q) => !q.cat).sort((p, q) => p.a.y - q.a.y)) E.drawActor(c, k.a);
-    for (const k of E.rink) if (k.fall) { const u = t - k.fall.t0; if (u > 0.5 && u < 2.6) { const a = k.a, q = [a.x - k.fall.dir * (k.cat ? 14 : 38), a.y - (k.cat ? 26 : 40)]; c.save(); c.fillStyle = '#f6c95a'; c.strokeStyle = INK; c.lineWidth = 1.5;   // little stars round the head
+    for (const k of E.rink) if (k.fall) { const u = t - k.fall.t0; if (u > 0.5 && u < 2.6) { const a = k.a, q = [a.x - k.fall.dir * (k.cat ? 14 : 38), a.y - (k.cat ? 26 : 40)]; c.save(); c.fillStyle = '#f6c95a'; c.strokeStyle = INK; c.lineWidth = 1.5;
         for (let i = 0; i < 3; i++) { const an = u * 4 + i * TAU / 3, sx = q[0] + Math.cos(an) * 22, sy = q[1] + Math.sin(an) * 7; c.beginPath(); for (let j = 0; j < 10; j++) { const r = j % 2 ? 3 : 7, b = j * Math.PI / 5 - Math.PI / 2; c.lineTo(sx + Math.cos(b) * r, sy + Math.sin(b) * r); } c.closePath(); c.fill(); c.stroke(); } c.restore(); } } };
   P.drawTowel = function (c) { const x0 = 560, x1 = 806, y0 = 1192, y1 = 1250, sk = 18; c.save(); c.lineJoin = 'round';
     const q = (u, v) => [lerp(x0 + sk, x0, v) + (x1 - x0 - 0) * u + (v ? 0 : -sk * u * 0), lerp(y0, y1, v) + Math.sin(u * 7) * 2];
