@@ -1,8 +1,8 @@
 {
- "updated": "2026-11-30",
+ "updated": "2026-12-01",
  "stories": [
   {
-   "title": "Bostonn Celtics Honor Andover Native After Donating Kidney To Lifelong Friend",
+   "title": "Boston Celtics Honor Andover Native After Donating Kidney To Lifelong Friend",
    "blurb": "Mike Santangelo was honored as a Celtics \"Hero Among Us\" after donating a kidney to a friend of more than 35 years.",
    "source": "Patch",
    "url": "http://patch.com/massachusetts/andover/bostonn-celtics-honor-andover-native-after-donating-kidney-lifelong-friend?utm_source=article-mostrecent&utm_medium=rss&utm_term=community%20corner&utm_campaign=recirc&utm_content=aol",
@@ -11,220 +11,364 @@
    "doodle": "house"
   },
   {
-   "title": "Service Dog Receives \u2018Dogtorate,\u2019 for Helping Owner Through University",
-   "blurb": "When Dr. Jan Hanson walked across the stage to receive her Doctorate in Education from York St John University, her assistance dog McGee walked beside her\u2014wearing a matching navy academic gown with gold trim.",
+   "title": "\u2018One in a Million\u2019 Yellow Fish with Mutated Pigmentation Caught by Scientists",
+   "blurb": "Described by US Fish and Wildlife Service biologists as \u201cone-in-a-million,\u201d scientists working on Lake Ontario hooked a native fish with a vibrant yellow pigmentation. It was a burbot\u2014a North American fish that lives in the Great Lakes\u2026",
    "source": "Good News Network",
-   "url": "https://www.goodnewsnetwork.org/assistance-dog-receives-dogtorate/",
+   "url": "https://www.goodnewsnetwork.org/one-in-a-million-yellow-fish-with-mutated-pigmentation-caught-by-scientists/",
    "group": "animal",
    "region": "national",
-   "doodle": "dog"
-  },
-  {
-   "title": "Winter Baroque Concert To Premiere New Work In Andover",
-   "blurb": "",
-   "source": "Andover News",
-   "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQT01raG1fUzl0ZlAtdVBhLUFYbDAyLWwzRzhFQVJqTEtRNDZ1ZVFOQVRMamNCZS01SEJiR3V3SWxJeGFneGlNMEdaYVJQSFpNVU1IYUFHeGVKcGFPb2lMWWpRNjNISFlFNG5RUk54dmlZTmtBOW11N2lQV3U4WUFuSFRGZ3hZRURE?oc=5",
-   "group": "local",
-   "region": "local",
-   "doodle": "music"
-  },
-  {
-   "title": "Schools and tribes are bringing Native foods and culture to the cafeteria",
-   "blurb": "Schools and tribes across the U.S. are working to bring Indigenous ingredients to lunch menus for better health, education and sense of belonging.",
-   "source": "goodgoodgood.co",
-   "url": "https://www.goodgoodgood.co/articles/hopi-schools-native-foods",
-   "group": "national",
-   "region": "national",
-   "doodle": "star"
-  },
-  {
-   "title": "Enormous Basking Shark Spotted In Quincy Estuary: Reports",
-   "blurb": "",
-   "source": "Patch",
-   "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNOW11S1JaMlBpN2FYclJIdE1NWnBJc2hQV01ic2JBQlFXYjhsc29EaXBzV1djQzV1QXUtajRSNlRwS0hGcWRNUThDVm5LcDdoV2NIbkFpZjctMDY4dzZvZFRJQU1uRTE5Zkc0REZFZnpaZlB4cmg1ZGpUc093ZVUwZG13UDlXb1A4Y28yTDhQTzU2S09ZamVn0gGsAUFVX3lxTE84R1VzVmFBeVZ5eUhXbG81dmZyVktZei1KbjZnM3Zia1htbFVnSmtZbThVRkpmMVpTeGIyUTRaYldHS1d4R2JkRHRyenJ5QXNrd1JCMTZ3akd0Xzl6LVNMdU9GZ1BsOHVfRk1xeDQtNmlPWGZxRFlGSGNvZ0JlYXFNTG1zMFdqYlJxbXdqN1RfUTMtLW5icXJvbjFFdkhNa1ROM2RUdmdFMWdRWnY?oc=5",
-   "group": "animal",
-   "region": "local",
    "doodle": "sea"
   },
   {
-   "title": "Animal shelters give adoptable pets a Thanksgiving to remember: \u2018Just because they\u2019re homeless doesn\u2019t mean they\u2019re waiting to live\u2019",
-   "blurb": "Pass the hot dogs, pup cups, and the pumpkin pie \u2014 it\u2019s \u201cPawsgiving.\u201d",
-   "source": "goodgoodgood.co",
-   "url": "https://www.goodgoodgood.co/articles/tacoma-washington-animal-shelter-thanksgiving",
-   "group": "animal",
-   "region": "national",
-   "doodle": "dog"
-  },
-  {
-   "title": "'Something Incredibly Special': North Shore Kitchen Owner Helps Save Thanksgiving Sweets",
-   "blurb": "The Danvers shop owners reached out to a friend in the business after their commercial oven failed during \"Pie Day\" baking.",
-   "source": "Patch",
-   "url": "http://patch.com/massachusetts/danvers/something-incredibly-special-north-shore-kitchen-owner-helps-save-thanksgiving?utm_source=article-mostrecent&utm_medium=rss&utm_term=community%20corner&utm_campaign=recirc&utm_content=aol",
-   "group": "local",
-   "region": "local",
-   "doodle": "food"
-  },
-  {
-   "title": "Indigenous women plant hundreds of thousands of trees to restore water sources",
-   "blurb": "The reforestation initiative prioritizes women\u2019s empowerment, bridging gender divides through education in a bid to make the project more durable.",
-   "source": "goodgoodgood.co",
-   "url": "https://www.goodgoodgood.co/articles/bolivian-andes-indigenous-women",
-   "group": "national",
-   "region": "national",
-   "doodle": "star"
-  },
-  {
-   "title": "Owl rescued from soccer net in Tewksbury",
+   "title": "WAAF veteran and former Hampshire newspaper worker celebrates remarkable 100 years",
    "blurb": "",
-   "source": "Boston.com",
-   "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQNWVvcGxFMEdFamtITnY0eTgwaHYzV3hwZXpyQVVlWkhVUGNmNEkwemFmTW9aMndCUE1CcEJwYk1jWm5ZTWJvTmctNTB2bnNydFJqUkpyWk1LcGdNanBVaXVGYWVTYlZDbGZIYWFGUE9vUFB3MjN1OHYwblVCTVRNWHltWGEwa0UwTW12X2NoVldxTzQ?oc=5",
-   "group": "animal",
-   "region": "local",
-   "doodle": "bird"
-  },
-  {
-   "title": "Traveler takes time to rescue barred owl after it was hit by a car on Thanksgiving",
-   "blurb": "",
-   "source": "WLKY",
-   "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQRTBZVnp0d2ZDWVZvZHRKdl9IM3hjUkJLWFFCSGFRQUFaWExLOHJybXIyRnBRZmlPbXFsNGxQcmxNSXNfN0dVeWpuUTVhMVJ0ckxkSjJVMlh3YjFSOWt5N00zbklpUmVpS3QxNnBlWUZtZHVyRnVKSlhtVU03RGtVQXh4ZTlIVGhrRjdTQUE1OXNJUQ?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "bird"
-  },
-  {
-   "title": "Made in Mass: Acton couple shares holiday tradition with homemade panettone",
-   "blurb": "At Harris Hearth in Acton, making panettone is a labor of love",
-   "source": "wcvb.com",
-   "url": "https://www.wcvb.com/article/made-in-mass-acton-couple-shares-holiday-tradition-with-homemade-panettone/74530702",
+   "source": "Andover Advertiser",
+   "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOdHlGUWRXNnM0bTdaTEgzMV9SZjFXcVpLcml2b21xTDE4U29STHZ1U0UyU1ZUNEZIdklCb1dnQVpMOGdqWkFUQTZ4SllhU0hwMVVJcmJRVlNOMklsdElsdWFXVlRsenBERE91Y3ZDMDVLRk8wRV9HMTRGOFEwb0JWRFJBUXdfQk5iQWsyOW9xXzk0M2pPemxWbFNFYm0zNk5vd3RzemtONA?oc=5",
    "group": "local",
    "region": "local",
    "doodle": "star"
   },
   {
-   "title": "Two years before \u2018Doomsday,\u2019 the original Avengers cast reunited to help save a Native American language",
-   "blurb": "In 2024, the original Avengers cast reunited for a very different mission: helping bring a nearly endangered Indigenous language to a global audience.",
-   "source": "goodgoodgood.co",
-   "url": "https://www.goodgoodgood.co/articles/avengers-doomsday-native-american-lakota-dub",
+   "title": "A small act of kindness\u2026",
+   "blurb": "",
+   "source": "https://www.facilitiesmanagement-now.com/",
+   "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxOU2pWbmZmbU82NWNOMWNZMkliaGU4OVFzdm05eWZYNGQ4MFZQZmlReGx0dnlraF9mSlpNbnZZMmZKN1A0RkF0MGJvdnF6bFAyYnJfR29zZndwa0VmRW5HT3h2SXNfSFNlYzM2cExBTUppUFo2ZXE3YTNLZ3BJTWpUV0g4M3I5UQ?oc=5",
    "group": "national",
    "region": "national",
    "doodle": "star"
   },
   {
-   "title": "Amazon still has these Cyber Monday hi-fi & audio deals up to 45% off before they sell out",
-   "blurb": "The holiday deals aren't over. There are still several Cyber Monday hi-fi and audio deals on Amazon up to 45% off for audiophiles.",
+   "title": "A.Z. Allah receives MASCAC Player of the Week",
+   "blurb": "Westfield State junior guard A.Z. Allah earned MASCAC Player of the Week honors, while the Owls lead the Smith Cup standings through the fall sports season.",
    "source": "masslive.com",
-   "url": "https://www.masslive.com/shopping-deals/2026/11/amazon-still-has-these-cyber-monday-hi-fi-audio-deals-up-to-45-off-before-they-sell-out.html",
-   "group": "local",
-   "region": "local",
-   "doodle": "star"
-  },
-  {
-   "title": "A New Hampshire Turtle Is Believed to Be Someone\u2019s Lost Pet",
-   "blurb": "",
-   "source": "Parade Magazine",
-   "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPb1VDRW1OWGFvQTlCenp6OFlUcEFycUtUaEx0dUJiRWtqSWVXZmc4WXdRWVFiWFJZaFpsWDJvWVNBN2pPd0N0UWFpN2UwS1RqeV9pNzdXRkJBRG9OMzBUUVp5MkpMZ1RVTnM2T0RoVFZRS0hTa190eHBVVEJJSGY1cDJQU3YxUGIyNWNHX19XYnpWVHN6SFl1S0ZkeE1SYlowWUZqUmxsdWFCdlFSU0N3Sw?oc=5",
+   "url": "https://www.masslive.com/westfieldnews/2026/12/az-allah-receives-mascac-player-of-the-week.html",
    "group": "animal",
-   "region": "national",
-   "doodle": "sea"
-  },
-  {
-   "title": "Notice: Temporary Pause of Festival and Event Permit Applications",
-   "blurb": "",
-   "source": "Lowell, MA (.gov)",
-   "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBSMG9SdFZXOHpDRFIyMVo4a0Ffdm1SczBGbDFDV2NiWkkzT0FIbHBHcU1SVGo1UEd0S2NnS1hLcVV4RVlBdUVyRm44VlZsbzNWZHVDVkJuZEhYbE9Udk5V?oc=5",
-   "group": "local",
    "region": "local",
-   "doodle": "star"
+   "doodle": "bird"
   },
   {
-   "title": "As streaming prices rise, libraries are giving patrons free access to thousands of movies",
-   "blurb": "From physical media like DVD box sets to the burgeoning streaming service Kanopy, libraries are fighting to keep movies accessible.",
-   "source": "goodgoodgood.co",
-   "url": "https://www.goodgoodgood.co/articles/local-libraries-streaming-costs-free-movies",
-   "group": "national",
-   "region": "national",
-   "doodle": "star"
-  },
-  {
-   "title": "A Massachusetts Farm\u2019s Saint Bernards Pull Christmas Trees to Visitors\u2019 Cars",
+   "title": "Two rescue dogs 'too frightened to leave their kennels' reunited in new home",
    "blurb": "",
-   "source": "Parade Magazine",
-   "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQeVJfRGs0WnItRGM1MlRNNDJPdlNjeE9NX21kSzZNLUtveTlHYXJxdXU5V1AzVWk1OElqVElqckx0X18xQzZOOG1kNUY5Z0V3WlRnTU9YQzc2Vlcxb3lCYUpGMFcyRFhMSzRpcVBLNGlnUGRvbEFQcG5kbEloX21IdXY4dGE0TlJrOVQySEFUUi1BbWtILUt5QlNTRzlIdnc?oc=5",
-   "group": "local",
-   "region": "local",
-   "doodle": "star"
-  },
-  {
-   "title": "Dog rescued from 60-foot crevice during Idaho hunting trip",
-   "blurb": "",
-   "source": "KVUE",
-   "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNMHRkNjk0ZEtCLUQ2VDA2M2Nsa2tLOVhmM3o1c3YtYTI5ZjZHWlhiNmxTNGR5Sy1LQ1JCUnRRNlJNTVpkMlVXWE42cXNXZ3RxTTZTclhaVEhwSXdGaGRvMjRHMEwtRXU3UWJsa3FsLUJ0eUNFcUtPd0hPckdOTzU5Q1Z6SjRYVC12Z0NjQzFlR1kyNjdyXzRUN2RsNEZ1Umo5SzBNSGNIWmZZdzlBOENGVTROWTFaQUh1S3JYNk9uUGNBWUFlOGplSjhmUQ?oc=5",
+   "source": "Norwich Evening News",
+   "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNb29SVndXZ2QxN01aZW1WLTI0UGtSVVR5N0RJVC1VTU1xbXM2eVlXWHlyWmtWTi1va3pzcklFT0g4UDhYWHJuVnNNM3lvaGlveEgtMlVTV1lKaVNIWFdiNmJ6Z3Vqay1CVXlVYm5obUNXN2g0a0pkWV8yY003eUJwb1Z4UTA4cGJmcndoQVMtRHN1UmdSYXNVSjE3TWVVenc?oc=5",
    "group": "animal",
    "region": "national",
    "doodle": "dog"
   },
   {
-   "title": "Boston 25 News. . A woman being chased by turkeys in Newton has been reunited with the people who came to her rescue.",
+   "title": "Why toy prices are rising at an unusually high rate",
+   "blurb": "Holiday shoppers may notice higher sticker prices and a scaled-back inventory.",
+   "source": "wcvb.com",
+   "url": "https://www.wcvb.com/article/why-toy-prices-are-rising-at-an-unusually-high-rate/74570063",
+   "group": "local",
+   "region": "local",
+   "doodle": "star"
+  },
+  {
+   "title": "Piano and banjo reunited at Wheeler",
    "blurb": "",
-   "source": "Facebook",
-   "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNYnNpc0drQ3BfRkZwMVlmRm9XZlZldm5pTTQtMHNKcW9wZFdKVUJaNWNkaUVDZFNFc0xHWHV0Y1hRV2RKNnVKNmE3eGJmaUdQM0dPaFR5VzVBZndmNXJjenQxVFY5YlRtX0pxbTVSeENMU3BZZzRlYkRZa3pEZ3hsZFRYNkwyZWlDZkpVb3R5ZzhHT3loZDI4b01UQV9DXzdNZXlKQ0s4cEpnNVNLeWx2QWZqbjFySklUU09URGNXU05JQQ?oc=5",
+   "source": "Aspen Daily News",
+   "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPQXZIczF0bktmaFVDWjFUSGlrNm9wQldPZ0ZISGhBSTR2UGRBZUYwZ2FXOWNHMkJld3lyTk5jRmFrM19qdGU5dGdaWDBSRGZTREZWMnhzR2tSZFRjLTc1MjFEOFBvV2p3MFR2aEdSRUR4N1dRdkZGNXF0Q1lLTWxVRVd3ZHZhSUhjcXZCWlEzdlQzWDZyMVVGb2F3?oc=5",
+   "group": "national",
+   "region": "national",
+   "doodle": "star"
+  },
+  {
+   "title": "Medfield senior Sidney Heavey, daughter of legend Kristine Lilly, is writing her own soccer story",
+   "blurb": "\u201cI was born into the game, basically, but they also gave me the freedom to do any or play any other sport I wanted to.\"",
+   "source": "boston.com",
+   "url": "https://www.boston.com/sports/high-school-sports/2026/12/01/medfield-senior-sidney-heavey-daughter-of-kristine-lilly/",
    "group": "local",
    "region": "local",
    "doodle": "house"
   },
   {
-   "title": "Black cartographers used mapmaking to educate their communities and combat racism. Now their work is being restored",
-   "blurb": "The Living Black Atlas, Chicago Black Social Culture Map, and Folded Map Project highlight the work of Black cartographers, past and present.",
-   "source": "goodgoodgood.co",
-   "url": "https://www.goodgoodgood.co/articles/black-artists-mapmaking-cartography",
-   "group": "national",
-   "region": "national",
-   "doodle": "star"
-  },
-  {
-   "title": "Whitechapel Celebrates 20 Years of Deathcore at The Palladium in Worcester [Photos]",
+   "title": "\u201cI did not envision having a cat cabin when I adopted one cat.\u201d More pet-loving homeowners are investing in dedicated spaces for their animals.",
    "blurb": "",
-   "source": "V13 Media",
-   "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNLTFOOGJmQnNac3NmMEVHTnNyYkZnUzlFbEszS0N0SjZZb1JNYy1XVHZpV3pwTzdXUUNKZENzQVBoeDR6Y09XNHhJY3pmcVBEQ0FaX1JSclc5VlNZMjVfaWIza3NQWGd3amxTODY2R1lXdkN6bFZLQ0J1SExsTzE0QkRQcw?oc=5",
-   "group": "local",
-   "region": "local",
-   "doodle": "star"
-  },
-  {
-   "title": "Cat trapped inside railroad ties rescued in Granville County",
-   "blurb": "",
-   "source": "CBS17.com",
-   "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxObm90YWN2UHRQUDRyWTUwOHVQY3ZwMElKNG1kNzBmeXlaMUNNaW91ZnZfbFBMVl92cnN3UjdSWVJrMjQ4Si1wX3FhNWsyQklXM29qQVpHdUgwaWo2SEVoLW9ETlVxSzVvSzczNEdfSXNnZG1ZOTFSWVlEUGV4WFdfbHVLTjZCTWZPczFVUWdwRkhHcTNrdTJvSlJCLVo3Z3M?oc=5",
+   "source": "Facebook",
+   "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPQW5CaC1oa3d6cTF6T3BTaTZKNklndncwSTEzTHVwSGttVDZIR2J4c2VVSWN0ZzRfc0VqU3pibjJGX0hQcm5QTDVGcTQ2eThvWl8wVDZjZ3ctMWYzbUJVTXJGcXBBN0QtY18yelp6M2MyUml2cFhfSGpMMS13SlBSWUtwRkVXUlR6QU1PUWhfMjYzZFI1REJVeFpwZndMRXRYV01fUHV6WmFKd3FTMjI4ZndyUm11NGNQRGV1YkVJLXR2eXFxR045TFYzYUI3NkZvYk9Z?oc=5",
    "group": "animal",
    "region": "national",
    "doodle": "cat"
   },
   {
-   "title": "Three Chapters, One Reunion: 911 GT1 from 1996, 1997 and 1998 reunited",
+   "title": "Dear Abby: Family expects us to ditch our anniversary trip for a surprise proposal",
+   "blurb": "What's the more important event here?",
+   "source": "masslive.com",
+   "url": "https://www.masslive.com/advice/2026/12/dear-abby-family-expects-us-to-ditch-our-anniversary-trip-for-a-surprise-proposal.html",
+   "group": "local",
+   "region": "local",
+   "doodle": "star"
+  },
+  {
+   "title": "David Harbour, Kristen Bell and the cast of Violent Night 2 reunited at AMC The Grove 14 to celebrate the sequel's premiere. Read more below.",
    "blurb": "",
-   "source": "Porsche Newsroom",
-   "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNYzRoNjJFNDJJM3phU0VrbzAwdTFIMS1rd24xSVlkNlphcW40ZlhUU29sZ0FQYmVBQV9uVE9pSHRpaEZLMkhVa2xOejBqb2lXaGg2QmRMWVIwWHphWTM5cm1xRERlSG43bndEWXdvYkZuVF9kY2xsbm5WU1ExZkNuUVRRbFowZGhyWUsyaEtkcDR6V29D?oc=5",
+   "source": "Facebook",
+   "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxPN3JoVkVWLUhvT0UxeUNBZkFaRmNZbERINzBLVHJSdHV6LTcyTmwzZ0VxalFBNXd3QURmS0lqWWZtb092aF9uTWU3OW9vc3VrcXVSUHZ6WGRDblREbVhwamZqUjRHZHNTRjhBNV9vdUNpVmswMWZMYnI1eHVYTWhoVVB2cHFEeGRCZEl2RnhMZ0RoS2RQYWRob3JUYzkwWlhFZGM5VFQzS1p1UXZSaDFxS0d5aDdUY2pMRkdkeFBJd3NROGNQdVlfOFFoWG9PMW1iMU5VSg?oc=5",
    "group": "national",
    "region": "national",
    "doodle": "star"
   },
   {
-   "title": "Kelly Ripa and Mark Consuelos Reveal Their Puppy Javi\u2019s Surprising DNA Test Results: \u2018I Can\u2019t Believe It\u2019",
+   "title": "PHOTOS: Holiday Cheer At The Cape Cod Christmas Market",
    "blurb": "",
-   "source": "People.com",
-   "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNVU9kY3VJQkUweXJwUDZ5UHB6QVNJUHliVktibTFQV1FCYlJyX0hjU2F5bmNjNUptd1R2OGhHSEpNTzhvSW0tUklUQ0VhdElob3NtOWktd3lrWmo0TUNfRDA1YTZkVjdvdUg0UkhUV0VCYlN6MmxacjZ0SGVZYXQ5QnRtTTdFN0xwWjZDRXZ4RmxpS2RhUk9nODMwU2d1S2NXWEZnbHBaVFc?oc=5",
+   "source": "CapeNews.net",
+   "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxPcU05ZG9ad3E1ZGZlZ0hHVTNNWHBJLWt6ZWRaR1BYUFBUbzNlZlg5bFpDMUNKSkEwdmdydkdpZVp5YTQ2Y1pvOVBnTEM1dmdiV19MZFk1VmtXZ2ZkUFl4c1M0WFNFTFhlZ1dkS3E0b3QtdTBEWjVQSHdUODFPMUNpZzZ3ak44a2pQNlJrdHRZQUo4XzNZRU5aM1VsUjBsS2hyck9ZazVUOWJ2aTdfcUhwaGZpelFKdW5QcG4xUWItTGc2TXZOMXRPYVQ5MFk4VkdCaGJtSlpuZTlPS0RF?oc=5",
+   "group": "local",
+   "region": "local",
+   "doodle": "star"
+  },
+  {
+   "title": "Farmington Hills dog rescued after chasing a squirrel into a drainage pipe",
+   "blurb": "",
+   "source": "FOX 2 Detroit",
+   "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPeWRXQUs0X1pIR3hyX2I4UUtPZVlqNVpGN3d6OGI2T00zcEdPZXo2eTRNSTZwV2RDMlRsU3M3VFV5bDFGcTdBY203ck0tNGp1cE5MM0YxcXphSGNoQU1hdi1jMlVReEl2NEFHanlJR1lhNndmTTczZVJuOW1STkdNNkpwQ2lSSFVRZ2RTaDVfVklKT1RXYnM1Nm1ncHdiNXc?oc=5",
    "group": "animal",
    "region": "national",
    "doodle": "dog"
+  },
+  {
+   "title": "Three hikers rescued from Maine mountain after eight-hour Thanksgiving ordeal",
+   "blurb": "",
+   "source": "Boston.com",
+   "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPU25NWkQ4OG93elRWT05YYXJ2RXpfcG5CMjVuR3pNcTZJQ2F3ZGIwb2EzQzRSVGl5a1RDaDIxQ3FSNy1nUGZxR093M0lpNWNFR0VNejViUkktOUpBTXk4V0tmckhQWEwxQS1GOGtjNmVLQU5mZDNsNUo0cTFhRVJTajBKRFAzNFZ1RGFFQzNiTnBkdjlmWUlHTjFQNVQ2Ym8zTm9QaVFiU3Npak9sSXU3b3lUR0RiQVJ2Um1iczl5bEVHV2E4NVp3?oc=5",
+   "group": "local",
+   "region": "local",
+   "doodle": "house"
+  },
+  {
+   "title": "Brothers reunited: Pat, Chris Kavanagh team up for USA at the Global Lacrosse Games",
+   "blurb": "",
+   "source": "Premier Lacrosse League",
+   "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPcGo5aExMU2ltYzB5X1Rpa1BJQ1pHOEpzTHU4ODVsUjFPVm1BWVdyd241aWhIZzM5VjhUUzNhQ3RHRnRfV25aMkdLTFFaelpzZUJKRHg3eDVyVU4zRC1sUWVObmFnd1hwTXlyYkFDR3V5NWFKRkdlREhjUVRnZEowSkZsSktpb0t2YnNGZHJMZzdtYjRJbGpaZk9CY1VkM20wX0hrbjZ6dUJEUjVkUG90YUhDYkI4UU9adElXZDdqb0hVZw?oc=5",
+   "group": "national",
+   "region": "national",
+   "doodle": "star"
+  },
+  {
+   "title": "A cat was rescued from a tree on Briggs Street in Harrisburg on Sunday.",
+   "blurb": "",
+   "source": "PennLive.com",
+   "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBnMW01aW1UdjlScS1Yd1NzVTU0VHlyQjhhWkx5QmVtM1ZxQklaV1p5MzRQVFo3eXBPUjZXSUVRNTFGMU5uQVhfbHROWlluTksxN0ZxczE2NzljLU5KSmFnY1JicVlsZkZ4bEQ1LXhRNA?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "cat"
+  },
+  {
+   "title": "From Antwerp allies to RSL rivals: Kouyate and Al Sahafi reunited",
+   "blurb": "",
+   "source": "spl.com.sa",
+   "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPNVRjbXZ5a0VhUXRqM1NXQVk5b3F3d0lOakFHVjBjcWVmZ28xZG15c3Y5b2ZKQ2FVbUktWVNOSDk0VFZWcldXOFFuZHJ2UUs2SFJuYzc5d3ZKVDBNV2FzazFzOF9xclE1Y1hZc1lKbzFwS3prN045TXh0aXhiSERycHJ1d2ZCajRHallacmR1Y2EyRXNHNHhyYW1kaw?oc=5",
+   "group": "national",
+   "region": "national",
+   "doodle": "star"
+  },
+  {
+   "title": "A sad ending for owl rescued in Windham",
+   "blurb": "",
+   "source": "The Daily Gazette",
+   "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNQ2x1VjhhWUNDSTdxaXlCVEhSSl91c3U4MDBpYmRLbmpUVXJYUk1pVl9xdml2SUlrU3otZlJUcWt3ZEVFQ3JDQlRUWmpEQUVoT2tFbHZsRFJPY2RmLTk4THBlZFBQSFIwUm1zZHBjaVREU2hWNVZlT0Y1blgzWmRGalZobGt2MVl1amkzdFkyUUFMc2ppSWJINmVrQm1KZ1VXRHh6Rkp2bjVHa29ZUmV5cmFJOGFCbEsxS1RGTzZPdlBsVG14b3M4?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "bird"
+  },
+  {
+   "title": "Carole Middleton's heartwarming kiss for daughter Princess Kate in new documentary \u2013 see photo",
+   "blurb": "",
+   "source": "HELLO!",
+   "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPMm5aZHdXenZreXVLSEQ0VEVxZVgwcW51QzRZaFJxVEtJQmhVZXZKLXdIR25wSmlVbVE0RnFHNFFTOVYyMjkxOUluR0g5dTRuOTVlUk1WTGFheC1FTmRqbEZ3a0xCMnhEZEZPcW5LRlhCZWE2SmYxSVpNNXJOM2RjTjZaYjRVc0g0Z05HLUV1WEJPSEk?oc=5",
+   "group": "national",
+   "region": "national",
+   "doodle": "star"
+  },
+  {
+   "title": "10-Week-Old Puppy Saves Owner From Gas Leak Just Weeks After Being Adopted",
+   "blurb": "",
+   "source": "Parade Magazine",
+   "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPNF9xUlFmQWI2eEZvZjFMdkdGYkFvdURxcTJzQTVvbUhjQ0djUDhnSTczQkJMand2Q3dlQUhfWDQzU0Rhd3hLZnJHV2U0VGItRWs4S1dBVVBwcFNpS0dWOE9xZHlHYkdjWk1nRXFBb2FvdFhnTkp0bzJ2d0FnZ0JBNTJtZTB1OTQ5RWtFZzctM3J2Wk00bHBKX3NDZE1rb3c?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "dog"
+  },
+  {
+   "title": "REUNITED WITH TATAY GARY \ud83d\ude0d Actor Jhong Hilario brought back memories of his role as Tatay Gary in the hit television series Mara Clara, sharing a heartfelt message for his onscreen daughters, Kathryn Bernardo and Julia Montes. \u201cSalute to my 2 daughte",
+   "blurb": "",
+   "source": "Facebook",
+   "url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxQS3UxRG9DRm8xeF9ZSWdiWGVIMmxZaU55N2tJblpHWER5X3JfTFA1WnVNcmNiVXItRkZScUNsN3UzQ25xMDJPWFl4V2RlTXVma0x5a2pXOHdKVkI4Y1pHcERQYi04YTFlRWtvYVpwajJjbEZjeUJZOTlHaC1yTnUyNkVFYW84blhlUXA4azhrb2d5UW05TGUxTE8tNjRyVEZLR1NJc0VxMkhvYXU3bWJhZ1dESlRDQlNkTUNJOXZtYnE4YjZqWkVBRWIyOV9fTEN2azU5TW9majJsTlRFb1E?oc=5",
+   "group": "national",
+   "region": "national",
+   "doodle": "star"
+  },
+  {
+   "title": "Cat\u2019s cries unite Harrisburg neighborhood in remarkable rescue",
+   "blurb": "",
+   "source": "PennLive.com",
+   "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQaFFLNm9tMk5VV0dVajBUQ1c2MVNDNmw2VnlUR2x3Uy0wQzJyMGN6aFpWSGxPbDJ3d1pBOElnN2dkOWNFcmU5U01IVHEycHlLNWkwWC1NZWJnRHk3ZDJfXzRWWWxGRERNY1JrdW1IM0dpQlluNW41ZTZSaGprZzMxaWVsaExoVWdLVXdPUE9BVzRWRWpGQ3ROdDJKRnNYVzdhR09naWMxWGJTSE9qaXEwUmxuaXdPSW5LalRn0gG7AUFVX3lxTFBoUUs2b20yTlVXR1VqMFRDVzYxU0M2bDZWeVRHbHdTLTBDMnIwY3poWlZIbE9sMnd3WkE4SWc3Z2Q5Y0VyZTlTTUhUcTJweUs1aTBYLU1lYmdEeTdkMl9fNFZZbEZERE1jUmt1bUgzR2lCWW41bjVlNlJoamtnMzFpZWxoTGhVZ0tVd09QT0FXNFZFakZDdE50MkpGc1hXN2FHT2dpYzFYYlNIT2ppcTBSbG5pd09JbktqVGc?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "cat"
+  },
+  {
+   "title": "Porsche 911 GT1 trio reunited, 30 years after the mid-engine gamble",
+   "blurb": "",
+   "source": "AutoNext.co",
+   "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9fTjJ5SUsyOEdwR1U4aXdRM2dzREJHUlJib2J2VEZWUE5kenJ2N3c5OXdyajVmWEtLT3lfd2lUNW5YbUZkSFJJTC1yUU1pQnhhY3ZVREZpd2tZQ0dnMDFLNUtlZG9MNGpFSWtuX3hB?oc=5",
+   "group": "national",
+   "region": "national",
+   "doodle": "star"
+  },
+  {
+   "title": "Mobile SPCA seeks home for Dexter, dog rescued from hoarding case",
+   "blurb": "",
+   "source": "AOL.com",
+   "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBrTzFnUm1qZjJkY0hDdV82OUFxS0doM3U1ZENqZVZqbC1JLWl3dWoxUnI1cGxlSnEtMGMtZ1R4MHRzT3ZqLWtaaEJJQ0EwWncyOE5mSkZNbDREU0FxTzlwZ2libHFzSzZyM3B4QzRGMWNPUFNCcVQ0eVMzbmVMZw?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "dog"
+  },
+  {
+   "title": "Britney Spears Reportedly Reunited With Her Parents and Sons",
+   "blurb": "",
+   "source": "TODAY.com",
+   "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOWUZnSWRIT1NqbzhhbW9yRkhMS3Rtdy1mcUhLQ2hTcExrSnRmN2dJbFRaOUpseWtYSU94MmdUaEp1TGNsZkd1X1kzNW5vVXlSQXc4RHdZclhKUDFFQ3g4UVpVbDNwUm12SHJhMmdWOG5VRE04UVhoUjNkUUpZcVZkLXNtc2NEb3hVLVREVmhvWTNGNmtUOVF4TGZPdTJwTWs?oc=5",
+   "group": "national",
+   "region": "national",
+   "doodle": "star"
+  },
+  {
+   "title": "Dog rescued from 10-metre-deep well in Mallorca village",
+   "blurb": "",
+   "source": "Majorca Daily Bulletin",
+   "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQSDFvNGhtQ2d0Z0I1NlQwRUFldnNJUXJCNjRhVC1MOUNJWGF4aklySUZNTUctV1dGYWlGR050YWFzRGRoRUtDU09QR0dMSWRYbkRiUi1LdFlvQ1NzcGRGSXpCbGdwSzBpa01tTnRzLUVGYjJsV3BSWTNHVmw3WEppRkxmcEFwNWtmalJHNHNyVWQtdVpURVFBWDdrbmRIQzRUTWtMeW1XZEdfVEFBdlV2WVV3Q0RzQ2NOSl8wQtIBvAFBVV95cUxNaU5uNUJiMWhHTUJRanNUQ3I3VWYtQ3lFNlRpbDhTU0hlMnR2ZGxJWk1ZQm12NndxLVgzaWFQSGRYS0tXQTRMak56T010WU13bHh6bkRINVBwbFFZakM4amZ0SV9OUHZBcUI3VExJMGJpLURib0x2eXJOLWJQNGluV1Y4dm5BVHIwbDNkdWFJMUp1WnB0YlRrM3NRb3BiaXByZ3F4VTlUNkw2S0c1X0JuS2pYVGVZcllPM21ucA?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "dog"
+  },
+  {
+   "title": "Helena volunteer finds purpose cooking at food share kitchen",
+   "blurb": "",
+   "source": "Nonstop Local News Montana",
+   "url": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxQS2NPVjQtRUI1Y1dVOUpiRGViVWNJNXRjUGgtY3RNc1FXNC05SVFCMlR0MlpmdVdVY1dPMkRQM3FSTXhWSGs3ZlpXOUF0dkEyYXJVUXFPNWJoa3VvZkY0VkFWcC1BeDNFOFVHbm9ieFY1VWVzVUZpMjlBY2NrZUdyNlRlQlRsRVRIYXR1V1E2WTZCS3hIeWtvdC1kUFFYdnNjWmp0ME1qSjNuT2VpZTFHbzdRQjlWLV9SQjB1WUNEUTRNMWY1MkdWc3gwN3plVk45WHpYSTNhSHpnQTl4dzB3UHhIR2RiaUtBVmREcHRFaDJMLUQxdDhwSGFR?oc=5",
+   "group": "national",
+   "region": "national",
+   "doodle": "food"
+  },
+  {
+   "title": "Dog With Metal Trap Around Her Muzzle Finally Rescued After Weeks",
+   "blurb": "",
+   "source": "iHeartDogs.com",
+   "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5lZWw3THNVbFk3X0p6aFVTVFc1aWxYUXBNTXZEcTFJS2NWWXFPUWtEbW9CRnJ4TUE3YkNKTTFlMlZMd0V2aWVweU5iaWVSSGk3U0JjUjJuVnpHVFk1UGJZdUsydTdSdl9IRktR?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "dog"
+  },
+  {
+   "title": "Volunteers are knitting hats, scarves for Delaney Hall families \u2014 here's how you can help",
+   "blurb": "",
+   "source": "NJ.com",
+   "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxQOHNNM0gyMzdzb0Y2czJ3bHB2cV9xam5kbFJ3WkJuejdxSHdEaF93WHdMZzNSeUVFcDZXLWs4dEgxOGVwNkpydG5DOFR2MExtcWR0U3ZHcU1KUGU0NVJyMVBLRnRkbkFqRDlmazhMWWxDVHh3Yko2MEVnbUlTdUtJZVIzZHZSM0RudXFWMXFuMERSTy1FbEFRb0tmSWx6VThxT3ZJZ3NUeldod19yMjYyVXg2UTA0Uk5GODZWaHdkNEVRRmRuaEg5RUZMWnQ3UnJHdzlJ?oc=5",
+   "group": "national",
+   "region": "national",
+   "doodle": "star"
+  },
+  {
+   "title": "Brad and Kimberly Williams-Paisley Say Goodbye to the Rescue Dog They Adopted 11 Years Ago",
+   "blurb": "",
+   "source": "Wide Open Country",
+   "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQdWJYcWRidWlKOGdmX0sxMnFBMnIxd3ZSeWZtMk5DWGRHak9vMDlrVmd4SzRzQ3paT2paUWVrMnlCWFhGYmx1R1NjUEZWMWtvWHpFXzRuZTI3eFV4ZVdhWDZzNlptRS1HUXIwMHozNHl0LVBCUUpUWmE2MnJoMEJhZjJRUkEwSUNLSWdjZHBWcTl5VHhMSGs3dkJKbmNjYlMzN1E5WWRSMExvSnZES2ZRb2s1T3lDZWdhWVJlWUlkNjI?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "dog"
+  },
+  {
+   "title": "Jang Hang-jun Corrects Heartwarming Story About Generous 2.6 Billion Won Bonus for \u2018The Man Who Lives with the King\u2019: \u2018I Didn\u2019t Pay It Alone\u2019",
+   "blurb": "",
+   "source": "\ub9e4\uc77c\uacbd\uc81c",
+   "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFB1akJVVkRHMWVPRmN4ZjFXX0pzM1E5dmNwOEc2dkJrSXh2M182MTNJSEl2RFlIUG1UaUpkREJuOGdTS3FkdUJzemhSaFhuc1pIbTJSWnJ3?oc=5",
+   "group": "national",
+   "region": "national",
+   "doodle": "star"
+  },
+  {
+   "title": "This rescued wild cat was mistaken for another species for years. Then scientists checked his DNA",
+   "blurb": "",
+   "source": "Oddity Central",
+   "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxOWGZlSW1MSkpaNXNpSFNrVDNSRjBrSkZhYUVJUURMRW9XZ2VLTzJ1a1NKd2YxYVZiRVNaNU5YTTdyVFY1R19FYXlWcm50aDg1QVhWdjlsbWMzZlUzSXZVV2JTMF8xXzVHOXZJZ3NUbUNzSkRnejV2UWl2MS1qWXBqcGI5MnphZExTUWVsVEFEcjdZMDYwUXdTUHhiWVozd3VTSklzYUNCY0RKdkpYOGhoSll1WURqd09zZi1DZ0NzN1ExZU4xX2c2VkRKYWJGcXdqNWIzNXA2QnM?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "cat"
+  },
+  {
+   "title": "FAR-LESS looked to have once again reunited and have entered the studio to record LP 4",
+   "blurb": "",
+   "source": "Lambgoat",
+   "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQekthbU5ZNVNSVG5zQWxldnV1SHJNbE80LXFmLVc3eDMxWG1DeDVNSGZreUhuWnhuMXpNTk5FZzZ0VWZ1ejgyZ3JBWDhYR1oxNWdBbDlfLWIyNkZlYWhQVmNJVGtKMTlHalpKZkxXMlk1LUQ2azNydXZYVzExN2hjNE9ob3kxbXpPbWIzNHJOaFFOZDZQN1k3VzdyVFMwQ25HR05kWm1XN1d2YjZhUUJubDcydFVENjR5a2tF?oc=5",
+   "group": "national",
+   "region": "national",
+   "doodle": "star"
+  },
+  {
+   "title": "Volunteers rescue cat trapped for five days behind storage container in Southend",
+   "blurb": "",
+   "source": "Southend Echo",
+   "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQS1NyR3FBMlF5Z1NHOFBHVV80dktCZkxhUDEycDFhWHBqQjJpU3lJbW1FVU10S1ZUN2dUcjUyb1UzZnozaG91SWZWY0QxbllNelp3WVpDd0loUnRhNlprMTB4V0VwX0czMkRoQUhfbTMzckV6R1RmMDJKTEY0dW5FRVE2RDJrektQd1E?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "cat"
+  },
+  {
+   "title": "\u2018Good Samaritan\u2019: Family donates 2,500-sqm land for hospital in Kibungan",
+   "blurb": "",
+   "source": "Philippine Information Agency",
+   "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPRUU5aVc5NDVsVWhzMTd4V0R1SElkX1dWUVRKd1Q2X2JZTFVVZEVJX1BlT1B2dE9vdWZld2pqLUc3bHBXUkJTVXpLZ2pFSDdYdGg0akxNUjhIamVUdGVrUXM5Ynl1ZERXNEhHSGoxQk9sWTB6U1FIUWt0RjNXZWg0OUdoTUVSSmRka1R2VjBqYUNqNTB6RW9lSw?oc=5",
+   "group": "national",
+   "region": "national",
+   "doodle": "star"
   }
  ],
  "counts": {
-  "read": 697,
-  "kept": 24
+  "read": 1009,
+  "kept": 36
  },
+ "onthisday": [
+  {
+   "year": 1821,
+   "text": "Dominican separatists in Santo Domingo led by Jos\u00e9 N\u00fa\u00f1ez de C\u00e1ceres proclaimed the establishment of the Republic of Spanish Haiti."
+  },
+  {
+   "year": 1953,
+   "text": "American men's magazine Playboy was founded in Chicago by Hugh Hefner and his associates."
+  },
+  {
+   "year": 1988,
+   "text": "Five armed men hijacked a bus carrying schoolchildren and a teacher in Ordzhonikidze (now Vladikavkaz, Russia), and were later given an Ilyushin Il-76 aircraft and ransom for the release of the hostages."
+  }
+ ],
+ "born": [
+  {
+   "year": 1926,
+   "name": "Keith Michell",
+   "what": "Australian-British actor (1926\u20132015)"
+  },
+  {
+   "year": 1947,
+   "name": "Alain Bashung",
+   "what": "French singer (1947\u20132009)"
+  },
+  {
+   "year": 1964,
+   "name": "Jo Walton",
+   "what": "Canadian writer and poet (born 1964)"
+  },
+  {
+   "year": 1967,
+   "name": "N\u00e9stor Carbonell",
+   "what": "American actor (born 1967)"
+  }
+ ],
  "word": {
-  "word": "googol",
-  "means": "Googol refers to the figure 1 followed by 100 zeros equal to 10 100 ."
+  "word": "cerebral",
+  "means": "Cerebral describes things that are related to the mind rather than to feelings, or in other words things that are intellectual rather than emotional in nature. Cerebral can also mean \"of or relating to the brain or the mind.\""
  },
  "sports": [
   {
@@ -237,11 +381,11 @@
   },
   {
    "team": "Celtics",
-   "us": 105,
-   "them": 126,
-   "opp": "Spurs",
-   "won": false,
-   "day": "2026-11-29"
+   "us": 125,
+   "them": 101,
+   "opp": "Mavericks",
+   "won": true,
+   "day": "2026-11-30"
   },
   {
    "team": "Bruins",
@@ -254,19 +398,19 @@
  ],
  "tides": [
   {
-   "time": "03:32",
+   "time": "04:35",
    "high": true
   },
   {
-   "time": "09:47",
+   "time": "10:55",
    "high": false
   },
   {
-   "time": "15:47",
+   "time": "16:53",
    "high": true
   },
   {
-   "time": "22:29",
+   "time": "23:31",
    "high": false
   }
  ]
