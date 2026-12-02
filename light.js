@@ -4,7 +4,7 @@
   const C = document.getElementById('cover'); if (!C) return;
   const S = C.querySelector('canvas.shade'), G = C.querySelector('canvas.sunlit');
   const sx = S.getContext('2d'), gx = G.getContext('2d');
-  const DARK = 'rgb(150,116,88)', LIT = 'rgb(255,236,198)';
+  const DARK = 'rgb(200,176,154)', LIT = 'rgb(255,244,226)';
   const DIR = [0.55, 0.835];                       // direction the light travels (down-right)
   let W = 0, H = 0, R = 1, t0 = performance.now();
   function size() { R = Math.min(devicePixelRatio || 1, 2) * 0.5; W = C.clientWidth; H = C.clientHeight; for (const c of [S, G]) { c.width = Math.round(W * R); c.height = Math.round(H * R); } }
@@ -33,7 +33,7 @@
     for (const [g, base] of [[sx, DARK], [gx, null]]) {
       g.setTransform(R, 0, 0, R, 0, 0); g.clearRect(0, 0, W, H);
       if (base) { g.fillStyle = base; g.fillRect(0, 0, W, H); }
-      drawBeam(g, B, base ? LIT : 'rgba(255,205,140,.33)', 0.7);
+      drawBeam(g, B, base ? LIT : 'rgba(255,215,160,.16)', 0.7);
       // cast shadows, only where the beam is: magazine (lies flat, short offset) and mug (taller, longer)
       g.save(); poly(g, B); g.clip();
       g.globalCompositeOperation = base ? 'source-over' : 'destination-out';
@@ -47,7 +47,7 @@
       if (base) { poly(g, corners); g.clip(); drawBeam(g, B, LIT, 0.7); }
       g.restore();
       if (base) { g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.clip(); drawBeam(g, B, LIT, 0.7); g.restore(); }
-      else { g.save(); poly(g, B); g.clip(); g.beginPath(); poly(g, corners); g.fillStyle = 'rgba(255,205,140,.33)'; g.fill(); g.restore(); }
+      else { g.save(); poly(g, B); g.clip(); g.beginPath(); poly(g, corners); g.fillStyle = 'rgba(255,215,160,.16)'; g.fill(); g.restore(); }
     }
     if (!C.classList.contains('gone')) setTimeout(() => requestAnimationFrame(frame), 50); else waitShow();
   }
