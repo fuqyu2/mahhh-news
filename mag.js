@@ -1,6 +1,6 @@
 // MARYELLEN magazine: the cover is the front page; each tappable headline opens that part of the site.
 // Coming back from the crossword or the paper returns to the cover if that's where she came from.
-const COVER_TAKE = 1;
+const COVER_TAKE = 2;
 (() => {
   const C = document.getElementById('cover'), BTN = document.getElementById('toCover');
   const MON = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
