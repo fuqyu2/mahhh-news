@@ -206,3 +206,11 @@
 .mag .burst{font-size:2.6cqw;font-weight:900}
 .mag .burst{width:22cqw;height:22cqw;top:19cqw;right:1cqw;padding-top:1cqw}
 .mag .burst b{font-size:4.8cqw}
+/* tall phones: magazine centered, mug tucked just under its bottom-right corner */
+@media (max-aspect-ratio:3/5){
+  #cover{align-items:center;padding-top:0}
+  #cover .mag{width:86vw}
+  #cover .cup{width:34vw;height:34vw;bottom:auto;top:calc(50% + 56vw - 14vw);right:4vw}
+  #cover .ring{bottom:auto;top:calc(50% + 56vw + 2vw);left:8vw}
+}
+@media (max-aspect-ratio:3/5){#cover .mag{transform:rotateX(14deg) rotateZ(-5deg) translateY(-6vh);animation:none}#cover .cup{top:calc(50% + 50vw - 6vh)}#cover .ring{top:calc(50% + 52vw)}}
