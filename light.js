@@ -10,9 +10,9 @@
   function size() { R = Math.min(devicePixelRatio || 1, 2) * 0.5; W = C.clientWidth; H = C.clientHeight; for (const c of [S, G]) { c.width = Math.round(W * R); c.height = Math.round(H * R); } }
   addEventListener('resize', size); size();
   const pt = (el) => { const r = el.getBoundingClientRect(), c = C.getBoundingClientRect(); return [r.left - c.left, r.top - c.top]; };
-  function beam(t) {                               // the beam's corners in screen space; it drifts slowly
-    const k = Math.max(W, H) / 2000, ph = 0.5 - 0.5 * Math.cos(t * Math.PI / 150), ox = (-650 + ph * 1300) * k, oy = (-260 + ph * 520) * k;   // sweeps across the table and back, 2.5 minutes each way
-    const P = [[-150, 380], [560, -150], [1850, 1450], [1100, 2150]];
+  function beam(t, n) {                               // the beam's corners in screen space; it drifts slowly
+    const k = Math.max(W, H) / 2000, ph = 0.5 - 0.5 * Math.cos((t + (n ? 55 : 0)) * Math.PI / (n ? 190 : 150)), ox = (-650 + ph * 1300) * k, oy = (-260 + ph * 520) * k;   // sweeps across the table and back, 2.5 minutes each way
+    const P = n ? [[620, -180], [900, -380], [2150, 1050], [1880, 1240]] : [[-150, 380], [560, -150], [1850, 1450], [1100, 2150]];
     const cx = (W - 1600 * k) / 2, cy = (H - 2000 * k) / 2;
     return P.map(([x, y]) => [cx + x * k + ox, cy + y * k + oy]);
   }
@@ -26,14 +26,15 @@
     g.globalAlpha = 1;
   }
   function frame(now) {
-    const t = (now - t0) / 1000, B = beam(t), k = Math.min(W, H) / 100;
+    const t = (now - t0) / 1000, BS = [beam(t, 0), beam(t, 1)], k = Math.min(W, H) / 100;
     const mag = C.querySelector('.mag'), corners = [0, 1, 2, 3].map((i) => pt(mag.querySelector('.c' + i)));
     const cupImg = C.querySelector('.cup img'), cr = cupImg.getBoundingClientRect(), cc = C.getBoundingClientRect();
     const cup = [cr.left - cc.left + cr.width * 0.43, cr.top - cc.top + cr.height * 0.5, cr.width * 0.39];
     for (const [g, base] of [[sx, DARK], [gx, null]]) {
       g.setTransform(R, 0, 0, R, 0, 0); g.clearRect(0, 0, W, H);
       if (base) { g.fillStyle = base; g.fillRect(0, 0, W, H); }
-      drawBeam(g, B, base ? LIT : 'rgba(255,215,160,.16)', 0.7);
+      for (const B of BS) {
+      drawBeam(g, B, base ? LIT : (B === BS[1] ? 'rgba(255,220,170,.10)' : 'rgba(255,215,160,.16)'), 0.7);
       // cast shadows, only where the beam is: magazine (lies flat, short offset) and mug (taller, longer)
       g.save(); poly(g, B); g.clip();
       g.globalCompositeOperation = base ? 'source-over' : 'destination-out';
@@ -48,6 +49,7 @@
       g.restore();
       if (base) { g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.clip(); drawBeam(g, B, LIT, 0.7); g.restore(); }
       else { g.save(); poly(g, B); g.clip(); g.beginPath(); poly(g, corners); g.fillStyle = 'rgba(255,215,160,.16)'; g.fill(); g.restore(); }
+      }
     }
     if (!C.classList.contains('gone')) setTimeout(() => requestAnimationFrame(frame), 50); else waitShow();
   }
