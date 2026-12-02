@@ -20,6 +20,7 @@ const COVER_TAKE = 2;
     try { SFX.unlock(); } catch (er) { }
     const g = b.dataset.go;
     if (g === 'film') { location.href = FILMPAGE; return; }
+    if (g === 'snail') { document.getElementById('snailCard').classList.add('on'); return; }
     if (g === 'pond') {
       hide();
       const sign = document.getElementById('startIntro');
@@ -36,6 +37,8 @@ const COVER_TAKE = 2;
   document.getElementById('xback').addEventListener('click', back);
   document.getElementById('nback').addEventListener('click', back);
   BTN.addEventListener('click', show);
+  document.querySelector('#snailCard .close').addEventListener('click', () => document.getElementById('snailCard').classList.remove('on'));
+  document.getElementById('snailCard').addEventListener('click', (e) => { if (e.target.id === 'snailCard') e.currentTarget.classList.remove('on'); });
   setInterval(() => {   // the "Cover" button shows on the pond only
     const sign = document.getElementById('startIntro'); if ((!C.classList.contains('gone') && !C.classList.contains('off') || screen !== 'home') && getComputedStyle(sign).display !== 'none') { hidSign = true; sign.style.display = 'none'; document.getElementById('introDim').style.display = 'none'; }   // the welcome waits for the pond
     const on = C.classList.contains('gone') && screen === 'home' && !document.body.classList.contains('showing') && !document.getElementById('film').classList.contains('on');

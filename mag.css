@@ -296,3 +296,12 @@
 /* once the magazine lands, the light fades away: just her picture on the table */
 #cover .scene .shade,#cover .scene .sunlit{animation:lightsOut 6s ease-in-out 4.2s both}
 @keyframes lightsOut{from{opacity:1}to{opacity:0}}
+/* the snail goo page, right on the site (no Amazon) */
+#snailCard{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(40,20,30,.55);padding:20px}
+#snailCard.on{display:flex}
+#snailCard .sc{max-width:560px;width:100%;background:#fffdfb;border-top:10px solid var(--mpink);padding:28px 28px 24px;box-shadow:0 20px 60px rgba(0,0,0,.4);font-family:"Jost",sans-serif;color:var(--mink)}
+#snailCard .sk{font:700 15px "Jost",sans-serif;letter-spacing:3px;text-transform:uppercase;color:var(--mpink)}
+#snailCard h2{font:italic 900 clamp(34px,7vw,48px)/1 "Bodoni Moda",serif;margin:8px 0 6px}
+#snailCard .sn{font:700 20px/1.3 "Jost",sans-serif;margin:0 0 14px}
+#snailCard p{font:400 21px/1.45 "Jost",sans-serif;margin:0 0 12px}
+#snailCard .close{margin-top:10px;width:100%;height:64px;border:3px solid var(--mink);border-radius:14px;background:var(--mpink);color:#fff;font:800 22px "Jost",sans-serif;letter-spacing:1px;cursor:pointer;box-shadow:3px 3px 0 var(--mink)}
