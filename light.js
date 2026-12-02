@@ -11,7 +11,7 @@
   addEventListener('resize', size); size();
   const pt = (el) => { const r = el.getBoundingClientRect(), c = C.getBoundingClientRect(); return [r.left - c.left, r.top - c.top]; };
   function beam(t) {                               // the beam's corners in screen space; it drifts slowly
-    const k = Math.max(W, H) / 2000, ox = (Math.sin(t / 60) * 30 + 20) * k, oy = (Math.cos(t / 75) * 22) * k;
+    const k = Math.max(W, H) / 2000, ph = 0.5 - 0.5 * Math.cos(t * Math.PI / 150), ox = (-650 + ph * 1300) * k, oy = (-260 + ph * 520) * k;   // sweeps across the table and back, 2.5 minutes each way
     const P = [[-150, 380], [560, -150], [1850, 1450], [1100, 2150]];
     const cx = (W - 1600 * k) / 2, cy = (H - 2000 * k) / 2;
     return P.map(([x, y]) => [cx + x * k + ox, cy + y * k + oy]);
