@@ -7,7 +7,8 @@
   const DARK = 'rgb(200,176,154)', LIT = 'rgb(255,244,226)';
   const DIR = [0.55, 0.835];                       // direction the light travels (down-right)
   let W = 0, H = 0, R = 1, t0 = performance.now();
-  function size() { R = Math.min(devicePixelRatio || 1, 2) * 0.5; W = C.clientWidth; H = C.clientHeight; for (const c of [S, G]) { c.width = Math.round(W * R); c.height = Math.round(H * R); } }
+  const MK = document.createElement('canvas'), TK = document.createElement('canvas');
+  function size() { R = Math.min(devicePixelRatio || 1, 2) * 0.5; W = C.clientWidth; H = C.clientHeight; for (const c of [S, G, MK, TK]) { c.width = Math.round(W * R); c.height = Math.round(H * R); } }
   addEventListener('resize', size); size();
   const pt = (el) => { const r = el.getBoundingClientRect(), c = C.getBoundingClientRect(); return [r.left - c.left, r.top - c.top]; };
   function beam(t, n) {                               // the beam's corners in screen space; it drifts slowly
@@ -26,31 +27,41 @@
     g.globalAlpha = 1;
   }
   function frame(now) {
-    const t = (now - t0) / 1000, BS = [beam(t, 0), beam(t, 1)], k = Math.min(W, H) / 100;
+    const t = (now - t0) / 1000, k = Math.min(W, H) / 100;
     const mag = C.querySelector('.mag'), corners = [0, 1, 2, 3].map((i) => pt(mag.querySelector('.c' + i)));
+    // third ray: always lands on her eyes (found on the cover itself, so it works on any screen), breathing a little
+    const lerp = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+    const eu = 0.57, ev = 0.32, E = lerp(lerp(corners[0], corners[1], eu), lerp(corners[3], corners[2], eu), ev);
+    const D = [0.62, 0.785], N = [-D[1], D[0]], mw = Math.hypot(corners[1][0] - corners[0][0], corners[1][1] - corners[0][1]);
+    const hw = mw * (0.17 + 0.012 * Math.sin(t / 7)), sh = Math.sin(t / 23) * mw * 0.03, Ln = Math.max(W, H) * 1.5;
+    const Ec = [E[0] + N[0] * sh, E[1] + N[1] * sh];
+    const B3 = [[Ec[0] - D[0] * Ln + N[0] * hw, Ec[1] - D[1] * Ln + N[1] * hw], [Ec[0] + D[0] * Ln + N[0] * hw, Ec[1] + D[1] * Ln + N[1] * hw],
+                [Ec[0] + D[0] * Ln - N[0] * hw, Ec[1] + D[1] * Ln - N[1] * hw], [Ec[0] - D[0] * Ln - N[0] * hw, Ec[1] - D[1] * Ln - N[1] * hw]];
+    const BS = [beam(t, 0), beam(t, 1), B3];
     const cupImg = C.querySelector('.cup img'), cr = cupImg.getBoundingClientRect(), cc = C.getBoundingClientRect();
     const cup = [cr.left - cc.left + cr.width * 0.43, cr.top - cc.top + cr.height * 0.5, cr.width * 0.39];
-    for (const [g, base] of [[sx, DARK], [gx, null]]) {
-      g.setTransform(R, 0, 0, R, 0, 0); g.clearRect(0, 0, W, H);
-      if (base) { g.fillStyle = base; g.fillRect(0, 0, W, H); }
-      for (const B of BS) {
-      drawBeam(g, B, base ? LIT : (B === BS[1] ? 'rgba(255,220,170,.14)' : 'rgba(255,215,160,.16)'), 0.7);
-      // cast shadows, only where the beam is: magazine (lies flat, short offset) and mug (taller, longer)
-      g.save(); poly(g, B); g.clip();
-      g.globalCompositeOperation = base ? 'source-over' : 'destination-out';
-      g.fillStyle = base ? DARK : '#000';
-      const m = 2.4 * k, mo = corners.map(([x, y]) => [x + DIR[0] * m, y + DIR[1] * m]);
-      poly(g, mo); g.fill();
-      const L = 8 * k, [x, y, r] = cup, ex = x + DIR[0] * L, ey = y + DIR[1] * L, a = Math.atan2(DIR[1], DIR[0]);
-      g.beginPath(); g.arc(x, y, r, a + Math.PI / 2, a - Math.PI / 2); g.arc(ex, ey, r * 0.96, a - Math.PI / 2, a + Math.PI / 2); g.closePath(); g.fill();
-      // the objects' own tops stay lit: no shadow drawn on top of the magazine or the cup
-      g.globalCompositeOperation = 'source-over';
-      if (base) { poly(g, corners); g.clip(); drawBeam(g, B, LIT, 0.7); }
-      g.restore();
-      if (base) { g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.clip(); drawBeam(g, B, LIT, 0.7); g.restore(); }
-      else { g.save(); poly(g, B); g.clip(); g.beginPath(); poly(g, corners); g.fillStyle = 'rgba(255,215,160,.16)'; g.fill(); g.restore(); }
+    const [x, y, r] = cup, a = Math.atan2(DIR[1], DIR[0]);
+    for (const g of [sx, gx]) { g.setTransform(R, 0, 0, R, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); }
+    sx.fillStyle = DARK; sx.fillRect(0, 0, W, H);
+    const GLOW = ['rgba(255,215,160,.16)', 'rgba(255,220,170,.14)', 'rgba(255,232,195,.42)'];
+    BS.forEach((B, bi) => {
+      // this ray's light on the table: the beam, minus the shadows the magazine and mug cast in it, plus their own lit tops
+      const m = MK.getContext('2d'); m.setTransform(R, 0, 0, R, 0, 0); m.globalCompositeOperation = 'source-over'; m.clearRect(0, 0, W, H);
+      drawBeam(m, B, '#fff', 0.7);
+      m.globalCompositeOperation = 'destination-out'; m.fillStyle = '#000';
+      const mm = 2.4 * k; poly(m, corners.map(([cx, cy]) => [cx + DIR[0] * mm, cy + DIR[1] * mm])); m.fill();
+      const L = 8 * k, ex = x + DIR[0] * L, ey = y + DIR[1] * L;
+      m.beginPath(); m.arc(x, y, r, a + Math.PI / 2, a - Math.PI / 2); m.arc(ex, ey, r * 0.96, a - Math.PI / 2, a + Math.PI / 2); m.closePath(); m.fill();
+      m.globalCompositeOperation = 'source-over';
+      m.save(); poly(m, corners); m.clip(); drawBeam(m, B, '#fff', 0.7); m.restore();
+      m.save(); m.beginPath(); m.arc(x, y, r, 0, 7); m.clip(); drawBeam(m, B, '#fff', 0.7); m.restore();
+      // tint it: warm light on the shade layer, and an added glow
+      for (const [g, col, op] of [[sx, LIT, 'source-over'], [gx, GLOW[bi], 'lighter']]) {
+        const tt = TK.getContext('2d'); tt.setTransform(1, 0, 0, 1, 0, 0); tt.globalCompositeOperation = 'source-over'; tt.clearRect(0, 0, TK.width, TK.height);
+        tt.drawImage(MK, 0, 0); tt.globalCompositeOperation = 'source-in'; tt.fillStyle = col; tt.fillRect(0, 0, TK.width, TK.height);
+        g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = op; g.drawImage(TK, 0, 0); g.restore();
       }
-    }
+    });
     if (!C.classList.contains('gone')) setTimeout(() => requestAnimationFrame(frame), 50); else waitShow();
   }
   function waitShow() { const iv = setInterval(() => { if (!C.classList.contains('gone')) { clearInterval(iv); requestAnimationFrame(frame); } }, 400); }
