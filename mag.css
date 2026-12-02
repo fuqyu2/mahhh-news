@@ -272,3 +272,10 @@
 #cover .shade{background-image:url(shade.webp?v=1796200474);mix-blend-mode:multiply}
 #cover .sunlit{background-image:url(sunlight.webp?v=1796200474);mix-blend-mode:screen;z-index:5}
 @keyframes sunSlide2{from{transform:translate(-2vmax,-1.5vmax)}to{transform:translate(3vmax,2.5vmax)}}
+/* light is computed live: the beam, and the real cast shadows of the magazine and the mug inside it */
+#cover .shade,#cover .sunlit{position:absolute;inset:0;width:100%;height:100%;background:none;animation:none;transform:none;filter:blur(.5vmin)}
+#cover .cn{position:absolute;width:1px;height:1px;pointer-events:none}
+#cover .c0{left:0;top:0}#cover .c1{right:0;top:0}#cover .c2{right:0;bottom:0}#cover .c3{left:0;bottom:0}
+/* only ambient contact shadow on the objects themselves; the sun's shadow comes from the light */
+#cover .mag{box-shadow:1px 1px 0 #e9e2da,2px 2px 0 #d9d1c8,3px 3px 0 #ccc3b9,0 .4vmin 1.2vmin rgba(40,25,12,.35)}
+#cover .cup img{filter:drop-shadow(0 .4vmin .8vmin rgba(40,25,12,.4))}

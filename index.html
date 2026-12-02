@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Playfair+Display:wght@700;900&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Jost:wght@400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="mag.css?v=1796200474">
+<link rel="stylesheet" href="mag.css?v=1796200594">
 <style>
 html,body{margin:0;height:100%;background:#efe6d4;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:"Patrick Hand","Comic Sans MS",sans-serif;color:#2b2622}
 button,a.btn{touch-action:manipulation}
@@ -233,8 +233,8 @@ body.showing #showBack{display:block}
   <div class="mast"><div class="folio"><span>Maryellen</span><span>The Gazette</span></div><h1>Wicked Good <em>News</em></h1><div class="dek"><b>The Maryellen Gazette:</b> the best stories from Andover, Massachusetts &amp; beyond, fresh every morning.</div><div class="sub"><span id="ndate"></span><span>North Andover, Mass.</span><span id="nvol"></span></div><div id="ncount"></div></div>
   <div id="nwhen"></div><div id="nnote"></div><div id="lead"></div><div id="nband"></div><div id="stories"></div><div id="nfeat"></div><div id="xwbox"><span id="xwteaser">Today&rsquo;s crossword</span><button id="xwgo">Do the crossword &rarr;</button></div><div class="folioF"><span>Maryellen</span><span class="fmon"></span><span>47</span></div></div>
 </div>
-<div id="cover" aria-label="Maryellen magazine cover"><div class="shade"></div><div class="sunlit"></div><div class="cup"><img src="cup.webp?v=1796198699" alt=""><i class="st s1"></i><i class="st s2"></i></div><div class="ring"></div>
-<div class="mag">
+<div id="cover" aria-label="Maryellen magazine cover"><canvas class="shade"></canvas><canvas class="sunlit"></canvas><div class="cup"><img src="cup.webp?v=1796198699" alt=""><i class="st s1"></i><i class="st s2"></i></div><div class="ring"></div>
+<div class="mag"><i class="cn c0"></i><i class="cn c1"></i><i class="cn c2"></i><i class="cn c3"></i>
  <div class="top"><span>The Birthday Issue</span><span class="cmon"></span><span>$2.95</span></div>
  <div class="logo">MARYELLEN</div>
  <img class="her" alt="Maryellen on the cover">
@@ -454,6 +454,7 @@ scene.build(() => {
   else if (window.LINES && (!store('introSeen') || HASH.split(/[-+,_ ]/).includes('intro'))) { $('#introDim').style.display = 'block'; $('#startIntro').style.display = 'flex'; }   // first visit: Matt's welcome
 });
 </script>
-<script src="mag.js?v=1796200474"></script>
+<script src="mag.js?v=1796200594"></script>
+<script src="light.js?v=1796200594"></script>
 </body>
 </html>
