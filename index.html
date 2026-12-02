@@ -8,7 +8,8 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Playfair+Display:wght@700;900&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Jost:wght@400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mag.css">
 <style>
 html,body{margin:0;height:100%;background:#efe6d4;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:"Patrick Hand","Comic Sans MS",sans-serif;color:#2b2622}
 button,a.btn{touch-action:manipulation}
@@ -229,9 +230,26 @@ body.showing #showBack{display:block}
 </div>
 <div id="news" class="paper">
   <div id="nbody"><div class="nbar"><button class="back" id="nback">&lsaquo; Back<span class="lg"> to the pond</span></button><span class="sz"><button id="nsmall" aria-label="Smaller text">A&minus;</button><button id="nbig" aria-label="Bigger text">A+</button></span></div>
-  <div class="mast"><h1>The Maryellen Gazette</h1><div class="sub"><span id="ndate"></span><span>North Andover, Mass.</span><span id="nvol"></span></div><div id="ncount"></div></div>
-  <div id="nwhen"></div><div id="nnote"></div><div id="lead"></div><div id="nband"></div><div id="stories"></div><div id="nfeat"></div><div id="xwbox"><span id="xwteaser">Today&rsquo;s crossword</span><button id="xwgo">Do the crossword &rarr;</button></div></div>
+  <div class="mast"><div class="folio"><span>Maryellen</span><span>The Gazette</span></div><h1>Wicked Good <em>News</em></h1><div class="dek"><b>The Maryellen Gazette:</b> the best stories from Andover, Massachusetts &amp; beyond, fresh every morning.</div><div class="sub"><span id="ndate"></span><span>North Andover, Mass.</span><span id="nvol"></span></div><div id="ncount"></div></div>
+  <div id="nwhen"></div><div id="nnote"></div><div id="lead"></div><div id="nband"></div><div id="stories"></div><div id="nfeat"></div><div id="xwbox"><span id="xwteaser">Today&rsquo;s crossword</span><button id="xwgo">Do the crossword &rarr;</button></div><div class="folioF"><span>Maryellen</span><span class="fmon"></span><span>47</span></div></div>
 </div>
+<div id="cover" aria-label="Maryellen magazine cover">
+<div class="hint">The new issue is out!<b>Tap a headline to open it</b></div>
+<div class="mag">
+ <div class="top"><span>The Birthday Issue</span><span class="cmon"></span><span>$2.95</span></div>
+ <div class="logo">MARYELLEN</div>
+ <img class="her" src="cover-mom.webp" alt="Maryellen on the cover">
+ <div class="burst"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon fill="#ffe21a" points="50,0 58,18 75,6 74,27 95,22 85,40 100,50 85,60 95,78 74,73 75,94 58,82 50,100 42,82 25,94 26,73 5,78 15,60 0,50 15,40 5,22 26,27 25,6 42,18"/></svg><span><b>Wow!</b>Birthday Girl of the Year</span></div>
+ <button class="line l1" data-go="xw"><span class="k">Today&rsquo;s</span><span class="h">Crossword</span><span class="d">Finish it and win a private skating show!</span><span class="tap">Tap here &rsaquo;</span></button>
+ <button class="line l2" data-go="news"><span class="k">Read all about it</span><span class="hs">Wicked Good News</span><span class="d">Today&rsquo;s best stories from Andover &amp; beyond</span><span class="tap">Tap here &rsaquo;</span></button>
+ <button class="line l3" data-go="pond"><span class="k">Exclusive!</span><span class="h">Inside Pomps Pond</span><span class="d">Four cats, one igloo &amp; zero building permits</span><span class="tap">Tap here &rsaquo;</span></button>
+ <div class="line r1"><span class="hs">Kiki Underpants Tells All</span><span class="d">&ldquo;I run this house.&rdquo;</span></div>
+ <div class="bar"><i></i>DISPLAY UNTIL JAN 6</div>
+ <button class="line bot" data-go="film"><span class="k">&#9733; World premiere &#9733;</span><span class="h">Her Birthday Film</span><span class="d">Starring Matt, Carlos &amp; four very bossy cats</span><span class="tap">Tap here to watch &rsaquo;</span></button>
+</div>
+<div class="hint">Every story inside,<b>starring you</b></div>
+</div>
+<button id="toCover">&lsaquo; Cover</button>
 <script src="art.js"></script>
 <script src="scene.js"></script>
 <script src="xwdata.js"></script>
@@ -439,5 +457,6 @@ scene.build(() => {
   else if (window.LINES && (!store('introSeen') || HASH.split(/[-+,_ ]/).includes('intro'))) { $('#introDim').style.display = 'block'; $('#startIntro').style.display = 'flex'; }   // first visit: Matt's welcome
 });
 </script>
+<script src="mag.js"></script>
 </body>
 </html>
