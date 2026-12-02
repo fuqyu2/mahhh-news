@@ -137,3 +137,23 @@
 .mag .l1 .h{font-size:4.2cqw}
 .mag .l2{top:53cqw}.mag .l3{top:78cqw}
 .mag .l2{top:47cqw}.mag .l3{top:79cqw}
+/* legibility: a soft scrim behind the left column, bigger, bolder decks */
+.mag::before{content:"";position:absolute;left:0;top:0;bottom:0;width:52%;z-index:3;pointer-events:none;
+  background:linear-gradient(90deg,rgba(var(--sc,230,236,240),.92) 0%,rgba(var(--sc,230,236,240),.78) 55%,rgba(var(--sc,230,236,240),0) 100%)}
+.mag .line{text-shadow:none}
+.mag .l1,.mag .l2,.mag .l3{color:#fff}
+.mag .l1 .h,.mag .l2 .hs,.mag .l3 .hs{color:#fff;text-shadow:0 .25cqw .6cqw rgba(70,10,30,.45)}
+.mag .line .k{color:#ffe21a;font-size:2.8cqw;text-shadow:0 .2cqw .5cqw rgba(70,10,30,.4)}
+.mag .line .d{font-size:2.9cqw;font-weight:600;line-height:1.2;text-shadow:0 .2cqw .5cqw rgba(70,10,30,.4)}
+.mag .bot .h{text-shadow:0 .3cqw 1cqw rgba(60,10,30,.8)}
+.mag .bot .d{text-shadow:0 .2cqw .7cqw rgba(60,10,30,.8)}
+.mag .l1 .d,.mag .l2 .d,.mag .l3 .d{color:#fff}
+.mag .line .k{font-size:2.5cqw}
+.mag .l2 .hs,.mag .l3 .hs{font-size:4.3cqw}
+.mag .line .d{font-size:2.7cqw}
+.mag .l2{top:50cqw}.mag .l3{top:76cqw}
+.mag .l1,.mag .l2,.mag .l3{width:36cqw}
+.mag .tap{margin-top:.8cqw}
+.mag button.line.bot{bottom:2.5cqw;left:30cqw;right:4cqw}
+.mag .bot .h{font-size:5.2cqw}
+.mag .bar{right:auto;left:3.5cqw;transform-origin:0 100%}
