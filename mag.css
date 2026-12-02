@@ -269,6 +269,6 @@
 @media (prefers-reduced-motion:reduce){#cover .win{animation:none}}
 #cover .win{display:none}
 #cover .shade,#cover .sunlit{position:absolute;inset:-6vmax;z-index:4;pointer-events:none;background-size:cover;background-position:50% 50%;animation:sunSlide2 120s ease-in-out infinite alternate}
-#cover .shade{background-image:url(shade.webp?v=1796200426);mix-blend-mode:multiply}
-#cover .sunlit{background-image:url(sunlight.webp?v=1796200426);mix-blend-mode:screen;z-index:5}
+#cover .shade{background-image:url(shade.webp?v=1796200474);mix-blend-mode:multiply}
+#cover .sunlit{background-image:url(sunlight.webp?v=1796200474);mix-blend-mode:screen;z-index:5}
 @keyframes sunSlide2{from{transform:translate(-2vmax,-1.5vmax)}to{transform:translate(3vmax,2.5vmax)}}
