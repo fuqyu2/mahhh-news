@@ -8,7 +8,7 @@
   const DIR = [0.55, 0.835];                       // direction the light travels (down-right)
   let W = 0, H = 0, R = 1, t0 = performance.now();
   const MK = document.createElement('canvas'), TK = document.createElement('canvas');
-  function size() { R = Math.min(devicePixelRatio || 1, 2) * 0.5; W = C.clientWidth; H = C.clientHeight; for (const c of [S, G, MK, TK]) { c.width = Math.round(W * R); c.height = Math.round(H * R); } }
+  function size() { R = Math.min(devicePixelRatio || 1, 2) * 0.5; const SC = C.querySelector('.scene'); W = SC.clientWidth; H = SC.clientHeight; for (const c of [S, G, MK, TK]) { c.width = Math.round(W * R); c.height = Math.round(H * R); } }
   addEventListener('resize', size); size();
   const pt = (el) => { const r = el.getBoundingClientRect(), c = C.getBoundingClientRect(); return [r.left - c.left, r.top - c.top]; };
   function beam(t, n) {                               // the beam's corners in screen space; it drifts slowly
@@ -28,7 +28,8 @@
   }
   function frame(now) {
     const t = (now - t0) / 1000, k = Math.min(W, H) / 100;
-    const mag = C.querySelector('.mag'), corners = [0, 1, 2, 3].map((i) => pt(mag.querySelector('.c' + i)));
+    const mag = C.querySelector('.mag'), mx = mag.offsetLeft, my = mag.offsetTop, mw0 = mag.offsetWidth, mh0 = mag.offsetHeight;   // layout space: the canvases tilt with the table
+    const corners = [[mx, my], [mx + mw0, my], [mx + mw0, my + mh0], [mx, my + mh0]];
     // third ray: always lands on her eyes (found on the cover itself, so it works on any screen), breathing a little
     const lerp = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
     const eu = 0.57, ev = 0.32, E = lerp(lerp(corners[0], corners[1], eu), lerp(corners[3], corners[2], eu), ev);

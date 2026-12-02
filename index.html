@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Playfair+Display:wght@700;900&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Jost:wght@400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="mag.css?v=1796202123">
+<link rel="stylesheet" href="mag.css?v=1796202225">
 <style>
 html,body{margin:0;height:100%;background:#efe6d4;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:"Patrick Hand","Comic Sans MS",sans-serif;color:#2b2622}
 button,a.btn{touch-action:manipulation}
@@ -233,7 +233,7 @@ body.showing #showBack{display:block}
   <div class="mast"><div class="folio"><span>Maryellen</span><span>The Gazette</span></div><h1>Wicked Good <em>News</em></h1><div class="dek"><b>The Maryellen Gazette:</b> the best stories from Andover, Massachusetts &amp; beyond, fresh every morning.</div><div class="sub"><span id="ndate"></span><span>North Andover, Mass.</span><span id="nvol"></span></div><div id="ncount"></div></div>
   <div id="nwhen"></div><div id="nnote"></div><div id="lead"></div><div id="nband"></div><div id="stories"></div><div id="nfeat"></div><div id="xwbox"><span id="xwteaser">Today&rsquo;s crossword</span><button id="xwgo">Do the crossword &rarr;</button></div><div class="folioF"><span>Maryellen</span><span class="fmon"></span><span>47</span></div></div>
 </div>
-<div id="cover" aria-label="Maryellen magazine cover"><canvas class="shade"></canvas><canvas class="sunlit"></canvas><div class="ring"></div>
+<div id="cover" aria-label="Maryellen magazine cover"><div class="scene"><canvas class="shade"></canvas><canvas class="sunlit"></canvas><div class="ring"></div>
 <div class="mag"><i class="cn c0"></i><i class="cn c1"></i><i class="cn c2"></i><i class="cn c3"></i>
  <div class="top"><span>The Birthday Issue</span><span class="cmon"></span><span>$2.95</span></div>
  <div class="logo">MARYELLEN</div>
@@ -244,6 +244,7 @@ body.showing #showBack{display:block}
  <a class="line l3" href="https://www.amazon.com/dp/B00PBX3L7K" target="_blank" rel="noopener"><span class="k">Her beauty secret</span><span class="hs">Snail Goo Facial Cream</span><span class="d">COSRX Advanced Snail 96 Mucin Power Essence</span><span class="tap">Shop it on Amazon &rsaquo;</span></a>
  <div class="bar"><i></i>DISPLAY UNTIL JAN 6</div>
  <button class="line bot" data-go="film"><span class="k">&#9733; World premiere &#9733;</span><span class="h">Your Birthday Film</span><span class="d">Starring Matt, Carlos &amp; four bossy cats</span><span class="tap">Tap here to watch &rsaquo;</span></button>
+</div>
 </div>
 </div>
 <button id="toCover">&lsaquo; Cover</button>
@@ -454,7 +455,7 @@ scene.build(() => {
   else if (window.LINES && (!store('introSeen') || HASH.split(/[-+,_ ]/).includes('intro'))) { $('#introDim').style.display = 'block'; $('#startIntro').style.display = 'flex'; }   // first visit: Matt's welcome
 });
 </script>
-<script src="mag.js?v=1796202123"></script>
-<script src="light.js?v=1796202123"></script>
+<script src="mag.js?v=1796202225"></script>
+<script src="light.js?v=1796202225"></script>
 </body>
 </html>

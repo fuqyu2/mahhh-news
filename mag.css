@@ -285,3 +285,11 @@
 @media (max-aspect-ratio:3/5){#cover .mag{transform:none}}
 @media (max-aspect-ratio:1/1){#cover{align-items:center;padding-top:0}#cover .mag{width:min(86vw,calc(84dvh * .77))}}
 @media (min-aspect-ratio:1/1){#cover{justify-content:center;padding-left:0}}
+/* the whole tabletop is one scene; the camera moves, not just the magazine */
+#cover{background:#2e241e;perspective:1600px;overflow:hidden}
+#cover .scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:url(table.webp) center/cover;
+  transform-origin:50% 50%;animation:camSettle2 3.4s cubic-bezier(.33,0,.15,1) .5s both}
+@keyframes camSettle2{0%{transform:rotateX(16deg) rotateZ(-6deg) scale(1.25);opacity:0}12%{opacity:1}100%{transform:none;opacity:1}}
+#cover .mag,#cover .mag:where(*){animation:none !important;transform:none !important;position:relative}
+#cover .scene .shade,#cover .scene .sunlit{position:absolute;inset:0}
+@media (max-aspect-ratio:1/1){#cover .scene{align-items:center}}
