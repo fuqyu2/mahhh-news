@@ -305,3 +305,7 @@
 #snailCard .sn{font:700 20px/1.3 "Jost",sans-serif;margin:0 0 14px}
 #snailCard p{font:400 21px/1.45 "Jost",sans-serif;margin:0 0 12px}
 #snailCard .close{margin-top:10px;width:100%;height:64px;border:3px solid var(--mink);border-radius:14px;background:var(--mpink);color:#fff;font:800 22px "Jost",sans-serif;letter-spacing:1px;cursor:pointer;box-shadow:3px 3px 0 var(--mink)}
+/* the pond is home again: the cover opens from the magazine at her feet and has its own way back */
+#toCover{display:none !important}
+#coverBack{position:absolute;left:14px;top:14px;z-index:5;height:56px;padding:0 20px;border:3px solid var(--mink);border-radius:14px;background:var(--mpink);color:#fff;
+  font:800 20px "Jost",sans-serif;letter-spacing:1px;box-shadow:3px 3px 0 var(--mink);cursor:pointer}

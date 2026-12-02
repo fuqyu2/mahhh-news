@@ -639,8 +639,9 @@
     if (E.skOnly && !E.skate) { const hit = E.rinkTap(wx, wy); if (hit) return hit; }
     const t = E.clock || 0, R = E.react;
     if (E.birthday && Math.abs(wx - CAKE[0]) < 46 && wy > CAKE[1] - 72 && wy < CAKE[1] + 6) { E.blowCake(t); return 'cake'; }
-    for (const id of ['news', 'film']) { const b = E.propBox(id); if (wx > b.x && wx < b.x + b.w && wy > b.y && wy < b.y + b.h) { E.lastTap = t;
+    for (const id of ['mag', 'news', 'film']) { const b = E.propBox(id); if (wx > b.x && wx < b.x + b.w && wy > b.y && wy < b.y + b.h) { E.lastTap = t;
       if (id === 'news' && E.paperCat) { E.paperCat = false; const k = E.cats.indexOf(E.tux); if (k >= 0) E.catHome[k] = [PROP.news[0] + 236, PROP.news[1] + 8]; if (E.heads.tux) E.heads.tux.meow = t; SFX.meow('tux'); return 'cat'; }
+      if (id === 'mag') return 'mag';
       if (id === 'film') { if (E.tapeIn) return null; E.tapeIn = { t0: t }; E.tapeClunk = 0; } return id; } }
     E.lastTap = t;
     if (E.beardOn === 'bear' && Math.hypot(wx - BEAR[0], wy - BEAR[1]) < 62) { E.dropBeard(BEAR[0], BEAR[1] + 16); SFX.pop(); return 'bear'; }
@@ -676,8 +677,12 @@
     return who;
   };
   // ---- the three things to tap, in the picture: today's paper on the grass, a TV with a VHS tape, and Mom's crossword
-  const PROP = { news: [1262, 1170], tv: [900, 1122], tape: [1024, 1160] };
-  P.propBox = function (id) { const E = this; if (id === 'xw') { const r = E.bnRect; return r ? { x: r[0], y: r[1], w: r[2], h: r[3] } : { x: E.paperA.x - 120, y: E.paperA.y - 90, w: 240, h: 180 }; } if (id === 'news') return { x: PROP.news[0] - 160, y: PROP.news[1] - 100, w: 320, h: 196 }; if (id === 'film') return { x: PROP.tv[0] - 118, y: PROP.tv[1] - 206, w: 310, h: 262 };
+  const PROP = { news: [1262, 1170], tv: [900, 1122], tape: [1024, 1160], mag: [612, 1168] };
+  const MAGIMG = new Image(); MAGIMG.src = 'cover1-bg.webp';   // her magazine, lying on the ground at her feet
+  // where her magazine lies: right at Mom's feet, wherever she is (skating on the pond in winter); it glides after her, never jumps
+  P.magAt = function () { const E = this, sk = E.skOnly && E.rink && E.rink.find((k) => k.id === 'mom' && k.a), a = sk ? sk.a : E.mom, f = (a.s || 0.55) / 0.55 * 1.35;
+    const tx = a.x - 105 * f, ty = a.y + 22 * f, p = E.magP || (E.magP = [tx, ty, f]); p[0] += (tx - p[0]) * 0.08; p[1] += (ty - p[1]) * 0.08; p[2] += (f - p[2]) * 0.08; return p; };
+  P.propBox = function (id) { const E = this; if (id === 'xw') { const r = E.bnRect; return r ? { x: r[0], y: r[1], w: r[2], h: r[3] } : { x: E.paperA.x - 120, y: E.paperA.y - 90, w: 240, h: 180 }; } if (id === 'mag') { const [x, y, f] = E.magAt(); return { x: x - 120 * f - 20, y: y - 100 * f - 20, w: 240 * f + 40, h: 200 * f + 40 }; } if (id === 'news') return { x: PROP.news[0] - 160, y: PROP.news[1] - 100, w: 320, h: 196 }; if (id === 'film') return { x: PROP.tv[0] - 118, y: PROP.tv[1] - 206, w: 310, h: 262 };
     return { x: E.paperA.x - 120, y: E.paperA.y - 100, w: 240, h: 190 }; };
   P.drawProps = function (c, t) {
     const E = this, wb = (k) => Math.sin(k * 5.3 + (E.beat || 0) % 3 * 2.1) * 1.1, INKC = INK, idle = t - (E.lastTap || 0), hop = (ph) => { const u = ((t + ph) % 9) / 0.5; return idle > 6 && u < 1 ? Math.sin(u * Math.PI) : 0; };
@@ -701,6 +706,15 @@
         box(w / 2 - 104, -h / 2 + 60, 90, 62, '#bcd7e6', 2); c.fillStyle = '#f6c95a'; c.beginPath(); c.arc(w / 2 - 78, -h / 2 + 78, 9, 0, TAU); c.fill(); c.fillStyle = '#5c9a55'; c.fillRect(w / 2 - 102, -h / 2 + 104, 86, 16);
         c.strokeStyle = 'rgba(43,38,34,0.45)'; c.lineWidth = 2; for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(-w / 2 + 14, h / 2 - 42 + k * 12); c.lineTo(w / 2 - 14, h / 2 - 42 + k * 12 + wb(k)); c.stroke(); }
         c.restore(); if (fl >= 1 && !E.newsRead) label('read me', nx - 40, ny - 172, nx - 20, ny - 96, 0, E.focus === 'news'); } }
+    // her magazine: the MARYELLEN cover lying on the ground by her feet, tilted, with a "read me" tag; tapping it opens the cover
+    { const [x, y, f] = E.magAt(); c.save(); c.translate(x, y); c.scale(f, f); c.transform(1, 0, -0.32, 0.62, 0, 0); c.rotate(-0.12);
+      const w = 132, h = 172; c.fillStyle = 'rgba(40,30,20,0.28)'; c.fillRect(-w / 2 + 8, -h / 2 + 10, w, h);
+      c.fillStyle = '#e8e2da'; c.fillRect(-w / 2 + 3, -h / 2 + 3, w, h);
+      if (MAGIMG.complete && MAGIMG.naturalWidth) { const iw = MAGIMG.naturalWidth, ih = MAGIMG.naturalHeight, sc = Math.max(w / iw, h / ih); c.save(); c.beginPath(); c.rect(-w / 2, -h / 2, w, h); c.clip(); c.drawImage(MAGIMG, -iw * sc / 2, -h / 2, iw * sc, ih * sc); c.restore(); }
+      else { c.fillStyle = '#e5007e'; c.fillRect(-w / 2, -h / 2, w, h); }
+      c.fillStyle = '#e5007e'; c.textAlign = 'center'; c.textBaseline = 'top'; c.font = '900 25px "Bodoni Moda", Didot, Georgia, serif'; c.fillText('MARYELLEN', 0, -h / 2 + 6, w - 8);
+      c.strokeStyle = INK; c.lineWidth = 2; c.strokeRect(-w / 2, -h / 2, w, h); c.restore();
+      if (!E.magRead) label('your magazine!', x - 40, y - 150 * f - 40, x - 10, y - 70 * f, 0, false); }
     // the TV: an old set on the grass, the birthday film flickering on it, and its VHS tape beside it (the tape slides in when she taps)
     { const [x, y0] = PROP.tv, y = y0 - hop(3) * 16, ti = E.tapeIn ? clamp((t - E.tapeIn.t0) / 0.5, 0, 1) : 0, n = (E.night || 0) / 0.78;
       if (n > 0.1) { const g = c.createRadialGradient(x, y - 96, 20, x, y - 60, 250); g.addColorStop(0, `rgba(170,210,255,${0.3 * n})`); g.addColorStop(1, 'rgba(170,210,255,0)'); c.fillStyle = g; c.fillRect(x - 250, y - 320, 500, 420); }
