@@ -103,3 +103,18 @@
 .mag a.line.r1{margin:0}
 .mag button.line.bot{padding:1.2cqw 2cqw 1.4cqw}
 .mag .bot .d{font-size:2.7cqw}
+
+/* film line: part of the cover, not a box */
+.mag button.line.bot{left:4cqw;right:36cqw;bottom:4cqw;background:none;border-radius:0;padding:0;text-align:left;color:#fff;
+  text-shadow:0 .3cqw 1cqw rgba(60,10,30,.75),0 0 .4cqw rgba(60,10,30,.6)}
+.mag .bot .k{color:var(--myel)}
+.mag .bot .h{font:800 7.4cqw/.92 "Jost",sans-serif;letter-spacing:-.2cqw}
+.mag .bot .d{font-size:3cqw;font-weight:600}
+.mag .l1{width:40cqw}
+.mag .l2{top:46.5cqw}
+.mag .l3{top:71cqw}
+.mag button.line.bot{right:24cqw}
+.mag .bot .h{font-size:6.4cqw;white-space:nowrap}
+.mag .bot .h{font-size:5.7cqw}
+.mag .l3{top:73cqw}
+.mag a.line.r1{bottom:18cqw}
