@@ -202,3 +202,7 @@
   #cover .ring{right:auto;left:6vmin;bottom:6vmin}
 }
 @media (min-aspect-ratio:1/1){#cover .mag{width:min(80vw,calc(80dvh * .77))}#cover{justify-content:flex-start;padding-left:max(4vw,calc(50vw - 46dvh))}}
+.mag .burst b{font:900 5.2cqw/1 "Jost",sans-serif;color:#d8102b;letter-spacing:.1cqw;margin-bottom:.3cqw;-webkit-text-stroke:.12cqw #8a0018}
+.mag .burst{font-size:2.6cqw;font-weight:900}
+.mag .burst{width:22cqw;height:22cqw;top:19cqw;right:1cqw;padding-top:1cqw}
+.mag .burst b{font-size:4.8cqw}
