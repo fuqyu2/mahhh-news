@@ -1,312 +1,142 @@
 {
- "updated": "2026-12-01",
+ "updated": "2026-12-02",
  "stories": [
   {
-   "title": "Boston Celtics Honor Andover Native After Donating Kidney To Lifelong Friend",
-   "blurb": "Mike Santangelo was honored as a Celtics \"Hero Among Us\" after donating a kidney to a friend of more than 35 years.",
-   "source": "Patch",
-   "url": "http://patch.com/massachusetts/andover/bostonn-celtics-honor-andover-native-after-donating-kidney-lifelong-friend?utm_source=article-mostrecent&utm_medium=rss&utm_term=community%20corner&utm_campaign=recirc&utm_content=aol",
-   "group": "local",
-   "region": "local",
-   "doodle": "house"
-  },
-  {
-   "title": "\u2018One in a Million\u2019 Yellow Fish with Mutated Pigmentation Caught by Scientists",
-   "blurb": "Described by US Fish and Wildlife Service biologists as \u201cone-in-a-million,\u201d scientists working on Lake Ontario hooked a native fish with a vibrant yellow pigmentation. It was a burbot\u2014a North American fish that lives in the Great Lakes\u2026",
-   "source": "Good News Network",
-   "url": "https://www.goodnewsnetwork.org/one-in-a-million-yellow-fish-with-mutated-pigmentation-caught-by-scientists/",
-   "group": "animal",
-   "region": "national",
-   "doodle": "sea"
-  },
-  {
-   "title": "WAAF veteran and former Hampshire newspaper worker celebrates remarkable 100 years",
-   "blurb": "",
-   "source": "Andover Advertiser",
-   "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOdHlGUWRXNnM0bTdaTEgzMV9SZjFXcVpLcml2b21xTDE4U29STHZ1U0UyU1ZUNEZIdklCb1dnQVpMOGdqWkFUQTZ4SllhU0hwMVVJcmJRVlNOMklsdElsdWFXVlRsenBERE91Y3ZDMDVLRk8wRV9HMTRGOFEwb0JWRFJBUXdfQk5iQWsyOW9xXzk0M2pPemxWbFNFYm0zNk5vd3RzemtONA?oc=5",
+   "title": "Video: Cold start Wednesday, milder Thursday",
+   "blurb": "Wednesday starts cold before morning clouds give way to sunshine in Boston. Thursday turns milder and stays dry for Boston\u2019s official tree lighting on the Common.",
+   "source": "wcvb.com",
+   "url": "https://www.wcvb.com/article/video-cold-start-wednesday-milder-thursday-1796207970/74586019",
    "group": "local",
    "region": "local",
    "doodle": "star"
   },
   {
-   "title": "79-Year-Old DoorDash Driver Reminds Woman of Her Grandpa. What Happens Next Is Incredible",
-   "blurb": "A 79-year-old DoorDash driver was simply trying to earn a little extra money when one delivery unexpectedly brought him a new best friend. Now, after millions of people fell in love with their heartwarming encounter, strangers have raised\u2026",
-   "source": "sunnyskyz.com",
-   "url": "https://www.sunnyskyz.com/good-news/6365/79-Year-Old-DoorDash-Driver-Reminds-Woman-of-Her-Grandpa-What-Happens-Next-Is-Incredible",
+   "title": "Giving Tuesday: Employees Turn Volunteer Hours into Grants from Target for Local Charities",
+   "blurb": "This Giving Tuesday, Target is recognizing 100 employees for their volunteer service and letting them direct a combined $1 million in grants to nonprofits of their choosing. This Year\u2019s Grants Eleven of those team members\u2014each of whom has\u2026",
+   "source": "Good News Network",
+   "url": "https://www.goodnewsnetwork.org/target-team-members-direct-1-million-giving-tuesday-grants/",
    "group": "national",
    "region": "national",
    "doodle": "star"
   },
   {
-   "title": "Hoyt Foundation donates $50K to Children's Hospital",
-   "blurb": "The Hoyt Foundation presented a $50,000 check to Children's Hospital in Waltham, Massachusetts, on Monday.",
-   "source": "wcvb.com",
-   "url": "https://www.wcvb.com/article/hoyt-foundation-donates-50000-boston-childrens-hospital-waltham-massachusetts/74575505",
+   "title": "Yuletide traditions return to Storrowton Village in West Springfield",
+   "blurb": "Step back in time for a weekend of holiday cheer, historic traditions and Christmas mysteries on the grounds of the Eastern States Exposition.",
+   "source": "masslive.com",
+   "url": "https://www.masslive.com/westernmass/2026/12/yuletide-traditions-return-to-storrowton-village-in-west-springfield.html",
    "group": "local",
    "region": "local",
+   "doodle": "star"
+  },
+  {
+   "title": "Two YouTubers pulled off one of the \u2018largest philanthropy projects in history\u2019",
+   "blurb": "The philanthropic challenge, #TeamWater, marked the third large-scale collaboration between Jimmy Donaldson, aka MrBeast, and Mark Rober.",
+   "source": "goodgoodgood.co",
+   "url": "https://www.goodgoodgood.co/articles/mr-beast-mark-rober-youtube-water-aid",
+   "group": "national",
+   "region": "national",
+   "doodle": "star"
+  },
+  {
+   "title": "Mass. Hidden Gems: I had no idea this awesome local history museum was hiding in Worcester",
+   "blurb": "In a nutshell, the Museum of Worcester is a highlight reel of the city that makes you go, \u201cWow, I didn\u2019t know that came from Worcester.",
+   "source": "masslive.com",
+   "url": "https://www.masslive.com/ne-where/2026/12/mass-hidden-gems-i-had-no-idea-this-awesome-local-history-museum-was-hiding-in-worcester.html",
+   "group": "local",
+   "region": "local",
+   "doodle": "house"
+  },
+  {
+   "title": "High School Senior Runs Back Into Burning Home to Save His Brothers and Sisters",
+   "blurb": "A Tennessee teenager risked his own life to make sure his brothers and sisters escaped a house fire, running back into the burning home to wake everyone up and get them to safety.",
+   "source": "sunnyskyz.com",
+   "url": "https://www.sunnyskyz.com/good-news/6368/High-School-Senior-Runs-Back-Into-Burning-Home-to-Save-His-Brothers-and-Sisters",
+   "group": "national",
+   "region": "national",
    "doodle": "school"
   },
   {
-   "title": "Logan Airport's 'Owl Man' Has Been Relocating Snowy Owls For 45 Years",
-   "blurb": "",
-   "source": "Patch",
-   "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOSWxOLU5KblltaTlUbG5SUHFid3dYYkd0NVoxdXdrTm1PMUNqT0J6UmduLUVKcVk3MWR6NmFEdzVORjhDOFRZUElSR3pFeDlIdFFqa29zRk9BdkpGQkRQbWJnZmptOXNUbGlXVk1OUjNqY2hXS0JnRHRreFFoQzZmSEhtYkJ1LUJoX0VJVXhOUnhBUVhBWldWUE52VEZ2YWtmWkh3NtIBuwFBVV95cUxQa2VDUGxKLS1sYzJlMUpaOTZEbFJXYzlUaXU4dlJUS1FMUlpYQ0FoeEdwTlVDcEdtZEhrQ0F1NEQ1SGR0cXR1OVA0Y01taTR0SmVFdVJkOEVMTVAtVUhDUE5zQWlJN193ekVyT0hRODQxRGk4MzR4N3JiUEhOd2w1ekhhdVFmUmdBdGF4Nkw2a1B3SEo4SENFaER1MnVtZHFuNmxMU0M1dVkxbGFtZ29jSmtkNEFzaklqUllB?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "bird"
-  },
-  {
-   "title": "Medfield senior Sidney Heavey, daughter of legend Kristine Lilly, is writing her own soccer story",
-   "blurb": "\u201cI was born into the game, basically, but they also gave me the freedom to do any or play any other sport I wanted to.\"",
-   "source": "boston.com",
-   "url": "https://www.boston.com/sports/high-school-sports/2026/12/01/medfield-senior-sidney-heavey-daughter-of-kristine-lilly/",
+   "title": "Mega Millions numbers: Are you the lucky winner of Tuesday\u2019s $700 million jackpot?",
+   "blurb": "Check your numbers to see if you hit it big in Tuesday's jackpot.",
+   "source": "masslive.com",
+   "url": "https://www.masslive.com/lottery/2026/12/mega-millions-numbers-are-you-the-lucky-winner-of-tuesdays-700-million-jackpot.html",
    "group": "local",
    "region": "local",
    "doodle": "house"
   },
   {
-   "title": "Jonesboro woman celebrates 100th birthday at St. Bernards Village",
-   "blurb": "",
-   "source": "K8 News | Jonesboro, Arkansas",
-   "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOZzh3cDB5YzBhR2NvUmxzWU1RMnpld0hOYUVaWEt6UE9yaGtWaHowZ1ZlWV9MT2U2Skk3OFd0TlFZTHQzQXI3RnZSNF9pTnNVOGIwaDZiV3VzLVEzSUJJY0gwVGdRY0dZM3MyU0hFUVVpbjVRQmZWZGtGWUJ2dHhJVExVczlseVlWV01zYl9GdC11Qk1RaEhVUE9tMNIBrwFBVV95cUxNYmVzeHJhRENpVWtjUHFES0FPZ2VmaU90Wk95aWd6V1RBY1NQLXo1cV9RTGwtMnI5N2NuOVhCTzBLWTFCekc4S19fM2JIR0UzVW1KbWFCUi1QNkhYYlFtZjM1ZzQyX2hEMEs1VzNPak00TU9NNDdzV19CQWVEdFl1anNmODM5dkdPWUZPQXRjTjAwTHQwX28wak9oRDlxeXNPSkt3SW5seFE2Q05wYk5j?oc=5",
-   "group": "national",
-   "region": "national",
+   "title": "Hosting a holiday party? These holiday charcuterie boards arrive fully assembled and ready to serve",
+   "blurb": "Boarderie offers pre-assembled holiday charcuterie and cheese boards shipped fresh with free overnight delivery, serving two to 14 people starting at $139.",
+   "source": "masslive.com",
+   "url": "https://www.masslive.com/shopping-deals/2026/12/hosting-a-holiday-party-these-holiday-charcuterie-boards-arrive-fully-assembled-and-ready-to-serve.html",
+   "group": "local",
+   "region": "local",
    "doodle": "star"
   },
   {
-   "title": "Massachusetts florist \"honored and grateful\" to be part of White House Christmas",
+   "title": "American International College celebrates new state-of-the-art labs",
+   "blurb": "The labs were funded with two Massachusetts Life Sciences Center grants.",
+   "source": "masslive.com",
+   "url": "https://www.masslive.com/westernmass/2026/12/american-international-college-celebrates-new-state-of-the-art-labs.html",
+   "group": "local",
+   "region": "local",
+   "doodle": "star"
+  },
+  {
+   "title": "Another Winner",
    "blurb": "",
-   "source": "CBS News",
-   "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQR3hCZnk5Zldydkh1OHh6M1lhb191bXhyX2V1dXQ0RVN2T2V6Tlh3RjNNNC1FYUdscTVUYkY5LWhXbS00S3ZVOU5pTlpkR2t2NzdUT2Y0VmhsQTB5aEFZSUoyUnlYVEJBdkVpdlhQSlVIb3hWTlduQTVUampnZFg3Wm1NZ1NaTVAwWmdXeTJYVWdldTU2NU1pRGUwam9DSHNwT2VkZ2lfQ1lpakFnVE1yQUFMVm9DQ0U?oc=5",
+   "source": "boston25news.com",
+   "url": "https://www.boston25news.com/weather/weather-alert-rain-wind-this-morning/TDNB3M3ZZBGRJD3QTIZDCJIB7I/",
    "group": "local",
    "region": "local",
    "doodle": "house"
-  },
-  {
-   "title": "\u201cI did not envision having a cat cabin when I adopted one cat.\u201d More pet-loving homeowners are investing in dedicated spaces for their animals.",
-   "blurb": "",
-   "source": "Facebook",
-   "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPQW5CaC1oa3d6cTF6T3BTaTZKNklndncwSTEzTHVwSGttVDZIR2J4c2VVSWN0ZzRfc0VqU3pibjJGX0hQcm5QTDVGcTQ2eThvWl8wVDZjZ3ctMWYzbUJVTXJGcXBBN0QtY18yelp6M2MyUml2cFhfSGpMMS13SlBSWUtwRkVXUlR6QU1PUWhfMjYzZFI1REJVeFpwZndMRXRYV01fUHV6WmFKd3FTMjI4ZndyUm11NGNQRGV1YkVJLXR2eXFxR045TFYzYUI3NkZvYk9Z?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "cat"
-  },
-  {
-   "title": "Northeast Senior District Festival Chorus Selects Two Haverhill High Students",
-   "blurb": "",
-   "source": "WHAV",
-   "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOUmVZMWNoZkF0TzlxeGs1UzdnVWV1LVVQN3p1enJjazdxcTVpZzJXNkxZc25BTzJtZFJiRU9yaW5CRGpxbVloaENRMms3WGtmTHp3dy1reTlWamVBOXVkaVo1c1NwYncySzJsT0ZkaUVXNDVuWmoxc3UyUmdvVzduRU8wNGFyMkZfRDJlN08ydG9lR3l4LXo5RmhHNnF4WWxBRUpZdkI3VHlvUQ?oc=5",
-   "group": "local",
-   "region": "local",
-   "doodle": "star"
-  },
-  {
-   "title": "100th birthday party Dec. 5 for Baker City\u2019s Ken Anderson",
-   "blurb": "",
-   "source": "Baker City Herald",
-   "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPM2VJd2lSbFIwclVPakdmOGdhWkx5YzFma09UZDRKd2huTmU2Y1RtSXREdUpLTXhNNkZKWm8xRERxdkpRRWc4Sll4VTVUbXA2cjRSOHZTSEZDVF9DcmhuYk03MXR4ZlVHNGVUUTFiaDhhQ0RiMTZ1MHE4YXpTbXNpTFcyV2tXQnBpNU5feVd2Zmd0cWVvVHFETU1ibw?oc=5",
-   "group": "national",
-   "region": "national",
-   "doodle": "star"
-  },
-  {
-   "title": "PHOTOS: Holiday Cheer At The Cape Cod Christmas Market",
-   "blurb": "",
-   "source": "CapeNews.net",
-   "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxPcU05ZG9ad3E1ZGZlZ0hHVTNNWHBJLWt6ZWRaR1BYUFBUbzNlZlg5bFpDMUNKSkEwdmdydkdpZVp5YTQ2Y1pvOVBnTEM1dmdiV19MZFk1VmtXZ2ZkUFl4c1M0WFNFTFhlZ1dkS3E0b3QtdTBEWjVQSHdUODFPMUNpZzZ3ak44a2pQNlJrdHRZQUo4XzNZRU5aM1VsUjBsS2hyck9ZazVUOWJ2aTdfcUhwaGZpelFKdW5QcG4xUWItTGc2TXZOMXRPYVQ5MFk4VkdCaGJtSlpuZTlPS0RF?oc=5",
-   "group": "local",
-   "region": "local",
-   "doodle": "star"
-  },
-  {
-   "title": "Farmington Hills dog rescued after chasing a squirrel into a drainage pipe",
-   "blurb": "",
-   "source": "FOX 2 Detroit",
-   "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPeWRXQUs0X1pIR3hyX2I4UUtPZVlqNVpGN3d6OGI2T00zcEdPZXo2eTRNSTZwV2RDMlRsU3M3VFV5bDFGcTdBY203ck0tNGp1cE5MM0YxcXphSGNoQU1hdi1jMlVReEl2NEFHanlJR1lhNndmTTczZVJuOW1STkdNNkpwQ2lSSFVRZ2RTaDVfVklKT1RXYnM1Nm1ncHdiNXc?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "dog"
-  },
-  {
-   "title": "Meet T&G Santa's helpers for Tuesday, Dec. 1",
-   "blurb": "",
-   "source": "Worcester Telegram",
-   "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPU0F3TF81Tno3VzBJWHdZeFVCQXJRZWNrNjY3aGZST0FKcG9FaFpmUlhpWU9RSHdORklkQlBWSjIxQkZLR21malBoclFyU0UxNWIxRG9NNDh5dzZjd00zanZtNHU1STZ3QmpSOGlrTHJldGdJMzM3N1FlUkpGU0tQSlg0UnBIUDYwRWJNY09uLXR5X3d2dDlCWjlEbzZKQlF3V3c?oc=5",
-   "group": "local",
-   "region": "local",
-   "doodle": "star"
-  },
-  {
-   "title": "WWII Vet shares best life advice on 100th birthday",
-   "blurb": "",
-   "source": "WKOW",
-   "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxONzk2ZEQ4RW1ld3RuUW9YQnZBbXJPT0dWNXQ0eUpYdEpRNVlILUI5RFZ4WDJiNVpQTEMxVGJVa1htT3A5OGFVV3dIZ2NsUWJScUEtWDlxdWdkTlVlWm5qYi1qSzBERzdqQXFTUDBtbEhjc1kwN0laZVRtTE1oRFZqRFhMSlVjc0xfMnZCeUxNYXc0WTBUeTRQSF83azhWMlBIVUdPZnVMQmxRb3NnRF9abG1SQ1lWNFNkWWVvbVhOVWZKT2xTUkVWQXItOEs0dG5yd3dQNA?oc=5",
-   "group": "national",
-   "region": "national",
-   "doodle": "star"
-  },
-  {
-   "title": "A cat was rescued from a tree on Briggs Street in Harrisburg on Sunday.",
-   "blurb": "",
-   "source": "PennLive.com",
-   "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBnMW01aW1UdjlScS1Yd1NzVTU0VHlyQjhhWkx5QmVtM1ZxQklaV1p5MzRQVFo3eXBPUjZXSUVRNTFGMU5uQVhfbHROWlluTksxN0ZxczE2NzljLU5KSmFnY1JicVlsZkZ4bEQ1LXhRNA?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "cat"
-  },
-  {
-   "title": "Eppleton pupils sing for Lizzie on her 100th birthday",
-   "blurb": "",
-   "source": "Sunderland Magazine",
-   "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOTEJuR0ZvTXlNRnJlcUZJTk1TQmZUeEN1YkdkS3FNWWlZZWI0YmhWcmJ2akRuUFVtYnA1R3hpc3NRajZuX1pFbzhHbUs0NDQ3NU0tVDRyT2dyUVhsQ2dlZnBhdzl5Q2p5MWotbnRtZ2ZYd3VHSjhOLTI3M25XcHNlbkVnX01YSW1obFdUcA?oc=5",
-   "group": "national",
-   "region": "national",
-   "doodle": "music"
-  },
-  {
-   "title": "Taylor mom says rescue let foster family adopt dog she expected to bring home",
-   "blurb": "",
-   "source": "ClickOnDetroit | WDIV Local 4",
-   "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQTXJNZ3lLdWxJZF9GdGtMY1VtXzlXM01DTjdFNXY4YkFiTVhPTHplQ2NCVlFsdFNXaFh1a1QyVXNxOUNxYU9Wd3c4cmo2bGkwWnpiZnU3dDgycFBZdXExczkteE1SZzJfT05MZHBPems5VXBQbGlXa3VDN1VoX2RvNkF1NzdteW9YQl9tdjZWb2RCLTBPX0FpSXZlbXM2TlZpYkdVOHlMRTU2SUNtRmxiamF5OEFEU3liQ2xrMFFleHdSZFdFdmtIMHRvQQ?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "dog"
-  },
-  {
-   "title": "Peebles Golf Club unveils bench to celebrate member's 100th birthday",
-   "blurb": "",
-   "source": "Border Telegraph",
-   "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNYVhwTGRETVhYWll0RFlfSFRQeFY2RU94QXJzRDJDX1ZtemtfOWRkX09sU0lzakpGV3VORWVjc1Z1d1VEV3ZVWUV4Y0FSTU1LVVh4cDR5eUplNXRMUm5iaUJzQXhhYWJhUS1zWjkwOUpzc1RaUno1c1FmQWREamQxWlI1M1NxUEZJbUhKZTFwM3pMMXNpNFNidg?oc=5",
-   "group": "national",
-   "region": "national",
-   "doodle": "star"
-  },
-  {
-   "title": "\u2018With treats, they\u2019ll become your best friend\u2019: 31 dogs rescued from West Broward home",
-   "blurb": "",
-   "source": "WSVN",
-   "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxNOUhDeV94V1Y3U0hITEJLOW9wSlluZERHNTIwMFVUajdpV2ZXRFNWaXFEYlc2TEFLTmtfc1ZGSzZTSzRfMWxZSGhma2ktWFRVS28tOHUzLWZPTDk2Z3dnSm1oMVAzUTFfbXJHUkFjTE40N3VCMEljNTlYc0U4T1hKN1BHNzA3WEE?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "dog"
-  },
-  {
-   "title": "President Iotova honours Assoc. Prof. Ivan Sechanov on his 100th birthday",
-   "blurb": "",
-   "source": "BurgasMedia",
-   "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOWm54aTRwa2xpWE1zaEdyd0cxbjltTEQ4VTYxeWZ0N2JTa3M3bVQ5Tl9MRVBieGhUaU8wWGNKc1dwNVRmQ2ZKV2NVNWQwSkdhSFptQ0ZYdFFtY18yaTFvV3NkWm5VWDhUUjVjN1pydFcxSDE4MlJxeU9JTkUwLTl3Sk1uWUtFMF9lVm9WazI3aGhkUHpXVmNTSFplUDhtaFpOV2pWZjZ5SdIBrAFBVV95cUxQMnk3T0l0bFNYTHVBWDhUdV90aVZkS2FxVElHREVucFlxWTVudDBMUU9VazFyZmpOM1FOejFVZm8xMTZIQ2ZCX19kRXdZLTVyOEhTTTc3QkpHQmx4NzNWY29UbVZ1TkhZQWVHTjNCSVl3SFEzUEJRNEtSSDVHS3JiSDNTSHhBdEUyN292em9wZDh3MlJMSTEwNDN0MVU4QzJ5MFg1RUZ4c0hhWmxu?oc=5",
-   "group": "national",
-   "region": "national",
-   "doodle": "star"
-  },
-  {
-   "title": "Cat\u2019s cries unite Harrisburg neighborhood in remarkable rescue",
-   "blurb": "",
-   "source": "PennLive.com",
-   "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQaFFLNm9tMk5VV0dVajBUQ1c2MVNDNmw2VnlUR2x3Uy0wQzJyMGN6aFpWSGxPbDJ3d1pBOElnN2dkOWNFcmU5U01IVHEycHlLNWkwWC1NZWJnRHk3ZDJfXzRWWWxGRERNY1JrdW1IM0dpQlluNW41ZTZSaGprZzMxaWVsaExoVWdLVXdPUE9BVzRWRWpGQ3ROdDJKRnNYVzdhR09naWMxWGJTSE9qaXEwUmxuaXdPSW5LalRn0gG7AUFVX3lxTFBoUUs2b20yTlVXR1VqMFRDVzYxU0M2bDZWeVRHbHdTLTBDMnIwY3poWlZIbE9sMnd3WkE4SWc3Z2Q5Y0VyZTlTTUhUcTJweUs1aTBYLU1lYmdEeTdkMl9fNFZZbEZERE1jUmt1bUgzR2lCWW41bjVlNlJoamtnMzFpZWxoTGhVZ0tVd09QT0FXNFZFakZDdE50MkpGc1hXN2FHT2dpYzFYYlNIT2ppcTBSbG5pd09JbktqVGc?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "cat"
-  },
-  {
-   "title": "Wynberg ouma marks 100th birthday",
-   "blurb": "",
-   "source": "Daily Voice",
-   "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxONTlIdzRrM3RRSC0wcGl4VXZWNU5XQmhUU1FmSVdGUFVYRjRNYlN5dDltcDVtelFHMHotNF90OEdVMldXamd2Q1JHYmY1MFZkMXpUb192a2NTMno1dnhGWXZ3Rnk3MXoxdEJZRHZ5NkMtR3U0eTdBaEljTXpIaEpTeA?oc=5",
-   "group": "national",
-   "region": "national",
-   "doodle": "star"
-  },
-  {
-   "title": "This rescued wild cat was mistaken for another species for years. Then scientists checked his DNA",
-   "blurb": "",
-   "source": "Oddity Central",
-   "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxOWGZlSW1MSkpaNXNpSFNrVDNSRjBrSkZhYUVJUURMRW9XZ2VLTzJ1a1NKd2YxYVZiRVNaNU5YTTdyVFY1R19FYXlWcm50aDg1QVhWdjlsbWMzZlUzSXZVV2JTMF8xXzVHOXZJZ3NUbUNzSkRnejV2UWl2MS1qWXBqcGI5MnphZExTUWVsVEFEcjdZMDYwUXdTUHhiWVozd3VTSklzYUNCY0RKdkpYOGhoSll1WURqd09zZi1DZ0NzN1ExZU4xX2c2VkRKYWJGcXdqNWIzNXA2QnM?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "cat"
-  },
-  {
-   "title": "A Century of Memories: Elena Iorio\u2019s 100th Birthday",
-   "blurb": "",
-   "source": "Il Mattino",
-   "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPNHFYZWxFS2tVa1dHcGJNYWJKUXZxVktXSUs5RlQ2b2I4TlBsSXhKM0hOTmhWZXZXeE45T0N3WVpjM3dhLUdza08xdXJLVlU4Vy1lbm5WWEJZX3VKbzFValRwOGhLM3hJWkRYSU9OTm1mRF9xNnNGajhLakFlcjc5NzlfdnlmdDhXRjY1VUpldlBCdm1reVHSAZsBQVVfeXFMTm1tUTdYd2Y5c245SGJVampMYUpSQjE5NmZ3aFYxX2FpS3NEeFdwb3pnV1UwbUlrT3ZBb2Z6bmswakpYZ1JvUHdVRWNsNDE2R0NERU1oNk9tYkZVUlotb1duMFJiTUtMOTRIT2kxdHNJRGJwdFV4X2JoelJaT191eTg2WHYwcWVGaUR2bVJHMDRzYXd3dGkwbVBBSGc?oc=5",
-   "group": "national",
-   "region": "national",
-   "doodle": "star"
-  },
-  {
-   "title": "82-Year-Old Woman Gets the Best Holiday Gift After Losing Her Beloved Dog",
-   "blurb": "An 82-year-old woman who feared she had lost her beloved emotional support dog forever got the reunion she had been praying for, thanks to a police department's efforts to bring the tiny pup home.",
-   "source": "sunnyskyz.com",
-   "url": "https://www.sunnyskyz.com/good-news/6364/82-Year-Old-Woman-Gets-the-Best-Holiday-Gift-After-Losing-Her-Beloved-Dog",
-   "group": "animal",
-   "region": "national",
-   "doodle": "dog"
-  },
-  {
-   "title": "Photographs inside amazing 100th birthday celebrations at Mossley Hill pub",
-   "blurb": "",
-   "source": "Liverpool Echo",
-   "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxONm4td3N4TUF5Q1dtNEJsUXdPUXVwWk0xQXVhUmhfb3EzLXVJRHdSNnFwOTJzTkFXN3FTZTNJTEtzamdwOTJ2SFZfSG0zVWJFT25xTzlRc2JvSHlxamZNa0Q0NU1Ed0c4NlNzajBoMmVmUWs4R3YtbjMzdjBjMUlYcnFlMmIyU3lzVWFkSE9CQ1BsTkdONjV0RnJtNE9Rdm1waW1OUtIBqgFBVV95cUxOcGdQMDFobmdlMmxXUFdfaFdSS19lcFlza3IwTVVId0xUOEdkUWFEOElTLU4zMXM2TjRJam1TYW1ZYUJhOWNSZEk5dlFsRDcxSGRCTFZKOEFNY241OUwwWHdJOXFKakVvdVp4T09zMzI3REYzSVI2bmt6U0NWa3FVT1ExVURyU3Q0RU9WYmF0bTZHZFJ3b2wwYkU4bnJkVTM2RTl5VkQzODBaQQ?oc=5",
-   "group": "national",
-   "region": "national",
-   "doodle": "star"
   }
  ],
  "counts": {
-  "read": 644,
-  "kept": 28
+  "read": 455,
+  "kept": 10
  },
  "onthisday": [
   {
-   "year": 1821,
-   "text": "Dominican separatists in Santo Domingo led by Jos\u00e9 N\u00fa\u00f1ez de C\u00e1ceres proclaimed the establishment of the Republic of Spanish Haiti."
+   "year": 1766,
+   "text": "The Swedish Freedom of the Press Act, the world's first law supporting the freedom of the press and freedom of information, took effect."
   },
   {
-   "year": 1953,
-   "text": "American men's magazine Playboy was founded in Chicago by Hugh Hefner and his associates."
+   "year": 1823,
+   "text": "U.S. president James Monroe issued the Monroe Doctrine, a proclamation of opposition to European colonialism in the New World."
   },
   {
-   "year": 1988,
-   "text": "Five armed men hijacked a bus carrying schoolchildren and a teacher in Ordzhonikidze (now Vladikavkaz, Russia), and were later given an Ilyushin Il-76 aircraft and ransom for the release of the hostages."
+   "year": 1927,
+   "text": "The Ford Motor Company introduced the second version of the Model A (pictured), its first new model in 18 years."
   }
  ],
  "born": [
   {
-   "year": 1926,
-   "name": "Keith Michell",
-   "what": "Australian-British actor (1926\u20132015)"
+   "year": 1924,
+   "name": "Vilgot Sj\u00f6man",
+   "what": "Swedish writer and film director (1924\u20132006)"
   },
   {
-   "year": 1947,
-   "name": "Alain Bashung",
-   "what": "French singer (1947\u20132009)"
+   "year": 1968,
+   "name": "Lucy Liu",
+   "what": "American actress (born 1968)"
   },
   {
-   "year": 1964,
-   "name": "Jo Walton",
-   "what": "Canadian writer and poet (born 1964)"
+   "year": 1976,
+   "name": "Masafumi Gotoh",
+   "what": "Musical artist (born 1976)"
   },
   {
-   "year": 1967,
-   "name": "N\u00e9stor Carbonell",
-   "what": "American actor (born 1967)"
+   "year": 1979,
+   "name": "Yvonne Catterfeld",
+   "what": "German singer and actress"
   }
  ],
  "word": {
-  "word": "cerebral",
-  "means": "Cerebral describes things that are related to the mind rather than to feelings, or in other words things that are intellectual rather than emotional in nature. Cerebral can also mean \"of or relating to the brain or the mind.\""
+  "word": "irrupt",
+  "means": "To irrupt is to rush in forcibly or violently. Irrupt can also be used as a synonym of erupt , and when used of a natural population (as of birds or insects), \u201cto undergo a sudden upsurge in numbers especially when natural ecological balances and checks are\u2026"
  },
  "sports": [
-  {
-   "team": "Patriots",
-   "us": 35,
-   "them": 10,
-   "opp": "Chargers",
-   "won": true,
-   "day": "2026-11-29"
-  },
   {
    "team": "Celtics",
    "us": 125,
@@ -317,29 +147,25 @@
   },
   {
    "team": "Bruins",
-   "us": 4,
-   "them": 3,
-   "opp": "Canucks",
-   "won": true,
-   "day": "2026-11-29"
+   "us": 3,
+   "them": 6,
+   "opp": "Avalanche",
+   "won": false,
+   "day": "2026-12-01"
   }
  ],
  "tides": [
   {
-   "time": "04:35",
+   "time": "05:36",
    "high": true
   },
   {
-   "time": "10:55",
+   "time": "12:03",
    "high": false
   },
   {
-   "time": "16:53",
+   "time": "18:00",
    "high": true
-  },
-  {
-   "time": "23:31",
-   "high": false
   }
  ]
 }
