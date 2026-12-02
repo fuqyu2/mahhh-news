@@ -236,3 +236,22 @@
 #cover .leaves{opacity:.38;mix-blend-mode:multiply;filter:none}
 #cover .leaves{z-index:0;opacity:.32}
 #cover .mag{z-index:2}
+/* golden window light with a faint prism rainbow, drifting slowly */
+#cover .leaves{display:none}
+#cover::before{background:linear-gradient(135deg,rgba(255,226,180,.22),rgba(255,210,160,.10) 55%,rgba(90,60,30,.12))}
+#cover .glow,#cover .prism{position:absolute;pointer-events:none}
+#cover .glow{z-index:1;left:-25vmax;top:-30vmax;width:110vmax;height:110vmax;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,236,200,.55),rgba(255,222,170,.28) 45%,rgba(255,210,150,0) 100%);
+  mix-blend-mode:screen;animation:glowDrift 80s ease-in-out infinite alternate}
+@keyframes glowDrift{from{transform:translate(0,0)}to{transform:translate(10vmax,6vmax)}}
+#cover .prism{z-index:6;left:8vmax;top:44%;width:120vmax;height:5vmax;transform:rotate(-24deg);transform-origin:0 50%;
+  background:linear-gradient(180deg,rgba(255,0,60,0),rgba(255,40,60,.5) 14%,rgba(255,150,0,.5) 28%,rgba(255,235,0,.45) 42%,rgba(40,220,90,.42) 56%,rgba(0,150,255,.45) 72%,rgba(140,60,255,.42) 86%,rgba(140,60,255,0));
+  filter:blur(1.2vmax);opacity:.5;mix-blend-mode:screen;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 30%,#000 55%,transparent 85%);mask-image:linear-gradient(90deg,transparent 0%,#000 30%,#000 55%,transparent 85%);
+  animation:prismDrift 60s ease-in-out infinite alternate}
+#cover .prism.p2{top:auto;bottom:16%;left:-10vmax;height:2.6vmax;opacity:.32;transform:rotate(-24deg);animation-duration:75s;animation-delay:-20s}
+@keyframes prismDrift{from{translate:-4vmax 0;opacity:.3}50%{opacity:.55}to{translate:8vmax -2vmax;opacity:.35}}
+@media (prefers-reduced-motion:reduce){#cover .glow,#cover .prism{animation:none}}
+#cover .prism{mix-blend-mode:normal;opacity:.38;filter:blur(.7vmax);top:58%;left:-6vmax;width:90vmax;height:4.2vmax}
+#cover .prism.p2{bottom:auto;top:30%;left:46vmax;width:60vmax;height:2.4vmax;opacity:.22}
+@keyframes prismDrift{from{translate:-3vmax 0;opacity:.26}50%{opacity:.42}to{translate:6vmax -1.5vmax;opacity:.3}}
