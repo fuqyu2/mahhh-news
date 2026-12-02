@@ -175,3 +175,16 @@
 #cover .ring{position:absolute;left:5vmin;bottom:8vmin;width:20vmin;height:20vmin;border-radius:50%;pointer-events:none;
   border:.6vmin solid rgba(140,95,60,.16);box-shadow:inset 0 0 1vmin rgba(140,95,60,.12)}
 @media (max-aspect-ratio:1/1){#cover .cup{width:26vmin;height:26vmin}}
+/* real coffee + real steam */
+#cover .cup{background:none;box-shadow:none;border-radius:0;width:36vmin;height:36vmin;right:-4vmin;top:-6vmin;z-index:1}
+#cover .cup::after{display:none}
+#cover .cup img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(2.4vmin 3.4vmin 3vmin rgba(40,25,15,.42)) drop-shadow(.4vmin .6vmin .5vmin rgba(40,25,15,.3))}
+#cover .st{position:absolute;left:5%;top:-30%;width:70%;height:150%;background:url(steam.webp) center/contain no-repeat;
+  filter:drop-shadow(0 0 .5vmin rgba(90,80,75,.35));opacity:0;transform-origin:50% 100%;pointer-events:none}
+#cover .s1{animation:steam 7s ease-in-out infinite}
+#cover .s2{animation:steam 7s ease-in-out 3.5s infinite;transform:scaleX(-1)}
+@keyframes steam{0%{opacity:0;transform:translate(0,6%) scale(.85) rotate(-4deg)}25%{opacity:.75}60%{opacity:.55}100%{opacity:0;transform:translate(-18%,-14%) scale(1.15) rotate(8deg)}}
+#cover .s2{animation-name:steam2}
+@keyframes steam2{0%{opacity:0;transform:scaleX(-1) translate(0,6%) scale(.85)}25%{opacity:.7}60%{opacity:.5}100%{opacity:0;transform:scaleX(-1) translate(10%,-16%) scale(1.15) rotate(-6deg)}}
+@media (max-aspect-ratio:1/1){#cover .cup{width:28vmin;height:28vmin}}
+#cover .st{top:-55%;height:125%;-webkit-mask-image:linear-gradient(to top,transparent 0%,#000 25%);mask-image:linear-gradient(to top,transparent 0%,#000 25%)}
