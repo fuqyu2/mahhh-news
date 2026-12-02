@@ -118,3 +118,16 @@
 .mag .bot .h{font-size:5.7cqw}
 .mag .l3{top:73cqw}
 .mag a.line.r1{bottom:18cqw}
+/* her centered on the cover */
+.mag .her{left:50%;right:auto;transform:translateX(-50%);height:90%}
+.mag .l1{width:30cqw}.mag .l2{width:29cqw}.mag .l3{width:28cqw}
+.mag .line .h{font-size:4.8cqw}.mag .l3 .h{font-size:4.4cqw}.mag .line .d{font-size:2.5cqw}
+.mag a.line.r1{bottom:auto;top:66cqw;width:27cqw;right:2.5cqw;padding:1.3cqw 1.6cqw 1.6cqw}
+.mag a.line.r1 .hs{font-size:3.8cqw}.mag a.line.r1 .d{font-size:2.3cqw}
+.mag .burst{top:22cqw;right:2cqw}
+.mag button.line.bot{left:4cqw;right:4cqw;text-align:center}
+.mag .her{height:104%}
+.mag .l1{width:34cqw}.mag .l1 .h{white-space:nowrap}
+.mag .l2{top:48cqw}.mag .l3{top:73cqw}
+.mag .logo{z-index:3}
+.mag .l2{width:34cqw}.mag .l3{top:76cqw}
