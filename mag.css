@@ -157,3 +157,13 @@
 .mag button.line.bot{bottom:2.5cqw;left:30cqw;right:4cqw}
 .mag .bot .h{font-size:5.2cqw}
 .mag .bar{right:auto;left:3.5cqw;transform-origin:0 100%}
+/* the magazine lying on a wooden table */
+#cover{background:#5a3a22 url(table.webp) center/cover;perspective:1800px}
+#cover::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 40% 30%,rgba(255,230,190,.18),rgba(0,0,0,.35) 85%);pointer-events:none}
+#cover .mag{width:min(86vw,calc(86dvh * .77));transform:rotateX(14deg) rotateZ(-5deg) translateY(-1vh);transform-origin:50% 60%;border-radius:2px;
+  box-shadow:1px 1px 0 #e9e2da,2px 2px 0 #d9d1c8,3px 3px 0 #ccc3b9,
+    6px 14px 18px rgba(20,10,5,.45),18px 40px 60px rgba(20,10,5,.5),40px 70px 90px rgba(20,10,5,.3)}
+#cover .mag{animation:magDrop .8s cubic-bezier(.2,.8,.3,1.05) both}
+@keyframes magDrop{from{transform:rotateX(14deg) rotateZ(-9deg) translateY(-8vh) scale(1.06);opacity:0}to{transform:rotateX(14deg) rotateZ(-5deg) translateY(-1vh);opacity:1}}
+/* light falling across the glossy paper */
+#cover .mag::after{background:linear-gradient(125deg,rgba(255,255,255,.32) 0%,rgba(255,255,255,0) 30%,rgba(255,255,255,0) 62%,rgba(255,255,255,.12) 78%,rgba(0,0,0,.08) 100%)}
