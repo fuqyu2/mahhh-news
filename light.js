@@ -33,7 +33,7 @@
     const lerp = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
     const eu = 0.57, ev = 0.32, E = lerp(lerp(corners[0], corners[1], eu), lerp(corners[3], corners[2], eu), ev);
     const D = [0.62, 0.785], N = [-D[1], D[0]], mw = Math.hypot(corners[1][0] - corners[0][0], corners[1][1] - corners[0][1]);
-    const hw = mw * (0.17 + 0.012 * Math.sin(t / 7)), sh = Math.sin(t / 23) * mw * 0.03, Ln = Math.max(W, H) * 1.5;
+    const hw = mw * (0.3 + 0.012 * Math.sin(t / 7)), sh = Math.sin(t / 23) * mw * 0.03, Ln = Math.max(W, H) * 1.5;
     const Ec = [E[0] + N[0] * sh, E[1] + N[1] * sh];
     const B3 = [[Ec[0] - D[0] * Ln + N[0] * hw, Ec[1] - D[1] * Ln + N[1] * hw], [Ec[0] + D[0] * Ln + N[0] * hw, Ec[1] + D[1] * Ln + N[1] * hw],
                 [Ec[0] + D[0] * Ln - N[0] * hw, Ec[1] + D[1] * Ln - N[1] * hw], [Ec[0] - D[0] * Ln - N[0] * hw, Ec[1] - D[1] * Ln - N[1] * hw]];
@@ -43,7 +43,7 @@
     const [x, y, r] = cup, a = Math.atan2(DIR[1], DIR[0]);
     for (const g of [sx, gx]) { g.setTransform(R, 0, 0, R, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); }
     sx.fillStyle = DARK; sx.fillRect(0, 0, W, H);
-    const GLOW = ['rgba(255,215,160,.16)', 'rgba(255,220,170,.14)', 'rgba(255,232,195,.42)'];
+    const GLOW = ['rgba(255,215,160,.16)', 'rgba(255,220,170,.14)', 'rgba(255,228,190,.08)'];
     BS.forEach((B, bi) => {
       // this ray's light on the table: the beam, minus the shadows the magazine and mug cast in it, plus their own lit tops
       const m = MK.getContext('2d'); m.setTransform(R, 0, 0, R, 0, 0); m.globalCompositeOperation = 'source-over'; m.clearRect(0, 0, W, H);
@@ -56,7 +56,7 @@
       m.save(); poly(m, corners); m.clip(); drawBeam(m, B, '#fff', 0.7); m.restore();
       m.save(); m.beginPath(); m.arc(x, y, r, 0, 7); m.clip(); drawBeam(m, B, '#fff', 0.7); m.restore();
       // tint it: warm light on the shade layer, and an added glow
-      for (const [g, col, op] of [[sx, LIT, 'source-over'], [gx, GLOW[bi], 'lighter']]) {
+      for (const [g, col, op] of [[sx, bi === 2 ? 'rgba(255,240,215,.45)' : LIT, 'source-over'], [gx, GLOW[bi], 'lighter']]) {
         const tt = TK.getContext('2d'); tt.setTransform(1, 0, 0, 1, 0, 0); tt.globalCompositeOperation = 'source-over'; tt.clearRect(0, 0, TK.width, TK.height);
         tt.drawImage(MK, 0, 0); tt.globalCompositeOperation = 'source-in'; tt.fillStyle = col; tt.fillRect(0, 0, TK.width, TK.height);
         g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = op; g.drawImage(TK, 0, 0); g.restore();
