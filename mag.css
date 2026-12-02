@@ -279,3 +279,9 @@
 /* only ambient contact shadow on the objects themselves; the sun's shadow comes from the light */
 #cover .mag{box-shadow:1px 1px 0 #e9e2da,2px 2px 0 #d9d1c8,3px 3px 0 #ccc3b9,0 .4vmin 1.2vmin rgba(40,25,12,.35)}
 #cover .cup img{filter:drop-shadow(0 .4vmin .8vmin rgba(40,25,12,.4))}
+/* the camera settles: the magazine starts tilted, then eases flat and straight-on */
+#cover .mag,#cover .mag:where(*){animation:camSettle 3.2s cubic-bezier(.33,0,.15,1) .6s both !important}
+@keyframes camSettle{0%{transform:rotateX(14deg) rotateZ(-5deg) translateY(-1vh) scale(.96);opacity:0}15%{opacity:1}100%{transform:none;opacity:1}}
+@media (max-aspect-ratio:3/5){#cover .mag{transform:none}}
+@media (max-aspect-ratio:1/1){#cover{align-items:center;padding-top:0}#cover .mag{width:min(86vw,calc(84dvh * .77))}}
+@media (min-aspect-ratio:1/1){#cover{justify-content:center;padding-left:0}}

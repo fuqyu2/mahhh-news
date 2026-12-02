@@ -38,8 +38,7 @@
     const B3 = [[Ec[0] - D[0] * Ln + N[0] * hw, Ec[1] - D[1] * Ln + N[1] * hw], [Ec[0] + D[0] * Ln + N[0] * hw, Ec[1] + D[1] * Ln + N[1] * hw],
                 [Ec[0] + D[0] * Ln - N[0] * hw, Ec[1] + D[1] * Ln - N[1] * hw], [Ec[0] - D[0] * Ln - N[0] * hw, Ec[1] - D[1] * Ln - N[1] * hw]];
     const BS = [beam(t, 0), beam(t, 1), B3];
-    const cupImg = C.querySelector('.cup img'), cr = cupImg.getBoundingClientRect(), cc = C.getBoundingClientRect();
-    const cup = [cr.left - cc.left + cr.width * 0.43, cr.top - cc.top + cr.height * 0.5, cr.width * 0.39];
+    const cup = [-9999, -9999, 0];   // the mug is gone; nothing else casts a shadow
     const [x, y, r] = cup, a = Math.atan2(DIR[1], DIR[0]);
     for (const g of [sx, gx]) { g.setTransform(R, 0, 0, R, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); }
     sx.fillStyle = DARK; sx.fillRect(0, 0, W, H);
