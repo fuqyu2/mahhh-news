@@ -293,3 +293,6 @@
 #cover .mag,#cover .mag:where(*){animation:none !important;transform:none !important;position:relative}
 #cover .scene .shade,#cover .scene .sunlit{position:absolute;inset:0}
 @media (max-aspect-ratio:1/1){#cover .scene{align-items:center}}
+/* once the magazine lands, the light fades away: just her picture on the table */
+#cover .scene .shade,#cover .scene .sunlit{animation:lightsOut 6s ease-in-out 4.2s both}
+@keyframes lightsOut{from{opacity:1}to{opacity:0}}

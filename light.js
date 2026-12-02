@@ -62,6 +62,7 @@
         g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = op; g.drawImage(TK, 0, 0); g.restore();
       }
     });
+    if (getComputedStyle(S).opacity === '0') return;   // light has faded out: stop drawing
     if (!C.classList.contains('gone')) setTimeout(() => requestAnimationFrame(frame), 50); else waitShow();
   }
   function waitShow() { const iv = setInterval(() => { if (!C.classList.contains('gone')) { clearInterval(iv); requestAnimationFrame(frame); } }, 400); }
