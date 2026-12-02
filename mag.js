@@ -1,9 +1,14 @@
 // MARYELLEN magazine: the cover is the front page; each tappable headline opens that part of the site.
 // Coming back from the crossword or the paper returns to the cover if that's where she came from.
+const COVER_TAKE = 1;
 (() => {
   const C = document.getElementById('cover'), BTN = document.getElementById('toCover');
   const MON = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   document.querySelectorAll('.cmon,.fmon').forEach((e) => { e.textContent = MON; });
+  // the cover photo: take 1, 2 or 3 (?take=2 previews another)
+  const TAKES = { 1: { bd: 'radial-gradient(ellipse at 60% 35%,#a9c0dc 0%,#8ba5bc 60%,#7b93a8 100%)' }, 2: { bd: 'radial-gradient(ellipse at 60% 35%,#e07a7c 0%,#c86166 60%,#b0525a 100%)', lc: '#fff8f0' }, 3: { bd: 'radial-gradient(ellipse at 60% 40%,#f2eef0 0%,#d4ced2 60%,#a9a3a8 100%)' } };
+  const TAKE = TAKES[+(new URLSearchParams(location.search).get('take'))] ? +(new URLSearchParams(location.search).get('take')) : COVER_TAKE;
+  { const m = C.querySelector('.mag'), t = TAKES[TAKE]; m.style.setProperty('--bd', t.bd); if (t.lc) m.style.setProperty('--lc', t.lc); C.querySelector('.her').src = `cover${TAKE}-her.webp`; }
   let fromCover = false, hidSign = false;
   const label = (t) => document.querySelectorAll('#xback .lg,#nback .lg').forEach((e) => { e.textContent = t; });
   const when = (ok, fn, n = 0) => { if (ok()) fn(); else if (n < 150) setTimeout(() => when(ok, fn, n + 1), 200); };

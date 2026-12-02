@@ -14,8 +14,11 @@
 .mag .top{position:absolute;left:4cqw;right:4cqw;top:2.2cqw;display:flex;justify-content:space-between;font:600 2.3cqw/1 "Jost",sans-serif;letter-spacing:.35cqw;text-transform:uppercase;z-index:3}
 .mag .logo{position:absolute;left:0;right:0;top:5cqw;text-align:center;white-space:nowrap;font:900 15.6cqw/.86 "Bodoni Moda","Didot","Bodoni 72",serif;color:var(--mpink);letter-spacing:-.5cqw;z-index:1;
   text-shadow:.35cqw .35cqw 0 rgba(120,0,60,.18)}
-.mag .her{position:absolute;right:-10cqw;bottom:0;height:88%;z-index:2;filter:drop-shadow(0 1cqw 2cqw rgba(30,20,40,.22));pointer-events:none}
-.mag .line{position:absolute;z-index:4;text-shadow:0 0 .6cqw rgba(255,255,255,.85),0 0 1.4cqw rgba(255,255,255,.6)}
+.mag .her{position:absolute;right:-12cqw;bottom:0;height:92%;z-index:2;pointer-events:none}
+.mag{background:var(--bd,linear-gradient(180deg,#eef3f6,#cfdbe3))}
+.mag .logo{color:var(--lc,var(--mpink))}
+.mag .line .h{font-size:5.4cqw}
+.mag .line{position:absolute;z-index:4;text-shadow:0 0 .5cqw var(--ts,rgba(255,255,255,.85)),0 0 1.2cqw var(--ts,rgba(255,255,255,.6))}
 .mag button.line,.mag a.line{text-decoration:none;background:none;border:0;padding:1cqw 1.2cqw;margin:-1cqw -1.2cqw;text-align:inherit;font:inherit;color:inherit;cursor:pointer;border-radius:1.2cqw;transition:transform .15s,background .15s}
 .mag button.line:active,.mag a.line:active{transform:scale(.97);background:rgba(255,255,255,.55)}
 .mag .k{display:block;font:700 2.6cqw/1.05 "Jost",sans-serif;letter-spacing:.3cqw;text-transform:uppercase;color:var(--mpink)}
@@ -23,12 +26,12 @@
 .mag .hs{display:block;font:italic 700 4.6cqw/1 "Bodoni Moda",serif}
 .mag .d{display:block;font:500 2.9cqw/1.15 "Jost",sans-serif;margin-top:.6cqw}
 .mag .tap{display:inline-block;margin-top:1.1cqw;padding:.5cqw 1.6cqw;background:var(--mpink);color:#fff;font:700 2.3cqw/1.3 "Jost",sans-serif;letter-spacing:.25cqw;text-transform:uppercase;border-radius:5cqw;text-shadow:none;box-shadow:0 .3cqw 0 rgba(90,0,45,.35)}
-.mag .l1{left:4cqw;top:24cqw;width:38cqw}
-.mag .l2{left:4cqw;top:49cqw;width:36cqw}
-.mag .l3{left:4cqw;top:75.5cqw;width:40cqw}
-.mag .r1{right:3.5cqw;top:80cqw;width:29cqw;text-align:right}
+.mag .l1{left:4cqw;top:21.5cqw;width:35cqw}
+.mag .l2{left:4cqw;top:43cqw;width:35cqw}
+.mag .l3{left:4cqw;top:69.5cqw;width:31cqw}
+.mag a.line.r1{right:3cqw;bottom:13cqw;width:30cqw;text-align:right;background:rgba(255,255,255,.82);padding:1.6cqw 2cqw 2cqw;border-radius:1.2cqw;text-shadow:none;box-shadow:0 .6cqw 1.6cqw rgba(0,0,0,.2)}
 .mag .r1 .hs{font-size:4.2cqw}.mag .r1 .d{font-size:2.5cqw}
-.mag .l3 .h{font-size:5.4cqw}
+.mag .l3 .h{font-size:4.8cqw}
 .mag button.line.bot{left:4cqw;right:35cqw;bottom:3.5cqw;text-align:center;padding:1.6cqw 2cqw 1.8cqw;background:rgba(20,16,24,.82);color:#fff;border-radius:1cqw;text-shadow:none;margin:0}
 .mag .bot .k{color:var(--myel)}
 .mag .bot .h{font-size:5.2cqw}
@@ -95,3 +98,8 @@
 #news .folioF{max-width:1180px;margin:24px auto 0;display:flex;justify-content:space-between;font:700 13px "Jost",sans-serif;letter-spacing:3px;text-transform:uppercase;color:#6b6070;border-top:1px solid var(--mink);padding-top:8px}
 #news #nbody,#news .nbar{background:#fffdfb !important}
 #news .kick{color:var(--mpink) !important;border:0 !important;font-family:"Jost",sans-serif !important;letter-spacing:3px !important}
+
+.mag .line .d{font-size:2.7cqw}
+.mag a.line.r1{margin:0}
+.mag button.line.bot{padding:1.2cqw 2cqw 1.4cqw}
+.mag .bot .d{font-size:2.7cqw}
