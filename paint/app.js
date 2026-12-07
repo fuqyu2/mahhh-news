@@ -3,23 +3,36 @@
 // ---------- page layout: where the painting, frame, card, buttons and pots sit ----------
 var ASPECT = 3 / 2;
 
+var POT_COUNT = 15;
+
 function layout (W, H) {
     var small = Math.min(W, H) < 560;
+    var side = W > H;                                             // landscape: pots in a panel on the right
     var f = Math.max(14, Math.min(34, Math.min(W, H) * 0.036));   // frame thickness
-    var pot = small ? 40 : Math.max(48, Math.min(70, W / 16));
-    var potRows = (pot + 16) * 10 + 40 > W ? 2 : 1;
-    var potsH = potRows * (pot + 30) + 14;
-    var topH = small ? 62 : 82;                                   // card strip
-    var rowH = small ? 58 : 74;                                   // buttons + plaque
+    var topH = small ? 58 : 82;                                   // card strip
+    var rowH = small ? 56 : 74;                                   // buttons + plaque
+    var pot, panelW = 0, potsH = 0;
 
-    var availW = W - 2 * (f + (small ? 8 : 26));
+    if (side) {
+        var cols = H < 560 ? 3 : 2, rows = Math.ceil(POT_COUNT / cols);
+        pot = Math.max(28, Math.min(64, (H - 20) / rows - 26));
+        panelW = cols * (pot + 22) + 14;
+    } else {
+        pot = small ? 38 : Math.max(48, Math.min(64, W / 14));
+        var perRow = Math.max(1, Math.floor((W - 12) / (pot + 16)));
+        potsH = Math.ceil(POT_COUNT / perRow) * (pot + 28) + 16;
+    }
+
+    var areaW = W - panelW;
+    var availW = areaW - 2 * (f + (small ? 8 : 22));
     var availH = H - topH - rowH - potsH - 2 * f - 12;
     var w = Math.min(availW, availH * ASPECT);
     var h = w / ASPECT;
-    var left = (W - w) / 2;
+    var left = (areaW - w) / 2;
     var top = topH + f + Math.max(0, (availH - h) / 2);
 
-    return { left: left, top: top, width: w, height: h, f: f, pot: pot, topH: topH, rowH: rowH, potsH: potsH };
+    return { left: left, top: top, width: w, height: h, f: f, pot: pot, topH: topH, rowH: rowH, side: side, panelW: panelW,
+             fine: Math.max(7, Math.min(13, Math.min(W, H) / 60)), broad: Math.max(14, Math.min(26, Math.min(W, H) / 30)) };
 }
 
 function place () {
@@ -32,10 +45,14 @@ function place () {
     frame.style.borderWidth = L.f + 'px';
     frame.style.setProperty('--f', L.f + 'px');
 
-    document.getElementById('top').style.height = L.topH + 'px';
-    var row = document.getElementById('row');
+    var top = document.getElementById('top'), row = document.getElementById('row'), pots = document.getElementById('pots');
+    top.style.height = L.topH + 'px';
+    top.style.right = L.panelW + 'px';
     row.style.top = (L.top + L.height + L.f + 6) + 'px';
     row.style.height = L.rowH + 'px';
+    row.style.right = L.panelW + 'px';
+    pots.className = L.side ? 'side' : '';
+    pots.style.width = L.side ? L.panelW + 'px' : '';
     document.documentElement.style.setProperty('--pot', L.pot + 'px');
 }
 
@@ -81,62 +98,77 @@ var painter = null;
         brushType: floatRender ? wgl.FLOAT : halfExt.HALF_FLOAT_OES,
         pack: function (values) { return floatRender ? new Float32Array(values) : toHalf(values); },
         resolutionScale: 1.5,
-        brushScale: Math.max(12, Math.min(24, Math.min(W, H) / 34)),
+        brushScale: layout(W, H).fine,
         layout: layout
     };
 }());
 
-// ---------- the pots ----------
+// ---------- the brushes and the pots ----------
 var COLORS = [
     ['Red', [0.80, 0.16, 0.14]], ['Yellow', [0.96, 0.78, 0.16]], ['Blue', [0.16, 0.36, 0.70]],
     ['Green', [0.22, 0.52, 0.27]], ['White', [0.97, 0.95, 0.90]], ['Black', [0.12, 0.10, 0.09]]
 ];
-var PLACES = [['Summer', 'art/place-summer.jpg'], ['Fall', 'art/place-fall.jpg'], ['Winter', 'art/place-winter.jpg']];
+// real things: each paints its own picture through wherever she brushes
+var THINGS = [
+    ['Gold', 'art/tex-gold.jpg'], ['Velvet', 'art/tex-velvet.jpg'], ['Ermine', 'art/tex-ermine.jpg'],
+    ["Mitzy's fur", 'art/tex-mitzy.jpg'], ['Pond', 'art/place-summer.jpg'], ['Snow', 'art/place-winter.jpg']
+];
+var BRUSH_SVG = {
+    fine: '<svg viewBox="0 0 64 64"><path d="M46 6l12 12-24 24-12-12z" fill="#9a5a2c" stroke="#3a2412" stroke-width="2"/><path d="M22 30l12 12-5 5-12-12z" fill="#cfd3d6" stroke="#3a2412" stroke-width="2"/><path d="M17 35l12 12c-6 6-14 8-23 11 3-9 5-17 11-23z" fill="#2b2622"/></svg>',
+    broad: '<svg viewBox="0 0 64 64"><path d="M40 4l20 20-16 16-20-20z" fill="#9a5a2c" stroke="#3a2412" stroke-width="2"/><path d="M24 20l20 20-7 7-20-20z" fill="#cfd3d6" stroke="#3a2412" stroke-width="2"/><path d="M17 27l20 20-14 13-19-19z" fill="#2b2622"/></svg>'
+};
 
 function buildPots () {
     var pots = document.getElementById('pots');
-    var all = [];
 
-    function add (label, cls, style, tool) {
+    function add (group, label, cls, style, onPick, html) {
         var b = document.createElement('button');
         b.className = 'pot ' + cls;
         var s = document.createElement('span');
-        if (cls === 'smudge') s.textContent = '☝️';
+        if (html) s.innerHTML = html;
         for (var k in style) s.style[k] = style[k];
         b.appendChild(s);
         b.appendChild(document.createTextNode(label));
         var pick = function (e) {
-            e.preventDefault();
-            all.forEach(function (o) { o.classList.remove('on'); });
+            if (e) e.preventDefault();
+            group.forEach(function (o) { o.classList.remove('on'); });
             b.classList.add('on');
-            painter.setTool(typeof tool === 'function' ? tool() : tool);
+            onPick();
         };
         b.addEventListener('touchstart', pick, { passive: false });
         b.addEventListener('click', pick);
         pots.appendChild(b);
-        all.push(b);
-        return b;
+        group.push(b);
+        return pick;
     }
-    function sep () { var d = document.createElement('div'); d.className = 'sep'; pots.appendChild(d); }
 
+    // two brushes on the ledge
+    var brushes = [];
+    var L = layout(window.innerWidth, window.innerHeight);
+    var fine = add(brushes, 'Fine', 'brush', {}, function () { painter.brushScale = layout(window.innerWidth, window.innerHeight).fine; }, BRUSH_SVG.fine);
+    add(brushes, 'Broad', 'brush', {}, function () { painter.brushScale = layout(window.innerWidth, window.innerHeight).broad; }, BRUSH_SVG.broad);
+    fine();
+
+    // what is on the brush
+    var paints = [];
+    var first = null;
     COLORS.forEach(function (c, n) {
         var rgb = c[1];
-        var tool = { rgb: rgb, alpha: 0.045, push: 0.008, place: null };
-        add(c[0], 'color' + (n === 0 ? ' on' : ''), { background: 'rgb(' + rgb.map(function (v) { return Math.round(v * 255); }).join(',') + ')' }, tool);
-        if (n === 0) painter.setTool(tool); // she starts with real paint on her finger
+        var pick = add(paints, c[0], 'color', { background: 'rgb(' + rgb.map(function (v) { return Math.round(v * 255); }).join(',') + ')' },
+            function () { painter.setTool({ rgb: rgb, alpha: 0.045, push: 0.008, place: null }); });
+        if (n === 0) first = pick;
     });
-    sep();
-    PLACES.forEach(function (p) {
+    add(paints, 'Smudge', 'smudge', {}, function () { painter.setTool({ rgb: null, alpha: 0, push: 0.034, place: null }); }, '\u261D\uFE0F');
+    THINGS.forEach(function (p) {
         var texture = null;
         var image = new Image();
         image.onload = function () { texture = painter.imageTexture(image, 1200, 800); };
         image.src = p[1];
-        add(p[0], 'place', { backgroundImage: 'url(' + p[1] + ')' }, function () {
-            return { rgb: [1, 1, 1], alpha: 0.06, push: 0.006, place: texture };
+        add(paints, p[0], 'place', { backgroundImage: 'url(' + p[1] + ')' }, function () {
+            painter.setTool({ rgb: [1, 1, 1], alpha: 0.07, push: 0.005, place: texture });
         });
     });
-    sep();
-    add('Smudge', 'smudge', {}, { rgb: null, alpha: 0, push: 0.034, place: null });
+    first(); // she starts with real paint on a fine brush
 }
 
 // ---------- the card ----------
