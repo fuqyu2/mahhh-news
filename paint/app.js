@@ -141,8 +141,8 @@ var Guide = {
     cam: { u: 0.5, v: 0.5, z: 1 }, camFrom: null, camTo: null, camT: 1, camDur: 1,
     step: -1, phase: 'loading',                   // loading, choose, travel, paint, hop, settle, finish, done
     brush: null, color: null,
-    stroke: 0, seg: 0, segT: 0,                   // where the dot is on the path
-    dot: { u: 0.5, v: 0.5 }, hopFrom: null, hopTo: null, hopT: 0,
+    stroke: 0, s: 0, along: [0],                  // which stroke, and how far along it the dot is (css pixels)
+    dot: { u: 0.5, v: 0.5 }, hopFrom: null, hopTo: null, hopT: 0, gap: null,
     finger: null,                                 // css pixels, or null when lifted
     settleFrames: 0, lastTime: 0, moved: false,
 
@@ -199,7 +199,7 @@ var Guide = {
         painter.brush.setBristleCount(b.bristles);
         painter.setTool({ rgb: [1, 1, 1], alpha: b.load, push: b.wet, spread: b.spread, place: this.finalTexture,
                           mask: this.masks[this.step], tint: this.color.tint, tintAmount: this.color.amt });
-        this.stroke = 0; this.seg = 0; this.segT = 0;
+        this.stroke = 0;
         var p = s.strokes[0][0];
         this.dot = { u: p[0], v: p[1] };
         this.phase = 'travel';
@@ -230,6 +230,7 @@ var Guide = {
         if (this.phase === 'travel' && this.camT >= 1) {       // arrived at the part: set the brush down on the dot
             this.phase = 'paint';
             this.setBrushSize();
+            this.prepStroke();
             var p0 = this.screen(this.dot.u, this.dot.v);
             painter.placeBrush(p0.x, H - p0.y);
             dotEl.classList.add('on');
@@ -255,29 +256,47 @@ var Guide = {
         painter.brushScale = Math.max(5, BRUSHES[this.brush].size * r.width);
     },
     reach: function () { return Math.max(70, this.base.width * 0.2); },
-    speed: function () { return Math.max(90, this.base.width * 0.24); },   // css pixels a second
+    lead: function () { return 26; },             // how far ahead of her finger the dot sits, so she can see it
 
-    advance: function (dt) {                      // the dot runs ahead while her finger keeps close to it
-        if (!this.finger) return;
-        var s = this.data.steps[this.step], line = s.strokes[this.stroke];
-        var p = this.screen(this.dot.u, this.dot.v);
-        var d = Math.hypot(this.finger.x - p.x, this.finger.y - p.y), R = this.reach();
-        if (d > R) return;
-        var go = this.speed() * Math.min(1, (R - d) / (R * 0.5)) * dt;     // css pixels to travel this frame
-        if (go <= 0) return;
-        $('hint').classList.remove('on');
-        var r = this.rectFor(this.cam);
-        while (go > 0) {
-            if (this.seg >= line.length - 1) { this.endStroke(); return; }
-            var a = line[this.seg], b = line[this.seg + 1];
-            var len = Math.hypot((b[0] - a[0]) * r.width, (b[1] - a[1]) * r.height);
-            var left = len * (1 - this.segT);
-            if (len < 0.001 || go >= left) { go -= left; this.seg += 1; this.segT = 0; this.dot = { u: b[0], v: b[1] }; }
-            else { this.segT += go / len; go = 0; this.dot = { u: a[0] + (b[0] - a[0]) * this.segT, v: a[1] + (b[1] - a[1]) * this.segT }; }
+    prepStroke: function () {                     // measure the current stroke on screen, for the view as it is now
+        var line = this.data.steps[this.step].strokes[this.stroke], r = this.rectFor(this.cam);
+        this.along = [0];
+        for (var i = 1; i < line.length; ++i) {
+            this.along.push(this.along[i - 1] + Math.hypot((line[i][0] - line[i - 1][0]) * r.width, (line[i][1] - line[i - 1][1]) * r.height));
         }
-        var q = this.screen(this.dot.u, this.dot.v);
-        painter.brushX = q.x; painter.brushY = window.innerHeight - q.y;
-        this.moved = true;
+        this.s = 0; this.gap = null;
+    },
+    pointAt: function (s) {                       // painting coordinates of the point s css pixels along the stroke
+        var line = this.data.steps[this.step].strokes[this.stroke], along = this.along, n = along.length - 1;
+        if (s <= 0) return { u: line[0][0], v: line[0][1] };
+        if (s >= along[n]) return { u: line[n][0], v: line[n][1] };
+        var i = 1;
+        while (along[i] < s) i += 1;
+        var t = (s - along[i - 1]) / Math.max(0.0001, along[i] - along[i - 1]);
+        return { u: line[i - 1][0] + (line[i][0] - line[i - 1][0]) * t, v: line[i - 1][1] + (line[i][1] - line[i - 1][1]) * t };
+    },
+    topSpeed: function () { return Math.max(45, this.base.width * 0.14); },   // css pixels a second, however fast her finger goes
+
+    advance: function (dt) {                      // the dot moves as her finger moves: every bit she closes in on it, it moves on by the same
+        if (!this.finger) { this.gap = null; return; }
+        var total = this.along[this.along.length - 1], R = this.reach(), lead = this.lead();
+        var p = this.screen(this.dot.u, this.dot.v);
+        var d = Math.hypot(this.finger.x - p.x, this.finger.y - p.y);
+        var want = 0;
+        if (this.gap !== null && d <= R) want += Math.max(0, this.gap - d);            // how far her finger just came toward the dot
+        if (d < lead) want += Math.min(lead - d, this.topSpeed() * 0.6 * dt);          // keep the dot peeking out ahead of her finger
+        var go = Math.min(want, this.topSpeed() * dt);
+        if (go > 0.01 && this.s < total) {
+            this.s = Math.min(total, this.s + go);
+            this.dot = this.pointAt(this.s);
+            var q = this.screen(this.dot.u, this.dot.v);
+            painter.brushX = q.x; painter.brushY = window.innerHeight - q.y;
+            this.moved = true;
+            $('hint').classList.remove('on');
+            d = Math.hypot(this.finger.x - q.x, this.finger.y - q.y);
+        }
+        this.gap = d;
+        if (this.s >= total) { this.gap = null; this.endStroke(); }
     },
     endStroke: function () {
         var s = this.data.steps[this.step];
@@ -286,7 +305,7 @@ var Guide = {
             $('dot').classList.remove('on');
             return;
         }
-        this.stroke += 1; this.seg = 0; this.segT = 0;
+        this.stroke += 1;
         var n = s.strokes[this.stroke][0];
         this.hopFrom = { u: this.dot.u, v: this.dot.v }; this.hopTo = { u: n[0], v: n[1] }; this.hopT = 0;
         if (s.follow) this.moveCamera(this.cameraForStroke(s, this.stroke), 0.9);
@@ -300,6 +319,7 @@ var Guide = {
             this.setBrushSize();
             var p = this.screen(this.dot.u, this.dot.v);
             painter.placeBrush(p.x, window.innerHeight - p.y);
+            this.prepStroke();
             this.phase = 'paint';
         }
     },
@@ -367,7 +387,7 @@ var Panel = {
         });
 
         var tip = document.createElement('div'); tip.className = 'tip';
-        tip.textContent = 'Then put your finger on the dot and follow it. Lift any time. It waits for you.';
+        tip.textContent = 'Then put your finger on the dot and move along with it. It goes as fast as you do, and waits when you lift.';
         body.appendChild(tip);
 
         this.tab.textContent = (index + 1) + ' / ' + count;
@@ -429,7 +449,7 @@ function hangIt () {
         var wait = setInterval(function () { if (painter.simulator && painter.tool) { clearInterval(wait); resolve(); } }, 50);
     });
 
-    fetch('steps.json?v=5').then(function (r) { return r.json(); }).then(function (data) {
+    fetch('steps.json?v=6').then(function (r) { return r.json(); }).then(function (data) {
         Guide.data = data;
         var sources = [data.image, data.rest].concat(data.steps.map(function (s) { return s.mask; }));
         return Promise.all([ready].concat(sources.map(loadImage)));
