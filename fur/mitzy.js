@@ -1,6 +1,7 @@
 /* Mitzy: reads her sculpted mesh, and draws what is not fur (eyes, nose, whiskers, the cushion). */
 (function(root){
 var Fur=(typeof module!=='undefined'&&module.exports)?require('./fur.js'):root.Fur;
+var Throne=(typeof module!=='undefined'&&module.exports)?require('./throne.js'):root.Throne;
 function parse(buf,meta){ var nv=meta.nv, f=new Float32Array(buf,0,nv*12), idx=new Uint16Array(buf,nv*48,meta.nt*3);
   var m={pos:new Float32Array(nv*3),nor:new Float32Array(nv*3),dir:new Float32Array(nv*3),uv:new Float32Array(nv*2),len:new Float32Array(nv),idx:idx};
   for(var i=0;i<nv;i++){ var o=i*12; m.pos.set(f.subarray(o,o+3),i*3); m.nor.set(f.subarray(o+3,o+6),i*3); m.dir.set(f.subarray(o+6,o+9),i*3); m.uv[i*2]=f[o+9]; m.uv[i*2+1]=f[o+10]; m.len[i]=f[o+11]; } return m; }
@@ -8,9 +9,16 @@ var HEAD='uniform mat4 uVP; uniform mat3 uModel, uView; uniform vec3 uOffset;';
 var PVS=['attribute vec3 aPos; attribute vec3 aNor; attribute vec3 aCol; attribute float aGloss;',HEAD,'varying vec3 vNor, vCol; varying float vGloss;',
 'void main(){ gl_Position=uVP*vec4(uModel*aPos+uOffset,1.); vNor=uView*(uModel*aNor); vCol=aCol; vGloss=aGloss; }'].join('\n');
 var PFS=['precision highp float; varying vec3 vNor, vCol; varying float vGloss;',
-'void main(){ vec3 N=normalize(vNor), L=normalize(vec3(-0.45,0.8,0.55)); float d=clamp(dot(N,L)*0.5+0.5,0.,1.);',
-'  float sp=pow(max(dot(N,normalize(L+vec3(0.,0.,1.))),0.),90.)*vGloss; float rim=pow(1.-max(N.z,0.),3.)*(1.-vGloss);',
-'  gl_FragColor=vec4(vCol*(0.30+0.85*d*d)+vCol*rim*0.9+sp,1.); }'].join('\n');
+'void main(){ if(vGloss<-0.5){ gl_FragColor=vec4(0.,0.,0.,vCol.r); return; }',
+'  vec3 N=normalize(vNor); if(N.z<0.) N=-N; vec3 L=normalize(vec3(-0.45,0.8,0.55)); float d=clamp(dot(N,L)*0.5+0.5,0.,1.);',
+'  vec3 R=reflect(vec3(0.,0.,-1.),N), col;',
+'  if(vGloss>2.5){ float sp=pow(max(dot(R,L),0.),70.); col=vCol*(0.30+0.95*d)+vCol*pow(1.-N.z,2.)*0.9+sp*1.3; }',                      // gem
+'  else if(vGloss>1.5){ float sky=smoothstep(-0.45,0.8,R.y);',                                                                     // gold: a soft studio reflected in it
+'    float box=pow(max(dot(R,normalize(vec3(-0.5,0.75,0.45))),0.),9.)+0.55*pow(max(dot(R,normalize(vec3(0.75,0.3,0.58))),0.),22.);',
+'    float e=0.20+0.60*sky+1.2*box; col=vCol*e*(0.55+0.45*d)+vec3(1.,0.93,0.75)*pow(max(dot(R,L),0.),110.)*0.9; }',
+'  else { float g=min(vGloss,1.), sp=pow(max(dot(N,normalize(L+vec3(0.,0.,1.))),0.),90.)*g, rim=pow(1.-max(N.z,0.),3.)*(1.-g);',
+'    col=vCol*(0.36+0.74*d*d)+vCol*rim*1.6+sp; }',
+'  gl_FragColor=vec4(col,1.); }'].join('\n');
 var EVS=['attribute vec3 aPos; attribute vec3 aNor; attribute vec3 aLoc;',HEAD,'varying vec3 vNor, vLoc;',
 'void main(){ gl_Position=uVP*vec4(uModel*aPos+uOffset,1.); vNor=uView*(uModel*aNor); vLoc=aLoc; }'].join('\n');
 var EFS=['precision highp float; uniform float uLid, uSide; uniform vec2 uGaze; varying vec3 vNor, vLoc;',
@@ -54,12 +62,11 @@ function Extras(gl,meta){ this.gl=gl; this.meta=meta; this.lid=0; this.gaze=[0,0
   this.pp=Fur.program(gl,PVS,PFS,['aPos','aNor','aCol','aGloss']); this.ep=Fur.program(gl,EVS,EFS,['aPos','aNor','aLoc']); this.wp=Fur.program(gl,WVS,WFS,['aPos','aTan','aSide','aCol']);
   // cushion and nose
   var o={pos:[],nor:[],col:[],gl:[],idx:[]};
-  sphere(o,64,20,function(n){ var r=[0.82,0.105,0.78], c=[0,-0.092,0.03]; o.pos.push(c[0]+n[0]*r[0],c[1]+n[1]*r[1],c[2]+n[2]*r[2]); var m=nrm([n[0]/r[0],n[1]/r[1],n[2]/r[2]]); o.nor.push(m[0],m[1],m[2]);
-    var rr=Math.hypot(n[0],n[2]), sh=n[1]>0?0.40+0.60*Math.min(1,Math.max(0,(rr-0.35)/0.45)):1; o.col.push(0.36*sh,0.035*sh,0.05*sh); o.gl.push(0); });
+  Throne.throne(o); this.nThrone=o.idx.length; Throne.shadow(o); this.nShadow=o.idx.length-this.nThrone; Throne.crown(o);
   var N=meta.nose; sphere(o,28,18,function(n){ var t=n[1]*0.5+0.5, k=0.42+0.58*Math.pow(t,0.7), r=[0.031*k,0.021,0.017]; var y=n[1]*r[1]*(n[1]>0?0.75:1.15);
     o.pos.push(N[0]+n[0]*r[0],N[1]+y,N[2]+n[2]*r[2]+0.004*t); var m=nrm([n[0]/r[0],n[1]/r[1],n[2]/r[2]]); o.nor.push(m[0],m[1],m[2]);
     var nost=Math.abs(Math.abs(n[0])-0.55)<0.2&&n[1]<0.05&&n[1]>-0.6&&n[2]>0.3?0.25:1; o.col.push(0.032*nost,0.026*nost,0.026*nost); o.gl.push(0.38*nost); });
-  this.plain=Fur.buffers(gl,[[o.pos,3],[o.nor,3],[o.col,3],[o.gl,1]],o.idx);
+  this.plain=Fur.buffers(gl,[[o.pos,3],[o.nor,3],[o.col,3],[o.gl,1]],o.idx); this.ib=this.plain.type===gl.UNSIGNED_INT?4:2;
   // eyes: a cap of each eyeball; the shader paints iris, pupil and lids
   var e={pos:[],nor:[],loc:[],idx:[]}, self=this; this.eyeRanges=[];
   meta.eyes.forEach(function(c,k){ var s=k===0?1:-1, f=nrm([0.07*s,0.02,1]), u=nrm([0,1,0]); var r=nrm(crs(u,f)); u=crs(f,r); var st=e.idx.length;
@@ -80,8 +87,10 @@ function Extras(gl,meta){ this.gl=gl; this.meta=meta; this.lid=0; this.gaze=[0,0
 Extras.prototype.common=function(p,M){ var gl=this.gl; gl.useProgram(p); gl.uniformMatrix4fv(p.L.uVP,false,M.VP); gl.uniformMatrix3fv(p.L.uModel,false,M.model); gl.uniformMatrix3fv(p.L.uView,false,M.view); gl.uniform3f(p.L.uOffset,M.offset[0],M.offset[1],M.offset[2]); };
 Extras.prototype.opaque=function(M){ var gl=this.gl; gl.disable(gl.CULL_FACE);
   this.common(this.pp,M); Fur.bind(gl,this.plain); gl.uniform3f(this.pp.L.uOffset,0,0,0);
-  var cush=64*20*6; gl.drawElements(gl.TRIANGLES,cush,this.plain.type,0);                                    // the cushion stays put when she hops
-  gl.uniform3f(this.pp.L.uOffset,M.offset[0],M.offset[1],M.offset[2]); gl.drawElements(gl.TRIANGLES,this.plain.n-cush,this.plain.type,cush*2);
+  gl.drawElements(gl.TRIANGLES,this.nThrone,this.plain.type,0);                                             // the throne stays put when she hops
+  gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  gl.drawElements(gl.TRIANGLES,this.nShadow,this.plain.type,this.nThrone*this.ib); gl.disable(gl.BLEND); gl.depthMask(true);
+  var rest=this.nThrone+this.nShadow; gl.uniform3f(this.pp.L.uOffset,M.offset[0],M.offset[1],M.offset[2]); gl.drawElements(gl.TRIANGLES,this.plain.n-rest,this.plain.type,rest*this.ib);
   this.common(this.ep,M); Fur.bind(gl,this.eyes); gl.uniform1f(this.ep.L.uLid,this.lid);
   for(var k=0;k<this.eyeRanges.length;k++){ var r=this.eyeRanges[k]; gl.uniform1f(this.ep.L.uSide,r[2]); gl.uniform2f(this.ep.L.uGaze,this.gaze[0]*r[2],this.gaze[1]); gl.drawElements(gl.TRIANGLES,r[1],this.eyes.type,r[0]*2); }
   gl.enable(gl.CULL_FACE); };
