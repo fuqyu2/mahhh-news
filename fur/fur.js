@@ -88,30 +88,33 @@ function cross(a,b){ return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a
 function norm(a){ var l=Math.hypot(a[0],a[1],a[2]); return [a[0]/l,a[1]/l,a[2]/l]; }
 /* s: {eye,target,fov(deg),zoom,yaw,bones,fluff,shells,width,height,mode,time}   extras: {opaque(M), over(M)} drawn before and after the fur.
    Returns the frame's matrices, for hit testing. */
-Fur.prototype.draw=function(s,extras){ var gl=this.gl, asp=s.width/s.height, eye=s.eye, tg=s.target||[0,0,0];
+Fur.prototype.draw=function(s,extras){ var M=this.frame(s); if(extras&&extras.opaque) extras.opaque(M); this.coat(M,{}); if(extras&&extras.over) extras.over(M);
+  this.gl.disable(this.gl.BLEND); this.gl.depthMask(true); return M; };
+/* start a frame: the camera's matrices, a cleared screen. s may give near and far */
+Fur.prototype.frame=function(s){ var gl=this.gl, asp=s.width/s.height, eye=s.eye, tg=s.target||[0,0,0];
   var z=norm([eye[0]-tg[0],eye[1]-tg[1],eye[2]-tg[2]]), x=norm(cross([0,1,0],z)), y=cross(z,x);
-  var dist=Math.hypot(eye[0]-tg[0],eye[1]-tg[1],eye[2]-tg[2]), f=(s.zoom||1)/Math.tan((s.fov||75)*Math.PI/360), zn=Math.max(0.3,dist-3.0), zf=dist+9;
+  var dist=Math.hypot(eye[0]-tg[0],eye[1]-tg[1],eye[2]-tg[2]), f=(s.zoom||1)/Math.tan((s.fov||75)*Math.PI/360), zn=s.near||Math.max(0.3,dist-3.0), zf=s.far||dist+9;
   var P=[f/asp,0,0,0, 0,f,0,0, 0,0,(zf+zn)/(zn-zf),-1, 0,0,2*zf*zn/(zn-zf),0];
   var d=function(a){ return -(a[0]*eye[0]+a[1]*eye[1]+a[2]*eye[2]); }, Vm=[x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, d(x),d(y),d(z),1];
   var VP=new Float32Array(16); for(var c=0;c<4;c++) for(var r=0;r<4;r++){ var a=0; for(var k=0;k<4;k++) a+=P[k*4+r]*Vm[c*4+k]; VP[c*4+r]=a; }
   var yw=s.yaw||0, cy=Math.cos(yw), sy=Math.sin(yw), bones=s.bones||identity(NB);
   var M={cam:{eye:eye,x:x,y:y,z:z,f:f,asp:asp},VP:VP,view:new Float32Array([x[0],y[0],z[0], x[1],y[1],z[1], x[2],y[2],z[2]]),model:new Float32Array([cy,0,-sy, 0,1,0, sy,0,cy]),
          eyeObj:[cy*eye[0]-sy*eye[2],eye[1],sy*eye[0]+cy*eye[2]],f:f,width:s.width,height:s.height,time:s.time||0,bones:bones,state:s};
-  var hmax=0.05*this.maxLength, n=s.shells||this.shells, mode=s.mode||'all';
   gl.viewport(0,0,s.width,s.height); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.frontFace(gl.CCW);
-  if(extras&&extras.opaque) extras.opaque(M);
-  var p=this.prog, L=p.L; gl.useProgram(p); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true);
-  gl.uniformMatrix4fv(L.uVP,false,VP); gl.uniformMatrix3fv(L.uModel,false,M.model); gl.uniformMatrix3fv(L.uView,false,M.view); gl.uniform4fv(L.uB,bones);
-  gl.uniform1f(L.uHmax,hmax); gl.uniform1f(L.uFluff,s.fluff||1); gl.uniform1f(L.uNoiseScale,this.noiseScale); gl.uniform1f(L.uSoft,Math.pow(this.smoothness+0.5,2)); gl.uniform1f(L.uMaxAo,this.maxAo); gl.uniform3f(L.uColor,this.color[0],this.color[1],this.color[2]);
+  return M; };
+/* one furry animal into the frame. o: {bones, fluff, shells, mode, tex (a coat texture), color} */
+Fur.prototype.coat=function(M,o){ o=o||{}; var gl=this.gl, s=M.state, p=this.prog, L=p.L, hmax=0.05*this.maxLength, n=o.shells||s.shells||this.shells, mode=o.mode||s.mode||'all', col=o.color||this.color;
+  gl.useProgram(p); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true);
+  gl.uniformMatrix4fv(L.uVP,false,M.VP); gl.uniformMatrix3fv(L.uModel,false,M.model); gl.uniformMatrix3fv(L.uView,false,M.view); gl.uniform4fv(L.uB,o.bones||M.bones);
+  gl.uniform1f(L.uHmax,hmax); gl.uniform1f(L.uFluff,o.fluff||s.fluff||1); gl.uniform1f(L.uNoiseScale,this.noiseScale); gl.uniform1f(L.uSoft,Math.pow(this.smoothness+0.5,2)); gl.uniform1f(L.uMaxAo,this.maxAo); gl.uniform3f(L.uColor,col[0],col[1],col[2]);
   light(gl,p);
-  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,this.noise); gl.uniform1i(L.uNoise,0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,this.tex); gl.uniform1i(L.uTex,1);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,this.noise); gl.uniform1i(L.uNoise,0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,o.tex||this.tex); gl.uniform1i(L.uTex,1);
   gl.uniform1f(L.uSupport,1); gl.uniform1f(L.uFin,0); gl.uniform1f(L.uH,0); bind(gl,this.body); gl.drawElements(gl.TRIANGLES,this.body.n,this.body.type,0);
   gl.uniform1f(L.uSupport,0); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   if(mode==='all'||mode==='fins'){ gl.uniform1f(L.uFin,1); gl.depthMask(false); gl.disable(gl.CULL_FACE); bind(gl,this.fins); gl.drawElements(gl.TRIANGLES,this.fins.n,this.fins.type,0); gl.depthMask(true); gl.enable(gl.CULL_FACE); }
   if(mode==='all'||mode==='shells'){ gl.uniform1f(L.uFin,0); bind(gl,this.body); for(var i=0;i<n;i++){ gl.uniform1f(L.uH,hmax*(i+1)/n); gl.drawElements(gl.TRIANGLES,this.body.n,this.body.type,0); } }
-  if(extras&&extras.over) extras.over(M);
-  gl.disable(gl.BLEND); gl.depthMask(true); return M; };
+  gl.disable(gl.BLEND); gl.depthMask(true); };
 /* aim the spotlight: from pos (optional) at a target */
 function aim(target,pos){ if(pos) LIGHT.pos=pos.slice(); LIGHT.target=target.slice(); var p=LIGHT.pos,t=LIGHT.target,d=[t[0]-p[0],t[1]-p[1],t[2]-p[2]],l=Math.hypot(d[0],d[1],d[2]); LIGHT.dir=[d[0]/l,d[1]/l,d[2]/l]; }
 Fur.aim=aim; Fur.program=program; Fur.buffers=buffers; Fur.bind=bind; Fur.texture=texture; Fur.light=light; Fur.identity=identity; Fur.LIGHT=LIGHT; Fur.NB=NB;
