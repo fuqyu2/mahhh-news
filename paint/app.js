@@ -9,7 +9,7 @@ function layout (W, H) {
     var small = Math.min(W, H) < 560;
     var side = W > H;                                             // landscape: pots in a panel on the right
     var f = Math.max(14, Math.min(34, Math.min(W, H) * 0.036));   // frame thickness
-    var topH = small ? 58 : 82;                                   // card strip
+    var topH = small ? 14 : 22;                                   // breathing room above the frame
     var rowH = small ? 56 : 74;                                   // buttons + plaque
     var pot, panelW = 0, potsH = 0;
 
@@ -45,9 +45,7 @@ function place () {
     frame.style.borderWidth = L.f + 'px';
     frame.style.setProperty('--f', L.f + 'px');
 
-    var top = document.getElementById('top'), row = document.getElementById('row'), pots = document.getElementById('pots');
-    top.style.height = L.topH + 'px';
-    top.style.right = L.panelW + 'px';
+    var row = document.getElementById('row'), pots = document.getElementById('pots');
     row.style.top = (L.top + L.height + L.f + 6) + 'px';
     row.style.height = L.rowH + 'px';
     row.style.right = L.panelW + 'px';
@@ -171,21 +169,6 @@ function buildPots () {
     first(); // she starts with real paint on a fine brush
 }
 
-// ---------- the card ----------
-function buildCard () {
-    var lines = window.PAINT_CARDS || [];
-    var card = document.getElementById('card'), b = card.querySelector('b'), i = card.querySelector('i');
-    var n = 0;
-    function show () {
-        b.textContent = lines[n] || '';
-        i.textContent = lines.length > 1 ? (n === 0 ? 'tap this card for a dare from Matt' : 'tap for the next one') : '';
-    }
-    var next = function (e) { e.preventDefault(); n = (n + 1) % lines.length; if (n === 0 && lines.length > 1) n = 1; show(); };
-    card.addEventListener('touchstart', next, { passive: false });
-    card.addEventListener('click', next);
-    show();
-}
-
 // ---------- the wall of her versions ----------
 var WALL_KEY = 'mahhh_paint_wall', WALL_MAX = 24;
 
@@ -253,8 +236,6 @@ function tap (id, fn) {
 
     document.body.insertBefore(canvas, document.body.firstChild);
     painter = new Paint(canvas, wgl);
-
-    buildCard();
 
     // the engine loads its shaders first, so wait until the simulator exists
     var wait = setInterval(function () {
