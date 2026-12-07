@@ -142,7 +142,7 @@ var Guide = {
     step: -1, phase: 'loading',                   // loading, choose, travel, paint, hop, settle, finish, done
     brush: null, color: null,
     stroke: 0, s: 0, along: [0],                  // which stroke, and how far along it the dot is (css pixels)
-    dot: { u: 0.5, v: 0.5 }, hopFrom: null, hopTo: null, hopT: 0, gap: null,
+    dot: { u: 0.5, v: 0.5 }, hopFrom: null, hopTo: null, hopT: 0, prev: null, credit: 0,
     finger: null,                                 // css pixels, or null when lifted
     settleFrames: 0, lastTime: 0, moved: false,
 
@@ -264,7 +264,7 @@ var Guide = {
         for (var i = 1; i < line.length; ++i) {
             this.along.push(this.along[i - 1] + Math.hypot((line[i][0] - line[i - 1][0]) * r.width, (line[i][1] - line[i - 1][1]) * r.height));
         }
-        this.s = 0; this.gap = null;
+        this.s = 0; this.prev = null; this.credit = 0;
     },
     pointAt: function (s) {                       // painting coordinates of the point s css pixels along the stroke
         var line = this.data.steps[this.step].strokes[this.stroke], along = this.along, n = along.length - 1;
@@ -275,28 +275,45 @@ var Guide = {
         var t = (s - along[i - 1]) / Math.max(0.0001, along[i] - along[i - 1]);
         return { u: line[i - 1][0] + (line[i][0] - line[i - 1][0]) * t, v: line[i - 1][1] + (line[i][1] - line[i - 1][1]) * t };
     },
-    topSpeed: function () { return Math.max(45, this.base.width * 0.14); },   // css pixels a second, however fast her finger goes
+    topSpeed: function () { return Math.max(90, this.base.width * 0.3); },   // only a ceiling so a darting finger can't tear the stroke
 
-    advance: function (dt) {                      // the dot moves as her finger moves: every bit she closes in on it, it moves on by the same
-        if (!this.finger) { this.gap = null; return; }
+    // The dot never moves by itself. It moves only as far as her finger moves toward it:
+    // a slow finger makes a slow dot, a still finger makes a still dot.
+    advance: function (dt) {
+        if (!this.finger) { this.prev = null; this.credit = 0; return; }
+        var f = this.finger;
+        if (!this.prev) { this.prev = { x: f.x, y: f.y }; return; }
+        var mx = f.x - this.prev.x, my = f.y - this.prev.y;
+        this.prev = { x: f.x, y: f.y };
+        if (mx === 0 && my === 0) return;
+
         var total = this.along[this.along.length - 1], R = this.reach(), lead = this.lead();
         var p = this.screen(this.dot.u, this.dot.v);
-        var d = Math.hypot(this.finger.x - p.x, this.finger.y - p.y);
-        var want = 0;
-        if (this.gap !== null && d <= R) want += Math.max(0, this.gap - d);            // how far her finger just came toward the dot
-        if (d < lead) want += Math.min(lead - d, this.topSpeed() * 0.6 * dt);          // keep the dot peeking out ahead of her finger
-        var go = Math.min(want, this.topSpeed() * dt);
-        if (go > 0.01 && this.s < total) {
+        var dx = p.x - f.x, dy = p.y - f.y, d = Math.hypot(dx, dy);
+        if (d > R) { this.credit = 0; return; }                 // too far from the dot: it waits for her
+
+        // which way counts as forward: along the path when her finger is on the dot or has got ahead of it, otherwise toward the dot
+        var n = this.pointAt(Math.min(total, this.s + 4)), b = this.screen(n.u, n.v), t = Math.hypot(b.x - p.x, b.y - p.y);
+        var tx = t < 0.01 ? 0 : (b.x - p.x) / t, ty = t < 0.01 ? 0 : (b.y - p.y) / t;
+        var fingerAhead = (-dx * tx - dy * ty) > 0;
+        var ux, uy;
+        if ((d <= 10 || fingerAhead) && t >= 0.01) { ux = tx; uy = ty; }
+        else if (d > 0.01) { ux = dx / d; uy = dy / d; }
+        else { var m = Math.hypot(mx, my); ux = mx / m; uy = my / m; }
+        this.credit = Math.max(-12, this.credit + mx * ux + my * uy);   // going back a little cancels out, so a trembling finger can't creep it along
+        if (this.credit <= 0) return;
+
+        var go = Math.min(this.credit * (fingerAhead ? 1.6 : (d < lead ? 1.35 : 1.0)), this.topSpeed() * dt);   // a touch quicker while it is under or behind her finger
+        this.credit = 0;
+        if (this.s < total) {
             this.s = Math.min(total, this.s + go);
             this.dot = this.pointAt(this.s);
             var q = this.screen(this.dot.u, this.dot.v);
             painter.brushX = q.x; painter.brushY = window.innerHeight - q.y;
             this.moved = true;
             $('hint').classList.remove('on');
-            d = Math.hypot(this.finger.x - q.x, this.finger.y - q.y);
         }
-        this.gap = d;
-        if (this.s >= total) { this.gap = null; this.endStroke(); }
+        if (this.s >= total) { this.prev = null; this.credit = 0; this.endStroke(); }
     },
     endStroke: function () {
         var s = this.data.steps[this.step];
@@ -387,7 +404,7 @@ var Panel = {
         });
 
         var tip = document.createElement('div'); tip.className = 'tip';
-        tip.textContent = 'Then put your finger on the dot and move along with it. It goes as fast as you do, and waits when you lift.';
+        tip.textContent = 'Then put your finger on the dot and push it along. It only moves when you do.';
         body.appendChild(tip);
 
         this.tab.textContent = (index + 1) + ' / ' + count;
@@ -449,7 +466,7 @@ function hangIt () {
         var wait = setInterval(function () { if (painter.simulator && painter.tool) { clearInterval(wait); resolve(); } }, 50);
     });
 
-    fetch('steps.json?v=6').then(function (r) { return r.json(); }).then(function (data) {
+    fetch('steps.json?v=7').then(function (r) { return r.json(); }).then(function (data) {
         Guide.data = data;
         var sources = [data.image, data.rest].concat(data.steps.map(function (s) { return s.mask; }));
         return Promise.all([ready].concat(sources.map(loadImage)));

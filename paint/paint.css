@@ -62,3 +62,4 @@ canvas#paint{position:fixed;left:0;top:0;width:100vw;height:100vh;touch-action:n
 @keyframes hang{0%{transform:translateY(-40px) rotate(-5deg);opacity:0}100%{transform:none;opacity:1}}
 #wall .btn{align-self:center;margin:6px 0 calc(16px + env(safe-area-inset-bottom))}
 #sorry{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:24px;text-align:center;color:#efe6d0;font-size:24px;z-index:30;background:#1b322c}
+#ver{position:fixed;right:6px;bottom:4px;font-size:11px;color:#d9cfb8;opacity:.35;pointer-events:none;z-index:5}
