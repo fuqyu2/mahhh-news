@@ -41,7 +41,7 @@ Rig.prototype.turn=function(P,name,r){ var i=typeof name==='number'?name:this.I[
            tail:[[pitch,yaw],...] (each relative to the one before), legs:{FL|FR|BL|BR: {ik:[x,y,z] paw joint, hint:[x,y,z], foot:[pitch,yaw,roll]} or {fk:[[p,y,r],[p,y,r],[p,y,r]]}} } */
 Rig.prototype.solve=function(spec){ var self=this, I=this.I, n=this.n, P=this.rest(), A=[], G=[], pp=[];
   function body(name,parentA){ var i=I[name], s=spec[name]||{}, D=qeuler(s.r), a=(s.level||s.abs)?D:qmul(parentA,D); A[i]=a; return a; }
-  var hp=(spec.hips&&spec.hips.p)||[0,0,0];
+  var hp=(spec.hips&&spec.hips.p)||[0,0,0], sh=spec.shift; if(sh) hp=add(hp,sh);
   var aH=body('hips',[0,0,0,1]), aS=body('spine',aH), aN=body('neck',aS), aHd=body('head',aN); body('earL',aHd); body('earR',aHd);
   var aT=aH; (spec.tail||[]).forEach(function(r,k){ var i=self.tail[k]; aT=qmul(aT,qeuler([r[0],0,r[1]])); A[i]=aT; });
   for(var k=(spec.tail||[]).length;k<8;k++) A[this.tail[k]]=aT;
@@ -51,7 +51,7 @@ Rig.prototype.solve=function(spec){ var self=this, I=this.I, n=this.n, P=this.re
   ['spine','neck','head'].forEach(place);
   ['FL','FR','BL','BR'].forEach(function(key){ var L=self.legs[key], s=(spec.legs||{})[key]||{}, u=L[0], m=L[1], f=L[2], par=self.parent[u], aP=A[par];
     pp[u]=add(pp[par],qrot(aP,sub(self.pos[u],self.pos[par]))); if(s.slide) pp[u]=add(pp[u],s.slide);
-    var tgt=s.ik;
+    var tgt=s.ik&&sh?add(s.ik,sh):s.ik;
     if(s.down){ var dn=s.down; tgt=[pp[u][0]+(dn[0]||0),(spec.ground||0)+0.012+(dn[1]||0),pp[u][2]+(dn[2]||0)]; }
     if(s.near){ var bi=I[s.near.bone], rp=sub(s.near.p,self.pos[bi]); tgt=add(pp[bi],qrot(A[bi],rp)); }
     if(tgt){ s={ik:tgt,hint:s.hint,foot:s.foot,slide:s.slide}; }
@@ -67,11 +67,28 @@ Rig.prototype.solve=function(spec){ var self=this, I=this.I, n=this.n, P=this.re
   P.t[I.hips]=pp[I.hips];
   ['FL','FR','BL','BR'].forEach(function(key){ var s=(spec.legs||{})[key]||{}; if(s.slide){ var u=self.legs[key][0], p=self.parent[u]; P.t[u]=add(self.restT[u],qrot(qconj(self.rot[p]),qrot(qconj(A[p]),s.slide))); } });
   return P; };
-/* bones to matrices. place: {pos:[x,y,z], yaw} puts her in the scene. */
+/* After a pose is built: move one leg so its paw joint reaches tgt (her space). The elbow keeps bending the way it was,
+   each bone turns as little as it can, and the paw keeps its own angle. */
+Rig.prototype.reach=function(P,key,tgt,hint){ var L=this.legs[key], u=L[0], m=L[1], f=L[2], par=this.parent[u], rot=this.rot;
+  this.update(P,{pos:[0,0,0],yaw:0}); var gq=this.gq, gp=this.gp;
+  var su=gp[u], a=len(sub(this.pos[m],this.pos[u])), b=len(sub(this.pos[f],this.pos[m])), v=sub(tgt,su), d=len(v); d=Math.max(Math.abs(a-b)+1e-3,Math.min(a+b-1e-3,d));
+  var uu=nrm(v), h0=hint||sub(gp[m],add(su,mulS(uu,dot(sub(gp[m],su),uu)))), h=sub(h0,mulS(uu,dot(h0,uu)));
+  if(len(h)<1e-5) h=sub([0,0,-1],mulS(uu,-uu[2])); h=nrm(h);
+  var ca=(a*a+d*d-b*b)/(2*a*d), sa=Math.sqrt(Math.max(0,1-ca*ca)), knee=add(su,add(mulS(uu,a*ca),mulS(h,a*sa))), ank=add(su,mulS(uu,d));
+  var r1=nrm(sub(this.pos[m],this.pos[u])), r2=nrm(sub(this.pos[f],this.pos[m]));
+  var Au=qmul(gq[u],qconj(rot[u])), Am=qmul(gq[m],qconj(rot[m])), gf=gq[f].slice();
+  var nAu=qmul(qarc(qrot(Au,r1),nrm(sub(knee,su))),Au), nAm=qmul(qarc(qrot(Am,r2),nrm(sub(ank,knee))),Am);
+  var gu=qmul(nAu,rot[u]), gm=qmul(nAm,rot[m]);
+  P.q[u]=qnorm(qmul(qconj(gq[par]),gu)); P.q[m]=qnorm(qmul(qconj(gu),gm)); P.q[f]=qnorm(qmul(qconj(gm),gf)); return P; };
+/* After a pose is built: turn bone j about its joint so a point it carries (from) heads toward another (to). */
+Rig.prototype.aim=function(P,j,from,to){ this.update(P,{pos:[0,0,0],yaw:0}); var g=this.gp[j], a=nrm(sub(from,g)), b=nrm(sub(to,g)), p=this.parent[j];
+  var gj=qmul(qarc(a,b),this.gq[j]); P.q[j]=qnorm(p<0?gj:qmul(qconj(this.gq[p]),gj)); return P; };
+/* bones to matrices. place: {pos:[x,y,z], yaw, tilt (a quaternion turning her whole body about pivot, for flips)} puts her in the scene. */
 Rig.prototype.update=function(P,place){ var n=this.n, gq=this.gq, gp=this.gp, R=this.rows;
-  var yq=qaxis([0,1,0],(place&&place.yaw)||0), wp=(place&&place.pos)||[0,0,0];
+  var yq=qaxis([0,1,0],(place&&place.yaw)||0), wp=(place&&place.pos)||[0,0,0], tq=place&&place.tilt, pv=(place&&place.pivot)||[0,0.45,0];
   for(var i=0;i<n;i++){ var p=this.parent[i];
-    if(p<0){ gq[i]=qmul(yq,P.q[i]); gp[i]=add(wp,qrot(yq,P.t[i])); } else { gq[i]=qmul(gq[p],P.q[i]); gp[i]=add(gp[p],qrot(gq[p],P.t[i])); }
+    if(p<0){ if(tq){ gq[i]=qmul(yq,qmul(tq,P.q[i])); gp[i]=add(wp,qrot(yq,add(qrot(tq,sub(P.t[i],pv)),pv))); } else { gq[i]=qmul(yq,P.q[i]); gp[i]=add(wp,qrot(yq,P.t[i])); } }
+    else { gq[i]=qmul(gq[p],P.q[i]); gp[i]=add(gp[p],qrot(gq[p],P.t[i])); }
     var q=qmul(gq[i],qconj(this.rot[i])), x=q[0],y=q[1],z=q[2],w=q[3], o=i*12, bp=this.pos[i];
     var m00=1-2*(y*y+z*z), m01=2*(x*y-z*w), m02=2*(x*z+y*w), m10=2*(x*y+z*w), m11=1-2*(x*x+z*z), m12=2*(y*z-x*w), m20=2*(x*z-y*w), m21=2*(y*z+x*w), m22=1-2*(x*x+y*y);
     R[o]=m00; R[o+1]=m01; R[o+2]=m02; R[o+3]=gp[i][0]-(m00*bp[0]+m01*bp[1]+m02*bp[2]);

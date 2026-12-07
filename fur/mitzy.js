@@ -54,9 +54,10 @@ var EFS=['precision highp float; uniform float uLid, uSide, uLit; uniform vec2 u
 '  gl_FragColor=vec4(mix(lid*mix(0.4,1.,uLit),col,inside),1.);',
 '}'].join('\n');
 var WVS=['attribute vec3 aPos; attribute vec3 aTan; attribute vec2 aSide; attribute vec4 aCol; attribute float aBone;',
-'uniform mat4 uVP; uniform vec4 uB['+(NB*3)+']; uniform mat3 uModel; uniform vec2 uPx; uniform float uW; varying float vS, vT; varying vec3 vCol;',
+'uniform mat4 uVP; uniform vec4 uB['+(NB*3)+']; uniform mat3 uModel; uniform vec2 uPx; uniform float uW; uniform vec4 uPaw[4]; varying float vS, vT; varying vec3 vCol;',
 'void main(){ int i=int(aBone+0.5)*3; vec4 r0=uB[i], r1=uB[i+1], r2=uB[i+2]; vec4 P4=vec4(aPos,1.);',
 '  vec3 p=vec3(dot(r0,P4),dot(r1,P4),dot(r2,P4)), tg=vec3(dot(r0.xyz,aTan),dot(r1.xyz,aTan),dot(r2.xyz,aTan));',
+'  for(int k=0;k<4;k++){ vec3 d=p-uPaw[k].xyz; float l=length(d); if(l<uPaw[k].w&&l>1e-4) p+=d/l*(uPaw[k].w-l)*smoothstep(0.,0.25,aSide.y); }',
 '  vec4 c=uVP*vec4(uModel*p,1.); vec4 c2=uVP*vec4(uModel*(p+tg*0.01),1.);',
 '  vec2 d=normalize((c2.xy/c2.w-c.xy/c.w)*vec2(uPx.y/uPx.x,1.)+1e-6); vec2 nrm=vec2(-d.y,d.x);',
 '  float wdt=aCol.a*mix(1.,0.35,aSide.y*aSide.y); c.xy+=nrm*aSide.x*(uW*wdt+1.)*uPx*c.w; gl_Position=c; vS=aSide.x*(uW*wdt+1.); vT=aSide.y; vCol=aCol.rgb; }'].join('\n');
@@ -71,6 +72,7 @@ function nrm(a){ var l=Math.hypot(a[0],a[1],a[2]); return [a[0]/l,a[1]/l,a[2]/l]
 function crs(a,b){ return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]; }
 var I4=new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
 
+var NOPAW=new Float32Array(16);
 function Extras(gl,meta){ this.gl=gl; this.meta=meta; this.lid=0; this.gaze=[0,0]; this.lineWidth=1.2; this.lit=1;
   this.headM=I4; this.crownM=I4; this.blobM=null; this.blobA=0;
   this.pp=Fur.program(gl,PVS,PFS,['aPos','aNor','aCol','aGloss']); this.ep=Fur.program(gl,EVS,EFS,['aPos','aNor','aLoc']); this.wp=Fur.program(gl,WVS,WFS,['aPos','aTan','aSide','aCol','aBone']);
@@ -118,7 +120,7 @@ Extras.prototype.opaque=function(M){ var gl=this.gl, p=this.pp, R=this.R, ib=thi
   for(var k=0;k<this.eyeRanges.length;k++){ var r=this.eyeRanges[k]; gl.uniform1f(p.L.uSide,r[2]); gl.uniform2f(p.L.uGaze,this.gaze[0]*r[2],this.gaze[1]); gl.drawElements(gl.TRIANGLES,r[1],this.eyes.type,r[0]*2); }
   gl.enable(gl.CULL_FACE); };
 Extras.prototype.over=function(M){ var gl=this.gl;
-  if(this.hairs){ var p=this.wp; this.common(p,M); gl.uniform4fv(p.L.uB,M.bones); gl.uniform2f(p.L.uPx,2/M.width,2/M.height); gl.uniform1f(p.L.uW,this.lineWidth); gl.uniform1f(p.L.uLit,this.lit);
+  if(this.hairs){ var p=this.wp; this.common(p,M); gl.uniform4fv(p.L.uB,M.bones); gl.uniform2f(p.L.uPx,2/M.width,2/M.height); gl.uniform1f(p.L.uW,this.lineWidth); gl.uniform1f(p.L.uLit,this.lit); gl.uniform4fv(p.L.uPaw,this.paws||NOPAW);
     gl.disable(gl.CULL_FACE); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
     Fur.bind(gl,this.hairs); gl.drawElements(gl.TRIANGLES,this.hairs.n,this.hairs.type,0); gl.depthMask(true); gl.enable(gl.CULL_FACE);
     gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA); }
