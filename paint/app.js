@@ -81,7 +81,7 @@ var painter = null;
         brushType: floatRender ? wgl.FLOAT : halfExt.HALF_FLOAT_OES,
         pack: function (values) { return floatRender ? new Float32Array(values) : toHalf(values); },
         resolutionScale: 1.5,
-        brushScale: Math.max(26, Math.min(58, Math.min(W, H) / 15)),
+        brushScale: Math.max(12, Math.min(24, Math.min(W, H) / 34)),
         layout: layout
     };
 }());
@@ -119,12 +119,11 @@ function buildPots () {
     }
     function sep () { var d = document.createElement('div'); d.className = 'sep'; pots.appendChild(d); }
 
-    add('Finger', 'smudge on', {}, { rgb: null, alpha: 0, push: 0.034, place: null });
-    sep();
-    COLORS.forEach(function (c) {
+    COLORS.forEach(function (c, n) {
         var rgb = c[1];
-        add(c[0], 'color', { background: 'rgb(' + rgb.map(function (v) { return Math.round(v * 255); }).join(',') + ')' },
-            { rgb: rgb, alpha: 0.022, push: 0.02, place: null });
+        var tool = { rgb: rgb, alpha: 0.045, push: 0.008, place: null };
+        add(c[0], 'color' + (n === 0 ? ' on' : ''), { background: 'rgb(' + rgb.map(function (v) { return Math.round(v * 255); }).join(',') + ')' }, tool);
+        if (n === 0) painter.setTool(tool); // she starts with real paint on her finger
     });
     sep();
     PLACES.forEach(function (p) {
@@ -133,9 +132,11 @@ function buildPots () {
         image.onload = function () { texture = painter.imageTexture(image, 1200, 800); };
         image.src = p[1];
         add(p[0], 'place', { backgroundImage: 'url(' + p[1] + ')' }, function () {
-            return { rgb: [1, 1, 1], alpha: 0.04, push: 0.012, place: texture };
+            return { rgb: [1, 1, 1], alpha: 0.06, push: 0.006, place: texture };
         });
     });
+    sep();
+    add('Smudge', 'smudge', {}, { rgb: null, alpha: 0, push: 0.034, place: null });
 }
 
 // ---------- the card ----------

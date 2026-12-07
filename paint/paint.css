@@ -48,3 +48,4 @@ canvas#paint{position:fixed;left:0;top:0;width:100vw;height:100vh;touch-action:n
 #wall .btn{align-self:center;margin:6px 0 calc(16px + env(safe-area-inset-bottom))}
 #sorry{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:24px;text-align:center;color:#efe6d0;font-size:24px;z-index:30;background:#1b322c}
 #sorry img{max-width:min(86vw,720px);border:10px solid #b8892b}
+canvas#paint{cursor:crosshair}

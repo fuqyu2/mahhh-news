@@ -597,28 +597,7 @@ var Paint = (function () {
 
 
 
-        //draw brush to screen
-        if (this.interactionState === InteractionMode.PAINTING) { //we draw the brush if we're painting or you would start painting on click
-            var brushDrawState = wgl.createDrawState()
-                .bindFramebuffer(null)
-                .viewport(0, 0, this.canvas.width, this.canvas.height)
-                .vertexAttribPointer(this.brush.brushTextureCoordinatesBuffer, 0, 2, wgl.FLOAT, wgl.FALSE, 0, 0)
-
-                .useProgram(this.brushProgram)
-                .bindIndexBuffer(this.brush.brushIndexBuffer)
-
-                .uniform4f('u_color', 0.6, 0.6, 0.6, 1.0)
-                .uniformMatrix4fv('u_projectionViewMatrix', false, this.mainProjectionMatrix)
-                .enable(wgl.DEPTH_TEST)
-
-                .enable(wgl.BLEND)
-                .blendFunc(wgl.DST_COLOR, wgl.ZERO)
-
-                .uniformTexture('u_positionsTexture', 0, wgl.TEXTURE_2D, this.brush.positionsTexture);
-
-            wgl.drawElements(brushDrawState, wgl.LINES, this.brush.indexCount * this.brush.bristleCount / this.brush.maxBristleCount, wgl.UNSIGNED_SHORT, 0);
-        }
-
+        //the bristles are never drawn: she only ever sees the paint
 
         this.needsRedraw = false;
 
