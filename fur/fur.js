@@ -4,21 +4,26 @@
    Per vertex: which way the fur lies (aDir), how long it is there (aLen), and two bones with a weight (aSkin).
    Lit by one spotlight from above (Fur.LIGHT), in the cat's own space. */
 (function(root){
-var NB=9;
+var NB=26;
 var LIGHT={pos:[0,5.4,2.6],target:[0,0.25,0.0],color:[1.0,0.95,0.86]};
 (function(){ var p=LIGHT.pos,t=LIGHT.target,d=[t[0]-p[0],t[1]-p[1],t[2]-p[2]],l=Math.hypot(d[0],d[1],d[2]);
   LIGHT.dir=[d[0]/l,d[1]/l,d[2]/l]; LIGHT.cone=[Math.cos(17*Math.PI/180),Math.cos(9.5*Math.PI/180)]; })();
 var VS=[
-'attribute vec3 aPos; attribute vec3 aNor; attribute vec3 aDir; attribute vec2 aUv; attribute float aLen; attribute float aHt; attribute vec3 aSkin;',
-'uniform mat4 uVP; uniform mat3 uModel, uView; uniform mat4 uBones['+NB+']; uniform float uH, uHmax, uFin, uFluff;',
+'attribute vec3 aPos; attribute vec3 aNor; attribute vec3 aDir; attribute vec4 aUv; attribute vec4 aBone; attribute vec4 aWt;',     // aUv: u, v, fur length, height along a fin
+'uniform mat4 uVP; uniform mat3 uModel, uView; uniform vec4 uB['+(NB*3)+']; uniform float uH, uHmax, uFin, uFluff;',
 'varying vec3 vNor, vP, vN; varying float vRel, vLen; varying vec2 vUv;',
 'void main(){',
-'  mat4 B=uBones[int(aSkin.x+0.5)]*(1.-aSkin.z)+uBones[int(aSkin.y+0.5)]*aSkin.z;',
-'  vec3 pos=(B*vec4(aPos,1.)).xyz, nor=normalize((B*vec4(aNor,0.)).xyz), dir=normalize((B*vec4(aDir,0.)).xyz);',
-'  float h=mix(uH,0.8*aHt*uHmax,uFin);',
-'  vec3 p=pos+h*aLen*uFluff*dir;',
+'  vec4 r0=vec4(0.), r1=vec4(0.), r2=vec4(0.); int i;',
+'  i=int(aBone.x+0.5)*3; r0+=uB[i]*aWt.x; r1+=uB[i+1]*aWt.x; r2+=uB[i+2]*aWt.x;',
+'  i=int(aBone.y+0.5)*3; r0+=uB[i]*aWt.y; r1+=uB[i+1]*aWt.y; r2+=uB[i+2]*aWt.y;',
+'  i=int(aBone.z+0.5)*3; r0+=uB[i]*aWt.z; r1+=uB[i+1]*aWt.z; r2+=uB[i+2]*aWt.z;',
+'  i=int(aBone.w+0.5)*3; r0+=uB[i]*aWt.w; r1+=uB[i+1]*aWt.w; r2+=uB[i+2]*aWt.w;',
+'  vec4 P4=vec4(aPos,1.); vec3 pos=vec3(dot(r0,P4),dot(r1,P4),dot(r2,P4));',
+'  vec3 nor=normalize(vec3(dot(r0.xyz,aNor),dot(r1.xyz,aNor),dot(r2.xyz,aNor))), dir=normalize(vec3(dot(r0.xyz,aDir),dot(r1.xyz,aDir),dot(r2.xyz,aDir)));',
+'  float h=mix(uH,0.8*aUv.w*uHmax,uFin);',
+'  vec3 p=pos+h*aUv.z*uFluff*dir;',
 '  gl_Position=uVP*vec4(uModel*p,1.);',
-'  vNor=uView*(uModel*nor); vP=p; vN=nor; vRel=mix(uH/uHmax,aHt,uFin); vUv=aUv; vLen=aLen;',
+'  vNor=uView*(uModel*nor); vP=p; vN=nor; vRel=mix(uH/uHmax,aUv.w,uFin); vUv=aUv.xy; vLen=aUv.z;',
 '}'].join('\n');
 var FS=[
 'precision highp float;',
@@ -61,22 +66,23 @@ function buffers(gl,list,idx){ var o={n:idx.length,a:[]};
   o.type=big?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT; o.ib=big?4:2; if(big&&!gl.getExtension('OES_element_index_uint')) throw new Error('mesh too big');
   o.idx=gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,o.idx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,big?new Uint32Array(idx):new Uint16Array(idx),gl.STATIC_DRAW); return o; }
 function bind(gl,o){ for(var i=0;i<8;i++){ var a=o.a[i]; if(a){ gl.bindBuffer(gl.ARRAY_BUFFER,a[0]); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i,a[1],gl.FLOAT,false,0,0); } else { gl.disableVertexAttribArray(i); gl.vertexAttrib4f(i,0,0,0,0); } } gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,o.idx); }
-function identity(n){ var a=new Float32Array(16*n); for(var i=0;i<n;i++){ a[i*16]=a[i*16+5]=a[i*16+10]=a[i*16+15]=1; } return a; }
+function identity(n){ var a=new Float32Array(12*n); for(var i=0;i<n;i++){ a[i*12]=a[i*12+5]=a[i*12+10]=1; } return a; }
 function light(gl,p){ var L=p.L; gl.uniform3fv(L.uSpot,LIGHT.pos); gl.uniform3fv(L.uSpotDir,LIGHT.dir); gl.uniform2fv(L.uCone,LIGHT.cone); if(L.uLightC) gl.uniform3fv(L.uLightC,LIGHT.color); }
 
-/* mesh: {pos,nor,dir,uv,len,skin,idx}   noise, coat: an image, or {data,width,height} */
+/* mesh: {pos,nor,dir,uv4,bone,wt,idx}   noise, coat: an image, or {data,width,height} */
 function Fur(gl,mesh,noise,coat,opts){ opts=opts||{}; this.gl=gl;
   this.shells=opts.shells||60; this.maxLength=opts.maxLength||2.75; this.noiseScale=opts.noiseScale||12; this.smoothness=opts.smoothness===undefined?0.5:opts.smoothness;
   this.maxAo=opts.maxAo||0.7; this.color=opts.color||[1,1,1];
-  this.prog=program(gl,VS,FS,['aPos','aNor','aDir','aUv','aLen','aHt','aSkin']);
+  this.prog=program(gl,VS,FS,['aPos','aNor','aDir','aUv','aBone','aWt']);
   this.noise=texture(gl,noise,true,true); this.tex=texture(gl,coat||{data:new Uint8Array([255,255,255,255]),width:1,height:1},false,false);
-  var nv=mesh.pos.length/3, dir=mesh.dir||mesh.nor, len=mesh.len, skin=mesh.skin||new Float32Array(nv*3), idx=mesh.idx; if(!len){ len=new Float32Array(nv); for(var i=0;i<nv;i++) len[i]=1; }
-  this.body=buffers(gl,[[mesh.pos,3],[mesh.nor,3],[dir,3],[mesh.uv,2],[len,1],null,[skin,3]],idx);
-  var f={pos:new Float32Array(nv*6),nor:new Float32Array(nv*6),dir:new Float32Array(nv*6),uv:new Float32Array(nv*4),len:new Float32Array(nv*2),ht:new Float32Array(nv*2),skin:new Float32Array(nv*6)}, fi=[], seen={};
-  for(var v=0;v<nv;v++) for(var k=0;k<2;k++){ var o=v*2+k; for(var c=0;c<3;c++){ f.pos[o*3+c]=mesh.pos[v*3+c]; f.nor[o*3+c]=mesh.nor[v*3+c]; f.dir[o*3+c]=dir[v*3+c]; f.skin[o*3+c]=skin[v*3+c]; } f.uv[o*2]=mesh.uv[v*2]; f.uv[o*2+1]=mesh.uv[v*2+1]; f.len[o]=len[v]; f.ht[o]=k; }
+  var nv=mesh.pos.length/3, idx=mesh.idx;
+  this.body=buffers(gl,[[mesh.pos,3],[mesh.nor,3],[mesh.dir,3],[mesh.uv4,4],[mesh.bone,4],[mesh.wt,4]],idx);
+  var f={pos:new Float32Array(nv*6),nor:new Float32Array(nv*6),dir:new Float32Array(nv*6),uv4:new Float32Array(nv*8),bone:new Float32Array(nv*8),wt:new Float32Array(nv*8)}, fi=[], seen={};
+  for(var v=0;v<nv;v++) for(var k=0;k<2;k++){ var o=v*2+k; for(var c=0;c<3;c++){ f.pos[o*3+c]=mesh.pos[v*3+c]; f.nor[o*3+c]=mesh.nor[v*3+c]; f.dir[o*3+c]=mesh.dir[v*3+c]; }
+    for(var c=0;c<4;c++){ f.uv4[o*4+c]=mesh.uv4[v*4+c]; f.bone[o*4+c]=mesh.bone[v*4+c]; f.wt[o*4+c]=mesh.wt[v*4+c]; } f.uv4[o*4+3]=k; }
   function edge(a,b){ var lo=Math.min(a,b),hi=Math.max(a,b),key=lo*65536+hi; if(seen[key]) return; seen[key]=1; fi.push(a*2,b*2,b*2+1, a*2,b*2+1,a*2+1); }
   for(var t=0;t<idx.length;t+=3){ edge(idx[t],idx[t+1]); edge(idx[t+1],idx[t+2]); edge(idx[t+2],idx[t]); }
-  this.fins=buffers(gl,[[f.pos,3],[f.nor,3],[f.dir,3],[f.uv,2],[f.len,1],[f.ht,1],[f.skin,3]],fi);
+  this.fins=buffers(gl,[[f.pos,3],[f.nor,3],[f.dir,3],[f.uv4,4],[f.bone,4],[f.wt,4]],fi);
   this.tris={body:idx.length/3,fins:fi.length/3}; }
 function cross(a,b){ return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]; }
 function norm(a){ var l=Math.hypot(a[0],a[1],a[2]); return [a[0]/l,a[1]/l,a[2]/l]; }
@@ -89,14 +95,14 @@ Fur.prototype.draw=function(s,extras){ var gl=this.gl, asp=s.width/s.height, eye
   var d=function(a){ return -(a[0]*eye[0]+a[1]*eye[1]+a[2]*eye[2]); }, Vm=[x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, d(x),d(y),d(z),1];
   var VP=new Float32Array(16); for(var c=0;c<4;c++) for(var r=0;r<4;r++){ var a=0; for(var k=0;k<4;k++) a+=P[k*4+r]*Vm[c*4+k]; VP[c*4+r]=a; }
   var yw=s.yaw||0, cy=Math.cos(yw), sy=Math.sin(yw), bones=s.bones||identity(NB);
-  var M={VP:VP,view:new Float32Array([x[0],y[0],z[0], x[1],y[1],z[1], x[2],y[2],z[2]]),model:new Float32Array([cy,0,-sy, 0,1,0, sy,0,cy]),
+  var M={cam:{eye:eye,x:x,y:y,z:z,f:f,asp:asp},VP:VP,view:new Float32Array([x[0],y[0],z[0], x[1],y[1],z[1], x[2],y[2],z[2]]),model:new Float32Array([cy,0,-sy, 0,1,0, sy,0,cy]),
          eyeObj:[cy*eye[0]-sy*eye[2],eye[1],sy*eye[0]+cy*eye[2]],f:f,width:s.width,height:s.height,time:s.time||0,bones:bones,state:s};
   var hmax=0.05*this.maxLength, n=s.shells||this.shells, mode=s.mode||'all';
   gl.viewport(0,0,s.width,s.height); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.frontFace(gl.CCW);
   if(extras&&extras.opaque) extras.opaque(M);
   var p=this.prog, L=p.L; gl.useProgram(p); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true);
-  gl.uniformMatrix4fv(L.uVP,false,VP); gl.uniformMatrix3fv(L.uModel,false,M.model); gl.uniformMatrix3fv(L.uView,false,M.view); gl.uniformMatrix4fv(L.uBones,false,bones);
+  gl.uniformMatrix4fv(L.uVP,false,VP); gl.uniformMatrix3fv(L.uModel,false,M.model); gl.uniformMatrix3fv(L.uView,false,M.view); gl.uniform4fv(L.uB,bones);
   gl.uniform1f(L.uHmax,hmax); gl.uniform1f(L.uFluff,s.fluff||1); gl.uniform1f(L.uNoiseScale,this.noiseScale); gl.uniform1f(L.uSoft,Math.pow(this.smoothness+0.5,2)); gl.uniform1f(L.uMaxAo,this.maxAo); gl.uniform3f(L.uColor,this.color[0],this.color[1],this.color[2]);
   light(gl,p);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,this.noise); gl.uniform1i(L.uNoise,0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,this.tex); gl.uniform1i(L.uTex,1);
@@ -106,6 +112,8 @@ Fur.prototype.draw=function(s,extras){ var gl=this.gl, asp=s.width/s.height, eye
   if(mode==='all'||mode==='shells'){ gl.uniform1f(L.uFin,0); bind(gl,this.body); for(var i=0;i<n;i++){ gl.uniform1f(L.uH,hmax*(i+1)/n); gl.drawElements(gl.TRIANGLES,this.body.n,this.body.type,0); } }
   if(extras&&extras.over) extras.over(M);
   gl.disable(gl.BLEND); gl.depthMask(true); return M; };
-Fur.program=program; Fur.buffers=buffers; Fur.bind=bind; Fur.texture=texture; Fur.light=light; Fur.identity=identity; Fur.LIGHT=LIGHT; Fur.NB=NB;
+/* aim the spotlight: from pos (optional) at a target */
+function aim(target,pos){ if(pos) LIGHT.pos=pos.slice(); LIGHT.target=target.slice(); var p=LIGHT.pos,t=LIGHT.target,d=[t[0]-p[0],t[1]-p[1],t[2]-p[2]],l=Math.hypot(d[0],d[1],d[2]); LIGHT.dir=[d[0]/l,d[1]/l,d[2]/l]; }
+Fur.aim=aim; Fur.program=program; Fur.buffers=buffers; Fur.bind=bind; Fur.texture=texture; Fur.light=light; Fur.identity=identity; Fur.LIGHT=LIGHT; Fur.NB=NB;
 if(typeof module!=='undefined'&&module.exports) module.exports=Fur; else root.Fur=Fur;
 })(this);

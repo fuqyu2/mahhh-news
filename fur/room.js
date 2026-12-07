@@ -14,8 +14,8 @@ var SVS=['attribute vec4 aSeed;',
 '}'].join('\n');
 var SFS=['precision mediump float; varying float vB;',
 'void main(){ vec2 d=gl_PointCoord-0.5; float a=(1.-smoothstep(0.12,0.5,length(d)))*vB; gl_FragColor=vec4(vec3(1.,0.97,0.93)*a,a); }'].join('\n');
-var BVS=['attribute vec3 aPos; attribute vec3 aNor; attribute float aT;','uniform mat4 uVP; uniform mat3 uModel;','varying vec3 vP, vN; varying float vT;',
-'void main(){ vP=aPos; vN=aNor; vT=aT; gl_Position=uVP*vec4(uModel*aPos,1.); }'].join('\n');
+var BVS=['attribute vec3 aPos; attribute vec3 aNor; attribute float aT;','uniform mat4 uVP, uBeam; uniform mat3 uModel;','varying vec3 vP, vN; varying float vT;',
+'void main(){ vec4 w=uBeam*vec4(aPos,1.); vP=w.xyz; vN=normalize(mat3(uBeam)*aNor); vT=aT; gl_Position=uVP*vec4(uModel*w.xyz,1.); }'].join('\n');
 var BFS=['precision mediump float; uniform vec3 uEye; varying vec3 vP, vN; varying float vT;',
 'void main(){ float f=dot(normalize(vN),normalize(uEye-vP)); if(f<=0.) discard;',
 '  float a=pow(f,2.0)*0.13*smoothstep(0.0,0.35,vT)*(1.-0.35*vT)*(1.-smoothstep(0.88,1.0,vT));',
@@ -25,18 +25,19 @@ function Room(gl,count){ this.gl=gl; count=count||900; var L=Fur.LIGHT;
   var seed=new Float32Array(count*4), s=7; function rnd(){ s=(s*1664525+1013904223)>>>0; return s/4294967296; }
   for(var i=0;i<count;i++){ seed[i*4]=-2.7+5.4*rnd(); seed[i*4+1]=-2.0+4.6*rnd(); seed[i*4+2]=rnd(); seed[i*4+3]=rnd(); }
   this.count=count; this.snow=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,this.snow); gl.bufferData(gl.ARRAY_BUFFER,seed,gl.STATIC_DRAW);
-  // the beam: a cone from the lamp to the floor
-  var S=L.pos, d=L.dir, t=(Throne.FLOOR-S[1])/d[1], C=[S[0]+d[0]*t,Throne.FLOOR,S[2]+d[2]*t], ang=15*Math.PI/180, Rb=t*Math.tan(ang);
-  var e1=[1,0,0], e2=[d[1]*e1[2]-d[2]*e1[1],d[2]*e1[0]-d[0]*e1[2],d[0]*e1[1]-d[1]*e1[0]]; var l=Math.hypot(e2[0],e2[1],e2[2]); e2=[e2[0]/l,e2[1]/l,e2[2]/l];
+  // the beam: a unit cone opening down from its tip; placed along the light each frame
+  var ang=15*Math.PI/180, T=Math.tan(ang), cn=1/Math.sqrt(1+T*T); this.T=T;
   var pos=[],nor=[],tt=[],idx=[],seg=56,rings=14;
-  for(var j=0;j<=rings;j++){ var v=j/rings; for(var i=0;i<=seg;i++){ var a=2*Math.PI*i/seg, rd=[e1[0]*Math.cos(a)+e2[0]*Math.sin(a),e1[1]*Math.cos(a)+e2[1]*Math.sin(a),e1[2]*Math.cos(a)+e2[2]*Math.sin(a)];
-      pos.push(S[0]+(C[0]-S[0])*v+rd[0]*Rb*v,S[1]+(C[1]-S[1])*v+rd[1]*Rb*v,S[2]+(C[2]-S[2])*v+rd[2]*Rb*v);
-      nor.push(rd[0]*Math.cos(ang)-d[0]*Math.sin(ang),rd[1]*Math.cos(ang)-d[1]*Math.sin(ang),rd[2]*Math.cos(ang)-d[2]*Math.sin(ang)); tt.push(v); } }
+  for(var j=0;j<=rings;j++){ var v=j/rings; for(var i=0;i<=seg;i++){ var a=2*Math.PI*i/seg, c=Math.cos(a), s=Math.sin(a);
+      pos.push(c*T*v,-v,s*T*v); nor.push(c*cn,T*cn,s*cn); tt.push(v); } }
   for(var j=0;j<rings;j++) for(var i=0;i<seg;i++){ var a=j*(seg+1)+i,b=a+1,c=a+seg+1,dd=c+1; idx.push(a,b,c,b,dd,c); }
   this.beam=Fur.buffers(gl,[[pos,3],[nor,3],[tt,1]],idx); }
 Room.prototype.draw=function(M){ var gl=this.gl, L=Fur.LIGHT;
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE); gl.depthMask(false); gl.disable(gl.CULL_FACE);
-  var p=this.bp; gl.useProgram(p); gl.uniformMatrix4fv(p.L.uVP,false,M.VP); gl.uniformMatrix3fv(p.L.uModel,false,M.model); gl.uniform3fv(p.L.uEye,M.eyeObj);
+  var S=L.pos, d=L.dir, len=(Throne.FLOOR-S[1])/d[1], y=[-d[0],-d[1],-d[2]], x=Math.abs(y[1])<0.99?[y[1]*0-y[2]*0+0, 0, 0]:[1,0,0];
+  x=[y[2],0,-y[0]]; var xl=Math.hypot(x[0],x[1],x[2])||1; x=[x[0]/xl,x[1]/xl,x[2]/xl]; var z=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]];
+  var B=new Float32Array([x[0]*len,x[1]*len,x[2]*len,0, y[0]*len,y[1]*len,y[2]*len,0, z[0]*len,z[1]*len,z[2]*len,0, S[0],S[1],S[2],1]);
+  var p=this.bp; gl.useProgram(p); gl.uniformMatrix4fv(p.L.uVP,false,M.VP); gl.uniformMatrix3fv(p.L.uModel,false,M.model); gl.uniform3fv(p.L.uEye,M.eyeObj); gl.uniformMatrix4fv(p.L.uBeam,false,B);
   Fur.bind(gl,this.beam); gl.drawElements(gl.TRIANGLES,this.beam.n,this.beam.type,0);
   p=this.sp; gl.useProgram(p); gl.uniformMatrix4fv(p.L.uVP,false,M.VP); gl.uniformMatrix3fv(p.L.uModel,false,M.model); Fur.light(gl,p);
   gl.uniform1f(p.L.uTime,M.time); gl.uniform1f(p.L.uPx,M.height*0.5*M.f);
