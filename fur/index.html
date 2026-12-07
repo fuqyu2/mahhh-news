@@ -8,11 +8,11 @@ body{background:radial-gradient(ellipse at 50% 45%,#3a2c27 0%,#191210 55%,#0a070
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ver{position:fixed;right:10px;bottom:8px;font:11px sans-serif;color:rgba(255,255,255,.28)}
 </style></head><body>
-<canvas id="c"></canvas><div id="ver">fur 1 · <span id="fps"></span></div>
-<script src="fur.js?v=1"></script>
+<canvas id="c"></canvas><div id="ver">fur 2 · <span id="fps"></span></div>
+<script src="fur.js?v=2"></script>
 <script>
 (function(){
-var cv=document.getElementById('c'), gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false});
+var cv=document.getElementById('c'), gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:true});
 var fur=new Fur(gl), S=1, yaw=0.35, omega=0.3, bob=0, bobV=0, kick=0, drag=null, moved=0, last=0, frames=0, slow=0, fpsT=0, fpsN=0;
 function size(){ var d=Math.min(window.devicePixelRatio||1,2)*S; cv.width=Math.round(innerWidth*d); cv.height=Math.round(innerHeight*d); }
 size(); addEventListener('resize',size);

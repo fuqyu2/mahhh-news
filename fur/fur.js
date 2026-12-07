@@ -1,12 +1,12 @@
 /* Shell fur proof: a simple seated cat shape in Mitzy's coat, real fur volume, WebGL1, no libraries. */
 (function(root){
-var SHELLS=36;
+var SHELLS=48;
 var VS=[
 'attribute vec3 aPos; attribute vec3 aNor; attribute vec3 aCol; attribute vec2 aFur;',
 'uniform mat4 uVP; uniform mat3 uRot; uniform float uH, uOmega, uTime, uBob, uSq, uKick;',
-'varying vec3 vBase, vNor, vTan, vCol, vWorld; varying float vH, vWhite, vLen;',
+'varying vec3 vBase, vNor, vTan, vCol, vWorld, vObjN; varying float vH, vWhite, vLen;',
 'void main(){',
-'  float h=uH; vec3 n=aNor;',
+'  float h=uH; vObjN=aNor; vec3 n=aNor;',
 '  vec3 vel=cross(vec3(0.,uOmega,0.),aPos);',
 '  float breeze=sin(uTime*1.3+aPos.x*4.+aPos.y*3.)*0.05+sin(uTime*2.1+aPos.z*5.)*0.03;',
 '  vec3 bend=vec3(breeze,-0.85-uKick,breeze*0.6)-vel*0.9;',
@@ -19,7 +19,7 @@ var VS=[
 var FS=[
 'precision highp float;',
 'uniform vec3 uEye, uKey; uniform float uDens;',
-'varying vec3 vBase, vNor, vTan, vCol, vWorld; varying float vH, vWhite, vLen;',
+'varying vec3 vBase, vNor, vTan, vCol, vWorld, vObjN; varying float vH, vWhite, vLen;',
 'float hash(vec3 c){ return fract(sin(dot(c,vec3(127.1,311.7,74.7)))*43758.5453); }',
 'void main(){',
 '  vec3 N=normalize(vNor), V=normalize(uEye-vWorld), L=normalize(uKey), Hv=normalize(L+V);',
@@ -27,24 +27,26 @@ var FS=[
 '    float d=clamp(dot(N,L)*0.5+0.5,0.,1.); float sp=pow(max(dot(N,Hv),0.),70.);',
 '    gl_FragColor=vec4(vCol*(0.18+0.95*d*d)+sp*0.55,1.); return; }',
 '  float h=vH;',
-'  vec3 q=vBase*uDens;',
-'  q+=h*h*vLen*uDens*0.55*vec3(sin(vBase.y*9.+vBase.z*7.),sin(vBase.z*8.+vBase.x*6.),sin(vBase.x*9.+vBase.y*5.));',
-'  vec3 c=floor(q), f=fract(q)-0.5;',
-'  float r=hash(c), top=0.42+0.58*r;',
+'  vec3 an=abs(vObjN); vec3 w3=vBase+0.012*vec3(sin(vBase.y*31.+vBase.z*27.),sin(vBase.z*29.+vBase.x*33.),sin(vBase.x*37.+vBase.y*23.));',
+'  vec2 uv; float ax;',
+'  if(an.x>an.y&&an.x>an.z){ uv=w3.yz; ax=1.; } else if(an.y>an.z){ uv=w3.xz; ax=2.; } else { uv=w3.xy; ax=3.; }',
+'  vec2 q2=uv*uDens; vec3 c=vec3(floor(q2),ax); vec2 f=fract(q2)-0.5;',
+'  float clump=0.5+0.5*sin(vBase.x*23.+sin(vBase.y*17.)*2.)*sin(vBase.y*19.+vBase.z*21.);',
+'  float r=hash(c), top=(0.5+0.5*r)*(0.75+0.25*clump);',
 '  if(h>0.001){',
 '    if(h>top) discard;',
-'    vec3 jit=(vec3(hash(c+1.3),hash(c+2.7),hash(c+4.1))-0.5)*0.35;',
-'    float rad=0.66*(1.-0.78*h/top);',
+'    vec2 jit=(vec2(hash(c+1.3),hash(c+2.7))-0.5)*0.5;',
+'    float k=h/top, rad=0.70*(1.-0.80*k);',
 '    if(length(f-jit)>rad) discard; }',
 '  float wm=smoothstep(0.38,0.62,vWhite+(hash(c+9.1)-0.5)*0.3);',
 '  float tone=0.8+0.4*hash(c+5.5);',
-'  vec3 dark=mix(vec3(0.012,0.010,0.010),vec3(0.36,0.30,0.275)*tone,h*h);',
+'  vec3 dark=mix(vec3(0.012,0.010,0.010),vec3(0.33,0.28,0.26)*tone*(0.75+0.5*clump),h*h);',
 '  vec3 lite=mix(vec3(0.50,0.44,0.39),vec3(1.0,0.97,0.91)*(0.9+0.1*tone),sqrt(h));',
 '  vec3 base=mix(dark,lite,wm);',
 '  float d=clamp(dot(N,L)*0.5+0.5,0.,1.);',
 '  vec3 T=normalize(vTan); float th=dot(T,Hv); float sheen=pow(sqrt(max(1.-th*th,0.)),48.)*h;',
 '  float rim=pow(1.-max(dot(N,V),0.),3.)*h;',
-'  float occ=0.3+0.7*h;',
+'  float occ=0.22+0.78*h*h;',
 '  vec3 col=base*(0.30+1.15*d*d)*occ+sheen*mix(vec3(0.34,0.30,0.27),vec3(0.25),wm)*d+rim*mix(vec3(0.22,0.19,0.17),vec3(0.25),wm);',
 '  gl_FragColor=vec4(col,1.);',
 '}'].join('\n');
@@ -130,7 +132,7 @@ Fur.prototype.draw=function(s){ var gl=this.gl,L=this.loc, asp=s.width/s.height;
   gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
   gl.useProgram(this.prog); gl.uniformMatrix4fv(L.uVP,false,VP); gl.uniformMatrix3fv(L.uRot,false,new Float32Array([cy,0,-sy, 0,1,0, sy,0,cy]));
   gl.uniform1f(L.uOmega,s.omega||0); gl.uniform1f(L.uTime,s.time||0); gl.uniform1f(L.uBob,s.bob||0); gl.uniform1f(L.uSq,s.squash||1); gl.uniform1f(L.uKick,s.kick||0);
-  gl.uniform3f(L.uEye,eye[0],eye[1],eye[2]); gl.uniform3f(L.uKey,-0.55,0.85,0.75); gl.uniform1f(L.uDens,s.density||125);
+  gl.uniform3f(L.uEye,eye[0],eye[1],eye[2]); gl.uniform3f(L.uKey,-0.55,0.85,0.75); gl.uniform1f(L.uDens,s.density||190);
   this.bind(this.plain); gl.uniform1f(L.uH,0); gl.drawElements(gl.TRIANGLES,this.plain.n,gl.UNSIGNED_SHORT,0);
   this.bind(this.cat); var n=s.shells||this.shells;
   for(var i=0;i<n;i++){ gl.uniform1f(L.uH,i/(n-1)); gl.drawElements(gl.TRIANGLES,this.cat.n,gl.UNSIGNED_SHORT,0); } };
