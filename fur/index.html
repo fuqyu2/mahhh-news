@@ -22,7 +22,7 @@ var V='?v=9', cv=document.getElementById('c'), gl=cv.getContext('webgl',{antiali
 var fur=null, ex=null, rig=null, life=null, stage=null, M=null, S=1, shells=40, last=0, fpsT=0, fpsN=0, down=null, moved=0, finger=null, drag=0;
 function size(){ var d=Math.min(window.devicePixelRatio||1,2)*S; cv.width=Math.round(innerWidth*d); cv.height=Math.round(innerHeight*d); if(ex) ex.lineWidth=Math.max(1,0.75*d); }
 size(); addEventListener('resize',size);
-function image(src){ return new Promise(function(ok,no){ var i=new Image(); i.onload=function(){ ok(i); }; i.onerror=no; i.src=src; }); }
+function image(src){ return new Promise(function(ok,no){ var i=new Image(); i.crossOrigin='anonymous'; i.onload=function(){ ok(i); }; i.onerror=no; i.src=src; }); }
 Promise.all([fetch('mitzy.json'+V).then(function(r){ return r.json(); }),fetch('mitzy.bin'+V).then(function(r){ return r.arrayBuffer(); }),image('noise.png'+V),image('mitzy_coat.png'+V)]).then(function(a){
   var meta=a[0]; rig=new Rig(meta.rig); fur=new Fur(gl,Mitzy.parse(a[1],meta),a[2],a[3],{noiseScale:meta.noiseScale}); ex=new Mitzy.Extras(gl,meta);
   life=new Life(meta,rig); stage=new Stage(); size(); requestAnimationFrame(frame); });
