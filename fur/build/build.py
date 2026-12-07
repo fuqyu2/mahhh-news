@@ -35,7 +35,7 @@ def ear_d(p,s):
     d=np.where(d2>0,np.sqrt(np.maximum(d2,0)**2+f**2)-th,np.maximum(np.abs(f)-th,d2))
     cup=(np.sqrt((w/0.054)**2+((u-0.062)/0.085)**2+((f-0.030)/0.026)**2)-1)*0.026
     return smax(d,-cup,0.012)
-HEAD_C=np.array([0,1.035,0.14]); NOSE=np.array([0,0.972,0.336]); EYE=[np.array([0.088*s,1.060,0.240]) for s in (1,-1)]; EYE_R=0.061
+HEAD_C=np.array([0,1.035,0.14]); NOSE=np.array([0,0.972,0.336]); EYE=[np.array([0.090*s,1.060,0.236]) for s in (1,-1)]; EYE_R=0.066
 def parts(p):
     P={}
     P['rump']=ell(p,[0,0.27,-0.10],[0.31,0.27,0.34]); P['torso']=ell(p,[0,0.50,0.00],[0.245,0.34,0.25]); P['chest']=ell(p,[0,0.69,0.09],[0.19,0.24,0.185])
@@ -43,7 +43,7 @@ def parts(p):
     P['neck']=cap(p,[0,0.80,0.10],[0,0.96,0.12],0.15,0.15)
     h=ell(p,HEAD_C,[0.198,0.156,0.165])
     for s in (1,-1):
-        h=smin(h,ell(p,[0.118*s,0.975,0.165],[0.105,0.095,0.105]),0.05)       # cheeks
+        h=smin(h,ell(p,[0.128*s,0.968,0.160],[0.112,0.098,0.108]),0.05)       # cheeks
         h=smin(h,ell(p,[0.080*s,1.104,0.222],[0.064,0.034,0.045]),0.04)    # brow
     h=smin(h,ell(p,[0,0.952,0.268],[0.094,0.062,0.064]),0.04)               # muzzle
     for s in (1,-1): h=smin(h,ell(p,[0.042*s,0.944,0.305],[0.047,0.040,0.041]),0.022)   # whisker pads
@@ -73,6 +73,7 @@ def region(p,nrm):
     L=np.where(p[:,1]>0.55,1.0+0.45*sstep(0.55,0.8,p[:,1]),L)                      # ruff grows toward the neck
     df=np.linalg.norm((p-np.array([0,1.005,0.30]))*np.array([1,1.15,1]),axis=1)      # distance from the middle of the face
     Lh=0.12+0.22*sstep(0.05,0.12,df)+0.50*sstep(0.10,0.18,df)+0.60*sstep(0.16,0.25,df)
+    Lh=Lh+0.75*sstep(0.10,0.17,np.abs(p[:,0]))*(1-sstep(1.02,1.09,p[:,1]))*sstep(0.14,0.22,df)
     Lh=np.where(p[:,1]>1.09,np.minimum(Lh,0.50+0.5*sstep(0.0,0.2,0.14-p[:,2])+0.5*sstep(0.10,0.2,np.abs(p[:,0]))),Lh)  # forehead and crown stay neat
     L=L*(1-headw)+Lh*headw
     for c in EYE: L=np.minimum(L,0.06+7.0*np.maximum(np.linalg.norm(p-c,axis=1)-EYE_R-0.006,0))
@@ -84,7 +85,7 @@ def region(p,nrm):
     L=np.where(p[:,1]<0.03,np.minimum(L,0.12),L); L=L*(0.9+0.1*sstep(-0.9,0.2,nrm[:,1]))
     # flow: which way the fur lies
     F=np.tile(np.array([0,-0.75,-0.12]),(n,1))
-    away=p-NOSE; away/= (np.linalg.norm(away,axis=1)[:,None]+1e-9); Fh=away*0.9+np.array([0,-0.42,-0.1]); F=F*(1-headw[:,None])+Fh*headw[:,None]
+    away=p-NOSE; away/= (np.linalg.norm(away,axis=1)[:,None]+1e-9); Fh=away*0.9+np.array([0,-0.42,-0.1])+np.stack([np.sign(p[:,0])*0.45*sstep(0.08,0.16,np.abs(p[:,0]))*(1-sstep(1.03,1.10,p[:,1])),np.zeros(n),np.zeros(n)],1); F=F*(1-headw[:,None])+Fh*headw[:,None]
     F=F*(1-tailw[:,None])+(tan*0.9+np.array([0,-0.25,0]))*tailw[:,None]
     F=F*(1-legw[:,None])+np.array([0,-0.95,0.1])*legw[:,None]; F=F*(1-paww[:,None])+np.array([0,-0.3,0.6])*paww[:,None]
     for s in (1,-1): ew=1-sstep(0.0,0.02,ear_d(p,s)); F=F*(1-ew[:,None])+(EAR[s]['u']*0.8)*ew[:,None]

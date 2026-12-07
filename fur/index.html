@@ -8,12 +8,12 @@ body{background:radial-gradient(ellipse at 50% 45%,#8e8480 0%,#6a625e 55%,#46414
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ver{position:fixed;right:10px;bottom:8px;font:11px sans-serif;color:rgba(255,255,255,.4)}
 </style></head><body>
-<canvas id="c"></canvas><div id="ver">fur 5 · <span id="fps"></span></div>
-<script src="fur.js?v=5"></script>
-<script src="mitzy.js?v=5"></script>
+<canvas id="c"></canvas><div id="ver">fur 6 · <span id="fps"></span></div>
+<script src="fur.js?v=6"></script>
+<script src="mitzy.js?v=6"></script>
 <script>
 (function(){
-var V='?v=5', cv=document.getElementById('c'), gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:true,depth:true});
+var V='?v=6', cv=document.getElementById('c'), gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:true,depth:true});
 var fur=null, ex=null, S=1, yaw=0.3, omega=0.28, bob=0, bobV=0, drag=null, moved=0, last=0, slow=0, fpsT=0, fpsN=0;
 var blinkAt=2.5, blinkLen=0.22, gaze=[0,0], look=null, wander=[0,0], wanderAt=0;
 function size(){ var d=Math.min(window.devicePixelRatio||1,2)*S; cv.width=Math.round(innerWidth*d); cv.height=Math.round(innerHeight*d); }

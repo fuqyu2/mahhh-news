@@ -25,7 +25,7 @@ var FS=[
 '  vec3 tex=texture2D(uTex,vUv).rgb;',
 '  float shortness=1.-smoothstep(0.22,0.7,vLen);',                       // short fur grows dense, so the skin never shows through it
 '  float dark=1.-smoothstep(0.08,0.45,dot(tex,vec3(0.333)));',
-'  vec3 lift=dark*shortness*vec3(0.028,0.025,0.023)*(0.35+0.65*key);',
+'  vec3 lift=dark*shortness*vec3(0.010,0.009,0.008)*(0.35+0.65*key);',
 '  if(uSupport>0.5){ gl_FragColor=vec4(tex*mix(uMaxAo,0.95,shortness)*uColor*light+lift*0.8,1.); return; }',
 '  vec4 n=texture2D(uNoise,uNoiseScale*vUv);',
 '  float dense=max(n.r,0.5+0.5*fract(n.g*7.31+n.r*3.17));',
@@ -33,7 +33,7 @@ var FS=[
 '  if(rel>=1.) discard;',
 '  float ao=uMaxAo+(1.-uMaxAo)*0.9*rel*rel; ao=mix(ao,1.,shortness*0.6);',
 '  vec3 col=tex*uColor*n.g*ao*light;',
-'  col+=dark*vec3(0.105,0.092,0.085)*rel*rel*n.g*(0.35+0.65*key)+lift;',              // black fur catches a little light along its tips
+'  col+=dark*vec3(0.105,0.092,0.085)*rel*rel*n.g*(0.35+0.65*key)*mix(1.,0.30,shortness)+lift;',              // black fur catches a little light along its tips
 '  gl_FragColor=vec4(col,pow(1.-rel,uSoft));',
 '}'].join('\n');
 

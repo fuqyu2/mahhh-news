@@ -17,24 +17,24 @@ var EFS=['precision highp float; uniform float uLid, uSide; uniform vec2 uGaze; 
 'float hash(float x){ return fract(sin(x*127.1)*43758.5453); }',
 'void main(){',
 '  vec3 l=normalize(vLoc); vec2 q=l.xy; q.x*=uSide;',                                   // q.x runs from the nose side (-) to the outer corner (+)
-'  float ca=cos(0.13), sa=sin(0.13); vec2 a=vec2(q.x*ca+q.y*sa,-q.x*sa+q.y*ca);',        // outer corner a little higher
-'  float xx=clamp(a.x/0.80,-1.,1.), arch=1.-xx*xx, open=1.-uLid;',
-'  float up=(0.53*pow(arch,0.72)+0.04*a.x)*open-0.02*uLid, lo=-(0.47*pow(arch,0.75)-0.04*a.x)*mix(1.,0.25,uLid);',
+'  float ca=cos(0.07), sa=sin(0.07); vec2 a=vec2(q.x*ca+q.y*sa,-q.x*sa+q.y*ca);',        // outer corner a little higher
+'  float xx=clamp(a.x/0.78,-1.,1.), arch=1.-xx*xx, open=1.-uLid;',
+'  float up=(0.62*pow(arch,0.62)+0.03*a.x)*open-0.06*uLid, lo=-(0.58*pow(arch,0.66)-0.03*a.x)*mix(1.,0.,uLid*uLid);',
 '  float inside=smoothstep(0.,0.035,up-a.y)*smoothstep(0.,0.035,a.y-lo);',
-'  vec2 g=(q-uGaze)/1.12; float r=length(g), ang=atan(g.y,g.x);',
+'  vec2 g=(q-uGaze)/1.16; float r=length(g), ang=atan(g.y,g.x);',
 '  float fib=0.5+0.5*sin(ang*46.+sin(ang*9.)*2.+r*14.); float fib2=hash(floor(ang*30.));',
-'  vec3 inner=vec3(0.80,0.74,0.31), mid=vec3(0.64,0.67,0.26), outer=vec3(0.38,0.45,0.18);',
-'  vec3 iris=mix(inner,mid,smoothstep(0.24,0.42,r)); iris=mix(iris,outer,smoothstep(0.44,0.70,r)); iris*=0.84+0.22*fib*(0.6+0.4*fib2);',
-'  iris=mix(iris,vec3(0.03,0.035,0.02),smoothstep(0.66,0.76,r));',                     // dark ring at the rim
-'  float pup=1.-smoothstep(0.92,1.06,length(g/vec2(0.27,0.35)));',                     // big soft indoor pupils
-'  iris=mix(iris,vec3(0.008,0.008,0.012),pup);',
-'  iris*=mix(0.38,1.,smoothstep(0.0,0.34,up-a.y));',                                    // shadow under the upper lid
+'  vec3 inner=vec3(0.74,0.66,0.30), mid=vec3(0.66,0.61,0.27), outer=vec3(0.45,0.45,0.21);',
+'  vec3 iris=mix(inner,mid,smoothstep(0.24,0.42,r)); iris=mix(iris,outer,smoothstep(0.44,0.70,r)); iris*=0.90+0.13*fib*(0.6+0.4*fib2);',
+'  iris=mix(iris,vec3(0.05,0.045,0.02),smoothstep(0.70,0.78,r));',                     // dark ring at the rim
+'  float pup=1.-smoothstep(0.88,1.08,length(g/vec2(0.215,0.36)));',                     // big soft indoor pupils
+'  iris=mix(iris,vec3(0.022,0.016,0.012),pup);',
+'  iris*=mix(0.42,1.,smoothstep(0.0,0.30,up-a.y));',                                    // shadow under the upper lid
 '  vec3 N=normalize(vNor); float wrap=0.72+0.28*clamp(dot(N,normalize(vec3(-0.4,0.7,0.6))),0.,1.);',
 '  vec3 col=iris*wrap;',
 '  vec3 H=normalize(normalize(vec3(-0.5,0.75,0.6))+vec3(0.,0.,1.)); float sp=pow(max(dot(N,H),0.),260.)*1.6+pow(max(dot(N,H),0.),40.)*0.10;',
 '  vec3 H2=normalize(normalize(vec3(0.55,0.15,0.7))+vec3(0.,0.,1.)); sp+=pow(max(dot(N,H2),0.),500.)*0.5;',
 '  col+=sp*inside;',
-'  vec3 lid=vec3(0.088,0.079,0.076)*(0.8+0.3*clamp(N.y,0.,1.)); lid=mix(vec3(0.010),lid,smoothstep(0.0,0.045,max(a.y-up,lo-a.y)));',
+'  vec3 lid=vec3(0.060,0.055,0.054)*(0.8+0.3*clamp(N.y,0.,1.)); lid=mix(lid,mix(vec3(0.012),lid,smoothstep(0.0,0.05,max(a.y-up,lo-a.y))),1.-smoothstep(0.70,0.80,abs(a.x)));',
 '  gl_FragColor=vec4(mix(lid,col,inside),1.);',
 '}'].join('\n');
 var WVS=['attribute vec3 aPos; attribute vec3 aTan; attribute vec2 aSide; attribute vec3 aCol;',HEAD,'uniform vec2 uPx; varying float vS, vT; varying vec3 vCol;',
