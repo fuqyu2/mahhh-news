@@ -35,6 +35,7 @@ var EFS=['precision highp float; uniform float uLid, uSide; uniform vec2 uGaze; 
 '  vec3 H2=normalize(normalize(vec3(0.55,0.15,0.7))+vec3(0.,0.,1.)); sp+=pow(max(dot(N,H2),0.),500.)*0.5;',
 '  col+=sp*inside;',
 '  vec3 lid=vec3(0.060,0.055,0.054)*(0.8+0.3*clamp(N.y,0.,1.)); lid=mix(lid,mix(vec3(0.012),lid,smoothstep(0.0,0.05,max(a.y-up,lo-a.y))),1.-smoothstep(0.70,0.80,abs(a.x)));',
+'  lid+=vec3(0.05,0.045,0.043)*uLid*arch*(1.-smoothstep(0.0,0.035,abs(a.y+0.045)));',                 // the closed lid line
 '  gl_FragColor=vec4(mix(lid,col,inside),1.);',
 '}'].join('\n');
 var WVS=['attribute vec3 aPos; attribute vec3 aTan; attribute vec2 aSide; attribute vec3 aCol;',HEAD,'uniform vec2 uPx; varying float vS, vT; varying vec3 vCol;',
