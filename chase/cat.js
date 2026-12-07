@@ -17,7 +17,7 @@ function ease(o,key,target,rate,dt){ var y=o[key]-target, v=o[key+'V']||0, e=Mat
 
 function Cat(rig,o){ o=o||{}; this.rig=rig; this.name=o.name||'cat'; this.pos=[o.x||0,FLOOR,o.z||0]; this.ground=FLOOR; this.yaw=o.yaw||0; this.radius=0.30;
   this.v=0; this.vg=0; this.vS=0; this.gS=0; this.mvS=0; this.D=0.4; this.vy=0; this.air=false; this.leap=null; this.ph=o.phase||0; this.yawRate=0; this.accelS=0;
-  this.airW=0; this.airVy=0; this.airPitch=0; this.sitW=o.sit?1:0; this.hOff=0; this.hVel=0; this.lean=0; this.bend=0; this.tailSide=0; this.tailVel=0; this.lookYaw=0; this.lookPitch=0; this.earBack=0;
+  this.airW=0; this.airVy=0; this.airPitch=0; this.sitW=o.sit?1:0; this.hOff=0; this.hVel=0; this.lean=0; this.bend=0; this.tailSide=0; this.tailVel=0; this.tailAvoid=0; this.tailAv=0; this.tailLift=0; this.tailLf=0; this.lookYaw=0; this.lookPitch=0; this.earBack=0;
   this.boost=0; this.fluff=1; this.daze=0; this.t=Math.random()*10; this.lid=0; this.blinkAt=this.t+2+Math.random()*3; this.rows=new Float32Array(rig.n*12); this.headM=null; this.headP=[0,0,0]; this.P=null; }
 /* one step of time. w: {to:[x,z] where she wants to be (or null), speed, sit: sit down when still, look:[x,y,z], face: a yaw to turn to when still}
    world: {collide(x,z,r,height,cat) -> [x,z]} */
@@ -49,7 +49,7 @@ Cat.prototype.step=function(dt,w,world){ w=w||{}; this.t+=dt; this.dt=dt; var px
   ease(this,'lean',clamp(-this.yawRate*this.v*2.3,-17,17),9,dt); ease(this,'bend',clamp(this.yawRate*5.5,-15,15),9,dt);
   this.tailVel+=(46*(-this.yawRate*0.9-this.tailSide)-7.5*this.tailVel)*dt; this.tailSide+=this.tailVel*dt;
   var ly=0, lp=0; if(w.look){ var lx=w.look[0]-this.pos[0], lz=w.look[2]-this.pos[2]; ly=clamp(wrapA(Math.atan2(lx,lz)-this.yaw)*180/PI,-75,75); lp=clamp(Math.atan2(w.look[1]-(this.pos[1]+0.75),Math.hypot(lx,lz))*180/PI,-25,30); }
-  ease(this,'lookYaw',ly,7,dt); ease(this,'lookPitch',lp,7,dt); ease(this,'earBack',this.air?0.8:sstep(1.6,3,this.v),9,dt);
+  ease(this,'tailAv',this.tailAvoid,6,dt); ease(this,'tailLf',this.tailLift,5,dt); ease(this,'lookYaw',ly,7,dt); ease(this,'lookPitch',lp,7,dt); ease(this,'earBack',this.air?0.8:sstep(1.6,3,this.v),9,dt);
   if(this.boost>0) this.boost-=dt; ease(this,'fluff',this.boost>0?1.3:1,this.boost>0?11:3,dt);
   var bl=(this.t-this.blinkAt)/0.2; this.lid=bl>0&&bl<1?Math.sin(bl*PI):0; if(bl>=1) this.blinkAt=this.t+2.5+Math.random()*4; };
 /* a hop: straight up from where she is, carrying her speed (a pounce when she is running) */
@@ -77,12 +77,12 @@ Cat.prototype.pose=function(){ var rig=this.rig, g=this.gS, mv=this.mvS, gm=g*mv
     neck:{r:[(-9*gm-0.5*spineP)*gw-(6+0.4*airPitch)*aw,this.lookYaw*0.3,0]},head:{r:[this.lookPitch-3*gm*gw,this.lookYaw,0],level:true},earL:{r:[-30*eb,0,18*eb]},earR:{r:[-30*eb,0,-18*eb]},
     legs:{FL:foot('FL',0.105,0.33,0.20),FR:foot('FR',-0.105,0.33,0.20),BL:foot('BL',0.15,-0.46,0.24),BR:foot('BR',-0.15,-0.46,0.24)},tail:[]};
   var up=[-8,-4,0,4,6,8,12,16], out=[50,12,2,0,-2,-2,0,2];                               // tail up when she stands, streaming behind when she runs or flies
-  for(var k=0;k<8;k++) spec.tail.push([lerp(up[k],out[k],run)+gm*gw*4*Math.sin(TAU*(ph-0.09*k)),this.tailSide*(0.6+0.25*k)+(1.4+0.45*k)*Math.sin(t*1.3-k*0.55)*(0.35+0.65*still)]);
+  for(var k=0;k<8;k++) spec.tail.push([lerp(up[k],out[k],run*(1-this.tailLf))-this.tailLf*(k<3?16:2)+gm*gw*4*Math.sin(TAU*(ph-0.09*k)),this.tailSide*(0.6+0.25*k)+this.tailAv*(0.35+0.2*k)+(1.4+0.45*k)*Math.sin(t*1.3-k*0.55)*(0.35+0.65*still)]);
   var P=rig.solve(spec);
   if(this.sitW>0.002) P=rig.blend(P,rig.solve(PP.sit({turn:this.lookYaw,chin:this.lookPitch*0.6})),sstep(0,1,this.sitW));
   this.P=P; return P; };
 /* bones for drawing, and where her head is */
-Cat.prototype.place=function(){ var rig=this.rig, P=this.pose(); rig.update(P,{pos:this.pos,yaw:this.yaw}); this.rows.set(rig.rows); this.headM=rig.mat4('head'); this.headP=rig.gp[rig.I.head].slice(); };
+Cat.prototype.place=function(){ var rig=this.rig, P=this.pose(); rig.update(P,{pos:this.pos,yaw:this.yaw}); this.rows.set(rig.rows); this.headM=rig.mat4('head'); this.headP=rig.gp[rig.I.head].slice(); this.headC=rig.carry('head',[0,0.78,0.70]); this.tailPts=['tail3','tail5','tail7','tail8'].map(function(n){ return rig.gp[rig.I[n]].slice(); }); };
 Cat.FLOOR=FLOOR; Cat.GRAV=GRAV;
 if(CJS) module.exports=Cat; else root.Cat=Cat;
 })(this);
