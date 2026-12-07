@@ -8,6 +8,10 @@ uniform float u_velocityScale;
 uniform vec4 u_splatColor;
 uniform sampler2D u_placeTexture;
 uniform float u_usePlace;
+uniform sampler2D u_maskTexture;
+uniform float u_useMask;
+uniform vec3 u_tint;
+uniform float u_tintAmount;
 uniform vec2 u_paintingDimensions;
 uniform vec2 u_paintingPosition;
 #endif
@@ -56,10 +60,19 @@ void main () {
     gl_FragColor = vec4(clampVelocity(velocity * u_velocityScale), 0.0, multiplier);
 #else
     vec3 pigment = u_splatColor.rgb;
+    float amount = u_splatColor.a * multiplier;
+    vec2 paintingUV = (v_quadPosition - u_paintingPosition) / u_paintingDimensions;
     if (u_usePlace > 0.5) {
-        vec3 place = texture2D(u_placeTexture, (v_quadPosition - u_paintingPosition) / u_paintingDimensions).rgb;
+        //paint the finished picture through, recoloured toward the colour she chose
+        vec3 place = texture2D(u_placeTexture, paintingUV).rgb;
+        float l = dot(place, vec3(0.299, 0.587, 0.114));
+        place = mix(place, clamp(l * u_tint, 0.0, 1.0), u_tintAmount);
         pigment = vec3(1.0 - place.g, 1.0 - place.r, 1.0 - place.b);
     }
-    gl_FragColor = vec4(pigment, u_splatColor.a * multiplier);
+    if (u_useMask > 0.5) {
+        //only the part being worked on takes paint
+        amount *= texture2D(u_maskTexture, paintingUV).r;
+    }
+    gl_FragColor = vec4(pigment, amount);
 #endif
 }

@@ -54,13 +54,21 @@ var Simulator = (function () {
             'varying vec2 v_coordinates;',
             'uniform sampler2D u_paint;',
             'uniform sampler2D u_image;',
+            'uniform sampler2D u_mask;',
+            'uniform float u_useMask;',
+            'uniform vec3 u_tint;',
+            'uniform float u_tintAmount;',
             'uniform float u_t;',
             'void main () {',
             '    vec4 current = texture2D(u_paint, v_coordinates);',
             '    vec3 c = texture2D(u_image, v_coordinates).rgb;',
             '    float lum = dot(c, vec3(0.299, 0.587, 0.114));',
-            '    vec4 target = vec4(1.0 - c.g, 1.0 - c.r, 1.0 - c.b, 0.25 + 0.9 * lum);',
-            '    gl_FragColor = mix(current, target, u_t);',
+            '    c = mix(c, clamp(lum * u_tint, 0.0, 1.0), u_tintAmount);',
+            '    float t = u_t;',
+            '    if (u_useMask > 0.5) t *= texture2D(u_mask, v_coordinates).r;',
+            '    vec3 pigment = vec3(1.0 - c.g, 1.0 - c.r, 1.0 - c.b);',
+            '    float height = max(current.a, 0.25 + 0.9 * lum);', //never flatten the ridges her brush left
+            '    gl_FragColor = vec4(mix(current.rgb, pigment, t), mix(current.a, height, t));',
             '}'
         ].join('\n'));
 
@@ -234,8 +242,10 @@ var Simulator = (function () {
     };
 
     //t = 1 replaces the painting with the image, smaller t moves it part of the way there
-    Simulator.prototype.blendToImage = function (imageTexture, t) {
+    Simulator.prototype.blendToImage = function (imageTexture, t, options) {
         var wgl = this.wgl;
+        options = options || {};
+        var tint = options.tint || [1, 1, 1];
 
         var drawState = wgl.createDrawState()
             .bindFramebuffer(this.simulationFramebuffer)
@@ -244,6 +254,10 @@ var Simulator = (function () {
             .uniform1f('u_t', t)
             .uniformTexture('u_paint', 0, wgl.TEXTURE_2D, this.paintTexture)
             .uniformTexture('u_image', 1, wgl.TEXTURE_2D, imageTexture)
+            .uniform1f('u_useMask', options.mask ? 1.0 : 0.0)
+            .uniformTexture('u_mask', 2, wgl.TEXTURE_2D, options.mask || this.blankTexture)
+            .uniform3f('u_tint', tint[0], tint[1], tint[2])
+            .uniform1f('u_tintAmount', options.tintAmount || 0.0)
             .vertexAttribPointer(this.quadVertexBuffer, this.seedProgram.getAttribLocation('a_position'), 2, wgl.FLOAT, false, 0, 0);
 
         wgl.framebufferTexture2D(this.simulationFramebuffer, wgl.FRAMEBUFFER, wgl.COLOR_ATTACHMENT0, wgl.TEXTURE_2D, this.paintTextureTemp, 0);
@@ -283,7 +297,9 @@ var Simulator = (function () {
         return simulationArea;
     };
 
-    Simulator.prototype.splat = function (brush, zThreshold, paintingRectangle, splatColor, splatRadius, velocityScale, placeTexture) {
+    Simulator.prototype.splat = function (brush, zThreshold, paintingRectangle, splatColor, splatRadius, velocityScale, placeTexture, options) {
+        options = options || {};
+        var tint = options.tint || [1, 1, 1];
 
         //the area we need to simulate for this set of splats
         var brushPadding = Math.ceil(brush.scale * SPLAT_PADDING);
@@ -346,7 +362,11 @@ var Simulator = (function () {
             .uniformTexture('u_previousPositionsTexture', 1, wgl.TEXTURE_2D, brush.previousPositionsTexture)
             .uniform1f('u_zThreshold', zThreshold)
             .uniform1f('u_usePlace', placeTexture ? 1.0 : 0.0)
-            .uniformTexture('u_placeTexture', 2, wgl.TEXTURE_2D, placeTexture || this.blankTexture);
+            .uniformTexture('u_placeTexture', 2, wgl.TEXTURE_2D, placeTexture || this.blankTexture)
+            .uniform1f('u_useMask', options.mask ? 1.0 : 0.0)
+            .uniformTexture('u_maskTexture', 3, wgl.TEXTURE_2D, options.mask || this.blankTexture)
+            .uniform3f('u_tint', tint[0], tint[1], tint[2])
+            .uniform1f('u_tintAmount', options.tintAmount || 0.0);
 
         wgl.framebufferTexture2D(this.simulationFramebuffer, wgl.FRAMEBUFFER, wgl.COLOR_ATTACHMENT0, wgl.TEXTURE_2D, this.paintTexture, 0);
         wgl.drawElements(splatPaintDrawState, wgl.TRIANGLES, brush.splatIndexCount * brush.bristleCount / brush.maxBristleCount, wgl.UNSIGNED_SHORT, 0);

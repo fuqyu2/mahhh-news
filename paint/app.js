@@ -1,41 +1,42 @@
 'use strict';
 
-// ---------- page layout: where the painting, frame, card, buttons and pots sit ----------
-var ASPECT = 3 / 2;
+// The guided painting: she leads a dot with her finger, the brush rides the dot along a path she never sees,
+// and the picture forms part by part. The steps, paths and masks come from steps.json.
 
-var POT_COUNT = 15;
+var ASPECT = 2 / 3;            // the painting is upright
+var SIM_WIDTH = 880;           // the wet paint is simulated at this width on every device
 
+// ---------- brushes: each one really is a different brush in the paint engine ----------
+// bristles: how many hairs. size: brush size as a fraction of the painting's width. load: how much paint it lays down.
+// wet: how much it drags the paint already there. spread: how far the paint spreads from each hair.
+var BRUSHES = {
+    liner:  { name: 'Liner',     bristles: 10,  size: 0.012, load: 0.10, wet: 0.004, spread: 1.6 },
+    round:  { name: 'Round',     bristles: 40,  size: 0.022, load: 0.07, wet: 0.006, spread: 2.0 },
+    dry:    { name: 'Dry brush', bristles: 16,  size: 0.034, load: 0.05, wet: 0.002, spread: 1.5 },
+    soft:   { name: 'Soft wash', bristles: 100, size: 0.034, load: 0.05, wet: 0.030, spread: 2.5 },
+    dabber: { name: 'Dabber',    bristles: 60,  size: 0.028, load: 0.11, wet: 0.010, spread: 2.2 }
+};
+var BRUSH_ICON = {
+    liner:  '<svg viewBox="0 0 64 64"><path d="M50 6l8 8-30 30-8-8z" fill="#9a5a2c" stroke="#3a2412" stroke-width="2"/><path d="M20 36l8 8-4 4-8-8z" fill="#cfd3d6" stroke="#3a2412" stroke-width="2"/><path d="M16 40l8 8C17 53 10 56 4 60c4-6 7-13 12-20z" fill="#2b2622"/></svg>',
+    round:  '<svg viewBox="0 0 64 64"><path d="M46 6l12 12-24 24-12-12z" fill="#9a5a2c" stroke="#3a2412" stroke-width="2"/><path d="M22 30l12 12-5 5-12-12z" fill="#cfd3d6" stroke="#3a2412" stroke-width="2"/><path d="M17 35l12 12c-6 6-14 8-23 11 3-9 5-17 11-23z" fill="#2b2622"/></svg>',
+    dry:    '<svg viewBox="0 0 64 64"><path d="M42 4l18 18-16 16-18-18z" fill="#9a5a2c" stroke="#3a2412" stroke-width="2"/><path d="M26 20l18 18-6 6-18-18z" fill="#cfd3d6" stroke="#3a2412" stroke-width="2"/><path d="M20 26l4 4-14 20zM25 31l4 4-18 22zM30 36l4 4-20 20zM35 41l3 3-17 15z" fill="#2b2622"/></svg>',
+    soft:   '<svg viewBox="0 0 64 64"><path d="M40 4l20 20-16 16-20-20z" fill="#9a5a2c" stroke="#3a2412" stroke-width="2"/><path d="M24 20l20 20-7 7-20-20z" fill="#cfd3d6" stroke="#3a2412" stroke-width="2"/><path d="M17 27l20 20c-8 10-20 13-33 13 0-13 3-25 13-33z" fill="#2b2622"/></svg>',
+    dabber: '<svg viewBox="0 0 64 64"><path d="M44 6l14 14-20 20-14-14z" fill="#9a5a2c" stroke="#3a2412" stroke-width="2"/><path d="M24 26l14 14-5 5-14-14z" fill="#cfd3d6" stroke="#3a2412" stroke-width="2"/><circle cx="17" cy="47" r="12" fill="#2b2622"/></svg>'
+};
+
+// ---------- page layout: the frame is a fixed window, the painting moves and zooms behind it ----------
 function layout (W, H) {
     var small = Math.min(W, H) < 560;
-    var side = W > H;                                             // landscape: pots in a panel on the right
-    var f = Math.max(14, Math.min(34, Math.min(W, H) * 0.036));   // frame thickness
-    var topH = small ? 14 : 22;                                   // breathing room above the frame
-    var rowH = small ? 56 : 74;                                   // buttons + plaque
-    var pot, panelW = 0, potsH = 0;
-
-    if (side) {
-        var cols = H < 560 ? 3 : 2, rows = Math.ceil(POT_COUNT / cols);
-        pot = Math.max(28, Math.min(64, (H - 20) / rows - 26));
-        panelW = cols * (pot + 22) + 14;
-    } else {
-        pot = small ? 38 : Math.max(48, Math.min(64, W / 14));
-        var perRow = Math.max(1, Math.floor((W - 12) / (pot + 16)));
-        potsH = Math.ceil(POT_COUNT / perRow) * (pot + 28) + 16;
-    }
-
-    var areaW = W - panelW;
-    var availW = areaW - 2 * (f + (small ? 8 : 22));
-    var availH = H - topH - rowH - potsH - 2 * f - 12;
+    var f = Math.max(12, Math.min(30, Math.min(W, H) * 0.032));   // frame thickness
+    var topH = small ? 34 : 40, bottomH = small ? 40 : 52;
+    var availW = W - 2 * (f + (small ? 6 : 14));
+    var availH = H - topH - bottomH - 2 * f;
     var w = Math.min(availW, availH * ASPECT);
     var h = w / ASPECT;
-    var left = (areaW - w) / 2;
-    var top = topH + f + Math.max(0, (availH - h) / 2);
-
-    return { left: left, top: top, width: w, height: h, f: f, pot: pot, topH: topH, rowH: rowH, side: side, panelW: panelW,
-             fine: Math.max(7, Math.min(13, Math.min(W, H) / 60)), broad: Math.max(14, Math.min(26, Math.min(W, H) / 30)) };
+    return { left: (W - w) / 2, top: topH + f + Math.max(0, (availH - h) / 2), width: w, height: h, f: f };
 }
 
-function place () {
+function placeFrame () {
     var L = layout(window.innerWidth, window.innerHeight);
     var frame = document.getElementById('frame');
     frame.style.left = (L.left - L.f) + 'px';
@@ -44,14 +45,7 @@ function place () {
     frame.style.height = (L.height + 2 * L.f) + 'px';
     frame.style.borderWidth = L.f + 'px';
     frame.style.setProperty('--f', L.f + 'px');
-
-    var row = document.getElementById('row'), pots = document.getElementById('pots');
-    row.style.top = (L.top + L.height + L.f + 6) + 'px';
-    row.style.height = L.rowH + 'px';
-    row.style.right = L.panelW + 'px';
-    pots.className = L.side ? 'side' : '';
-    pots.style.width = L.side ? L.panelW + 'px' : '';
-    document.documentElement.style.setProperty('--pot', L.pot + 'px');
+    return L;
 }
 
 // ---------- what this device can do ----------
@@ -88,121 +82,314 @@ var painter = null;
 
     var fullPaint = floatRender && floatLinear !== null;
     if (!fullPaint && !halfOK) return;
-    if (!floatRender && !halfOK) return;
 
-    var W = window.innerWidth, H = window.innerHeight;
+    var L = layout(window.innerWidth, window.innerHeight);
     PaintCaps = {
         paintType: fullPaint ? wgl.FLOAT : halfExt.HALF_FLOAT_OES,
         brushType: floatRender ? wgl.FLOAT : halfExt.HALF_FLOAT_OES,
         pack: function (values) { return floatRender ? new Float32Array(values) : toHalf(values); },
-        resolutionScale: 1.5,
-        brushScale: layout(W, H).fine,
+        resolutionScale: SIM_WIDTH / L.width,
+        brushScale: 12,
         layout: layout
     };
 }());
 
-// ---------- the brushes and the pots ----------
-var COLORS = [
-    ['Red', [0.80, 0.16, 0.14]], ['Yellow', [0.96, 0.78, 0.16]], ['Blue', [0.16, 0.36, 0.70]],
-    ['Green', [0.22, 0.52, 0.27]], ['White', [0.97, 0.95, 0.90]], ['Black', [0.12, 0.10, 0.09]]
-];
-// real things: each paints its own picture through wherever she brushes
-var THINGS = [
-    ['Gold', 'art/tex-gold.jpg'], ['Velvet', 'art/tex-velvet.jpg'], ['Ermine', 'art/tex-ermine.jpg'],
-    ["Mitzy's fur", 'art/tex-mitzy.jpg'], ['Pond', 'art/place-summer.jpg'], ['Snow', 'art/place-winter.jpg']
-];
-var BRUSH_SVG = {
-    fine: '<svg viewBox="0 0 64 64"><path d="M46 6l12 12-24 24-12-12z" fill="#9a5a2c" stroke="#3a2412" stroke-width="2"/><path d="M22 30l12 12-5 5-12-12z" fill="#cfd3d6" stroke="#3a2412" stroke-width="2"/><path d="M17 35l12 12c-6 6-14 8-23 11 3-9 5-17 11-23z" fill="#2b2622"/></svg>',
-    broad: '<svg viewBox="0 0 64 64"><path d="M40 4l20 20-16 16-20-20z" fill="#9a5a2c" stroke="#3a2412" stroke-width="2"/><path d="M24 20l20 20-7 7-20-20z" fill="#cfd3d6" stroke="#3a2412" stroke-width="2"/><path d="M17 27l20 20-14 13-19-19z" fill="#2b2622"/></svg>'
-};
-
-function buildPots () {
-    var pots = document.getElementById('pots');
-
-    function add (group, label, cls, style, onPick, html) {
-        var b = document.createElement('button');
-        b.className = 'pot ' + cls;
-        var s = document.createElement('span');
-        if (html) s.innerHTML = html;
-        for (var k in style) s.style[k] = style[k];
-        b.appendChild(s);
-        b.appendChild(document.createTextNode(label));
-        var pick = function (e) {
-            if (e) e.preventDefault();
-            group.forEach(function (o) { o.classList.remove('on'); });
-            b.classList.add('on');
-            onPick();
-        };
-        b.addEventListener('touchstart', pick, { passive: false });
-        b.addEventListener('click', pick);
-        pots.appendChild(b);
-        group.push(b);
-        return pick;
-    }
-
-    // two brushes on the ledge
-    var brushes = [];
-    var L = layout(window.innerWidth, window.innerHeight);
-    var fine = add(brushes, 'Fine', 'brush', {}, function () { painter.brushScale = layout(window.innerWidth, window.innerHeight).fine; }, BRUSH_SVG.fine);
-    add(brushes, 'Broad', 'brush', {}, function () { painter.brushScale = layout(window.innerWidth, window.innerHeight).broad; }, BRUSH_SVG.broad);
-    fine();
-
-    // what is on the brush
-    var paints = [];
-    var first = null;
-    COLORS.forEach(function (c, n) {
-        var rgb = c[1];
-        var pick = add(paints, c[0], 'color', { background: 'rgb(' + rgb.map(function (v) { return Math.round(v * 255); }).join(',') + ')' },
-            function () { painter.setTool({ rgb: rgb, alpha: 0.045, push: 0.008, place: null }); });
-        if (n === 0) first = pick;
-    });
-    add(paints, 'Smudge', 'smudge', {}, function () { painter.setTool({ rgb: null, alpha: 0, push: 0.034, place: null }); }, '\u261D\uFE0F');
-    THINGS.forEach(function (p) {
-        var texture = null;
+// ---------- small helpers ----------
+function $ (id) { return document.getElementById(id); }
+function tap (el, fn) {
+    var go = function (e) { e.preventDefault(); e.stopPropagation(); fn(e); };
+    el.addEventListener('touchstart', go, { passive: false });
+    el.addEventListener('click', go);
+}
+function ease (t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+function loadImage (src) {
+    return new Promise(function (resolve, reject) {
         var image = new Image();
-        image.onload = function () { texture = painter.imageTexture(image, 1200, 800); };
-        image.src = p[1];
-        add(paints, p[0], 'place', { backgroundImage: 'url(' + p[1] + ')' }, function () {
-            painter.setTool({ rgb: [1, 1, 1], alpha: 0.07, push: 0.005, place: texture });
-        });
+        image.onload = function () { resolve(image); };
+        image.onerror = function () { reject(new Error('could not load ' + src)); };
+        image.src = src;
     });
-    first(); // she starts with real paint on a fine brush
 }
 
-// ---------- the wall of her versions ----------
+// ---------- the wall of her finished paintings ----------
 var WALL_KEY = 'mahhh_paint_wall', WALL_MAX = 24;
-
 function readWall () { try { return JSON.parse(localStorage.getItem(WALL_KEY)) || []; } catch (e) { return []; } }
 function writeWall (list) {
     while (list.length > 0) {
         try { localStorage.setItem(WALL_KEY, JSON.stringify(list)); return; } catch (e) { list.shift(); } // full: let the oldest go
     }
 }
-
 function showWall (isNew) {
-    var hung = document.getElementById('hung');
+    var hung = $('hung');
     hung.innerHTML = '';
-    function figure (src, caption, cls) {
-        var f = document.createElement('figure');
-        if (cls) f.className = cls;
-        var img = document.createElement('img'); img.src = src; img.alt = '';
-        var c = document.createElement('figcaption'); c.textContent = caption;
-        f.appendChild(img); f.appendChild(c); hung.appendChild(f);
-        return f;
-    }
-    var list = readWall(), last = null;
+    var list = readWall();
     for (var i = list.length - 1; i >= 0; --i) {
-        var f = figure(list[i].img, 'by Maryellen · ' + list[i].day, isNew && i === list.length - 1 ? 'new' : '');
-        if (i === list.length - 1) last = f;
+        var f = document.createElement('figure');
+        if (isNew && i === list.length - 1) f.className = 'new';
+        var img = document.createElement('img'); img.src = list[i].img; img.alt = '';
+        var c = document.createElement('figcaption'); c.textContent = 'by Maryellen · ' + list[i].day;
+        f.appendChild(img); f.appendChild(c); hung.appendChild(f);
     }
-    figure('art/portrait.jpg', 'The Family');
-    document.getElementById('wall').classList.add('on');
+    $('wall').classList.add('on');
     hung.scrollTop = 0;
 }
 
+// ---------- the guide ----------
+var Guide = {
+    data: null, finalTexture: null, masks: [], restMask: null, baseTexture: null,
+    base: null,                                   // the frame's window, css pixels from the top left
+    cam: { u: 0.5, v: 0.5, z: 1 }, camFrom: null, camTo: null, camT: 1, camDur: 1,
+    step: -1, phase: 'loading',                   // loading, choose, travel, paint, hop, settle, finish, done
+    brush: null, color: null,
+    stroke: 0, seg: 0, segT: 0,                   // where the dot is on the path
+    dot: { u: 0.5, v: 0.5 }, hopFrom: null, hopTo: null, hopT: 0,
+    finger: null,                                 // css pixels, or null when lifted
+    settleFrames: 0, lastTime: 0, moved: false,
+
+    // --- camera ---
+    rectFor: function (cam) {
+        var B = this.base, w = B.width * cam.z, h = B.height * cam.z;
+        var left = B.left + B.width / 2 - cam.u * w, top = B.top + B.height / 2 - cam.v * h;
+        left = Math.min(B.left, Math.max(B.left + B.width - w, left));
+        top = Math.min(B.top, Math.max(B.top + B.height - h, top));
+        return { left: left, top: top, width: w, height: h };
+    },
+    moveCamera: function (to, seconds) {
+        this.camFrom = { u: this.cam.u, v: this.cam.v, z: this.cam.z };
+        this.camTo = to; this.camT = 0; this.camDur = seconds;
+    },
+    cameraForStep: function (s) {
+        var b = s.bbox, bw = b[2] - b[0], bh = b[3] - b[1];
+        var z = Math.max(1, Math.min(3, Math.min(1 / (bw * 1.7), 1 / (bh * 1.7))));
+        return { u: (b[0] + b[2]) / 2, v: (b[1] + b[3]) / 2, z: z };
+    },
+    cameraForStroke: function (s, index) {         // small parts get the camera right up close, one at a time
+        if (!s.follow) return this.cameraForStep(s);
+        var line = s.strokes[index], u0 = 1, v0 = 1, u1 = 0, v1 = 0;
+        line.forEach(function (p) { u0 = Math.min(u0, p[0]); u1 = Math.max(u1, p[0]); v0 = Math.min(v0, p[1]); v1 = Math.max(v1, p[1]); });
+        var bw = Math.max(0.1, u1 - u0 + 2 * s.sw), bh = Math.max(0.07, v1 - v0 + 2 * s.sw);
+        var z = Math.max(1, Math.min(3, Math.min(1 / (bw * 2.2), 1 / (bh * 2.2))));
+        return { u: (u0 + u1) / 2, v: (v0 + v1) / 2, z: z };
+    },
+    screen: function (u, v) {                     // painting coordinates to css pixels
+        var r = this.rectFor(this.cam);
+        return { x: r.left + u * r.width, y: r.top + v * r.height };
+    },
+
+    // --- starting and restarting ---
+    begin: function () {
+        this.step = -1; this.cam = { u: 0.5, v: 0.5, z: 1 }; this.camT = 1;
+        painter.setPainting(false);
+        painter.simulator.blendToImage(this.baseTexture, 1.0);
+        painter.needsRedraw = true;
+        $('dot').classList.remove('on');
+        this.nextStep();
+    },
+    nextStep: function () {
+        this.step += 1;
+        this.brush = null; this.color = null;
+        if (this.step >= this.data.steps.length) { this.phase = 'finish'; this.settleFrames = 46; this.moveCamera({ u: 0.5, v: 0.5, z: 1 }, 1.4); Panel.hide(); return; }
+        this.phase = 'choose';
+        this.moveCamera({ u: 0.5, v: 0.5, z: 1 }, 1.0);
+        Panel.showChoices(this.data.steps[this.step], this.step, this.data.steps.length);
+    },
+    chosen: function () {                         // she has picked a brush and a colour
+        if (this.phase !== 'choose') return;
+        var s = this.data.steps[this.step], b = BRUSHES[this.brush];
+        painter.brush.setBristleCount(b.bristles);
+        painter.setTool({ rgb: [1, 1, 1], alpha: b.load, push: b.wet, spread: b.spread, place: this.finalTexture,
+                          mask: this.masks[this.step], tint: this.color.tint, tintAmount: this.color.amt });
+        this.stroke = 0; this.seg = 0; this.segT = 0;
+        var p = s.strokes[0][0];
+        this.dot = { u: p[0], v: p[1] };
+        this.phase = 'travel';
+        this.moveCamera(this.cameraForStroke(s, 0), 1.2);
+        Panel.minimize(true);
+    },
+
+    // --- every frame ---
+    frame: function () {
+        var now = performance.now(), dt = Math.min(0.05, (now - (this.lastTime || now)) / 1000);
+        this.lastTime = now;
+        if (!this.base) return;
+
+        // camera
+        if (this.camT < 1) {
+            this.camT = Math.min(1, this.camT + dt / this.camDur);
+            var e = ease(this.camT), a = this.camFrom, b = this.camTo;
+            this.cam = { u: a.u + (b.u - a.u) * e, v: a.v + (b.v - a.v) * e, z: a.z + (b.z - a.z) * e };
+            painter.needsRedraw = true;
+        }
+        var r = this.rectFor(this.cam), H = window.innerHeight;
+        painter.paintingRectangle = new Rectangle(r.left, H - r.top - r.height, r.width, r.height);
+        painter.clipRectangle = new Rectangle(Math.round(this.base.left), Math.round(H - this.base.top - this.base.height), Math.round(this.base.width), Math.round(this.base.height));
+
+        var dotEl = $('dot');
+        this.moved = false;
+
+        if (this.phase === 'travel' && this.camT >= 1) {       // arrived at the part: set the brush down on the dot
+            this.phase = 'paint';
+            this.setBrushSize();
+            var p0 = this.screen(this.dot.u, this.dot.v);
+            painter.placeBrush(p0.x, H - p0.y);
+            dotEl.classList.add('on');
+            $('hint').classList.add('on');
+        }
+
+        if (this.phase === 'paint') this.advance(dt);
+        else if (this.phase === 'hop') this.hop(dt);
+        else if (this.phase === 'settle') this.settle();
+        else if (this.phase === 'finish') this.finish();
+
+        painter.setPainting(this.phase === 'paint' && this.moved);
+
+        // the dot on screen
+        if (this.phase === 'paint' || this.phase === 'hop' || this.phase === 'travel') {
+            var p = this.screen(this.dot.u, this.dot.v);
+            dotEl.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)';
+            dotEl.classList.toggle('lead', this.phase === 'paint' && this.moved);
+        }
+    },
+    setBrushSize: function () {
+        var r = this.rectFor(this.cam);
+        painter.brushScale = Math.max(5, BRUSHES[this.brush].size * r.width);
+    },
+    reach: function () { return Math.max(70, this.base.width * 0.2); },
+    speed: function () { return Math.max(90, this.base.width * 0.24); },   // css pixels a second
+
+    advance: function (dt) {                      // the dot runs ahead while her finger keeps close to it
+        if (!this.finger) return;
+        var s = this.data.steps[this.step], line = s.strokes[this.stroke];
+        var p = this.screen(this.dot.u, this.dot.v);
+        var d = Math.hypot(this.finger.x - p.x, this.finger.y - p.y), R = this.reach();
+        if (d > R) return;
+        var go = this.speed() * Math.min(1, (R - d) / (R * 0.5)) * dt;     // css pixels to travel this frame
+        if (go <= 0) return;
+        $('hint').classList.remove('on');
+        var r = this.rectFor(this.cam);
+        while (go > 0) {
+            if (this.seg >= line.length - 1) { this.endStroke(); return; }
+            var a = line[this.seg], b = line[this.seg + 1];
+            var len = Math.hypot((b[0] - a[0]) * r.width, (b[1] - a[1]) * r.height);
+            var left = len * (1 - this.segT);
+            if (len < 0.001 || go >= left) { go -= left; this.seg += 1; this.segT = 0; this.dot = { u: b[0], v: b[1] }; }
+            else { this.segT += go / len; go = 0; this.dot = { u: a[0] + (b[0] - a[0]) * this.segT, v: a[1] + (b[1] - a[1]) * this.segT }; }
+        }
+        var q = this.screen(this.dot.u, this.dot.v);
+        painter.brushX = q.x; painter.brushY = window.innerHeight - q.y;
+        this.moved = true;
+    },
+    endStroke: function () {
+        var s = this.data.steps[this.step];
+        if (this.stroke + 1 >= s.strokes.length) {             // this part is done: the paint settles in
+            this.phase = 'settle'; this.settleFrames = 46;
+            $('dot').classList.remove('on');
+            return;
+        }
+        this.stroke += 1; this.seg = 0; this.segT = 0;
+        var n = s.strokes[this.stroke][0];
+        this.hopFrom = { u: this.dot.u, v: this.dot.v }; this.hopTo = { u: n[0], v: n[1] }; this.hopT = 0;
+        if (s.follow) this.moveCamera(this.cameraForStroke(s, this.stroke), 0.9);
+        this.phase = 'hop';
+    },
+    hop: function (dt) {                          // brush lifted, the dot glides to where the next stroke starts
+        this.hopT = Math.min(1, this.hopT + dt / 0.45);
+        var e = ease(this.hopT), a = this.hopFrom, b = this.hopTo;
+        this.dot = { u: a.u + (b.u - a.u) * e, v: a.v + (b.v - a.v) * e };
+        if (this.hopT >= 1 && this.camT >= 1) {
+            this.setBrushSize();
+            var p = this.screen(this.dot.u, this.dot.v);
+            painter.placeBrush(p.x, window.innerHeight - p.y);
+            this.phase = 'paint';
+        }
+    },
+    settle: function () {                         // whatever her strokes missed in this part fills in softly
+        this.settleFrames -= 1;
+        painter.simulator.blendToImage(this.finalTexture, this.settleFrames <= 0 ? 1.0 : 0.085,
+            { mask: this.masks[this.step], tint: this.color.tint, tintAmount: this.color.amt });
+        painter.needsRedraw = true;
+        if (this.settleFrames <= 0) this.nextStep();
+    },
+    finish: function () {                         // the last bits between the parts, then it is hers to hang
+        this.settleFrames -= 1;
+        painter.simulator.blendToImage(this.finalTexture, this.settleFrames <= 0 ? 1.0 : 0.085, { mask: this.restMask });
+        painter.needsRedraw = true;
+        if (this.settleFrames <= 0 && this.camT >= 1) { this.phase = 'done'; Panel.showDone(); }
+    }
+};
+
+// ---------- the glass panel ----------
+var Panel = {
+    el: null, body: null, tab: null,
+    init: function () {
+        this.el = $('panel'); this.body = $('panelBody'); this.tab = $('panelTab');
+        var self = this;
+        tap($('panelFold'), function () { self.minimize(true); });
+        tap(this.tab, function () { self.minimize(false); });
+    },
+    minimize: function (yes) { this.el.classList.toggle('min', yes); },
+    hide: function () { this.el.classList.add('gone'); },
+    showChoices: function (step, index, count) {
+        var self = this, body = this.body;
+        this.el.classList.remove('gone');
+        body.innerHTML = '';
+        var h = document.createElement('div'); h.className = 'part'; h.textContent = 'Part ' + (index + 1) + ' of ' + count;
+        body.appendChild(h);
+
+        function section (title) { var t = document.createElement('div'); t.className = 'ask'; t.textContent = title; body.appendChild(t);
+            var row = document.createElement('div'); row.className = 'choices'; body.appendChild(row); return row; }
+        function done () { if (Guide.brush && Guide.color) { setTimeout(function () { Guide.chosen(); }, 350); } }
+
+        var brushRow = section('Pick a brush');
+        var brushButtons = [];
+        step.brushes.forEach(function (id) {
+            var b = document.createElement('button'); b.className = 'pick brush';
+            b.innerHTML = '<span>' + BRUSH_ICON[id] + '</span>' + BRUSHES[id].name;
+            tap(b, function () {
+                if (Guide.phase !== 'choose') return;
+                brushButtons.forEach(function (o) { o.classList.remove('on'); }); b.classList.add('on');
+                Guide.brush = id; done();
+            });
+            brushRow.appendChild(b); brushButtons.push(b);
+        });
+
+        var colorRow = section('Pick a color');
+        var colorButtons = [];
+        step.colors.forEach(function (c) {
+            var b = document.createElement('button'); b.className = 'pick color';
+            b.innerHTML = '<span style="background:' + c.css + '"></span>' + c.name;
+            tap(b, function () {
+                if (Guide.phase !== 'choose') return;
+                colorButtons.forEach(function (o) { o.classList.remove('on'); }); b.classList.add('on');
+                Guide.color = c; done();
+            });
+            colorRow.appendChild(b); colorButtons.push(b);
+        });
+
+        var tip = document.createElement('div'); tip.className = 'tip';
+        tip.textContent = 'Then put your finger on the dot and follow it. Lift any time. It waits for you.';
+        body.appendChild(tip);
+
+        this.tab.textContent = (index + 1) + ' / ' + count;
+        this.minimize(false);
+    },
+    showDone: function () {
+        var body = this.body;
+        this.el.classList.remove('gone');
+        body.innerHTML = '<div class="part">Finished</div>';
+        var hang = document.createElement('button'); hang.className = 'btn'; hang.innerHTML = '<b>Hang It</b><i>puts it on your wall</i>';
+        tap(hang, hangIt);
+        var again = document.createElement('button'); again.className = 'btn'; again.innerHTML = '<b>Paint it again</b><i>with different colors</i>';
+        tap(again, function () { Guide.begin(); });
+        body.appendChild(hang); body.appendChild(again);
+        this.tab.textContent = '✓';
+        this.minimize(false);
+    }
+};
+
 function hangIt () {
     var full = painter.save();
-    var w = Math.min(720, full.width), h = Math.round(w * full.height / full.width);
+    var w = Math.min(600, full.width), h = Math.round(w * full.height / full.width);
     var small = document.createElement('canvas');
     small.width = w; small.height = h;
     small.getContext('2d').drawImage(full, 0, 0, w, h);
@@ -215,38 +402,54 @@ function hangIt () {
     showWall(true);
 }
 
-function tap (id, fn) {
-    var el = document.getElementById(id);
-    var go = function (e) { e.preventDefault(); fn(); };
-    el.addEventListener('touchstart', go, { passive: false });
-    el.addEventListener('click', go);
-}
-
 // ---------- start ----------
 (function () {
-    place();
-    window.addEventListener('resize', place);
+    Guide.base = placeFrame();
+    window.addEventListener('resize', function () { Guide.base = placeFrame(); if (painter) painter.needsRedraw = true; });
     ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
     document.addEventListener('touchmove', function (e) { if (!e.target.closest || !e.target.closest('#hung')) e.preventDefault(); }, { passive: false });
 
-    if (PaintCaps === null) {
-        document.getElementById('sorry').style.display = 'flex';
-        return;
-    }
+    if (PaintCaps === null) { $('sorry').style.display = 'flex'; return; }
 
     document.body.insertBefore(canvas, document.body.firstChild);
     painter = new Paint(canvas, wgl);
+    painter.guided = true;
 
-    // the engine loads its shaders first, so wait until the simulator exists
-    var wait = setInterval(function () {
-        if (!painter.simulator || !painter.tool) return;
-        clearInterval(wait);
-        buildPots();
-        var portrait = new Image();
-        portrait.onload = function () { painter.setPortrait(portrait); };
-        portrait.src = 'art/portrait.jpg';
-        tap('fix', function () { painter.fixIt(); });
-        tap('hang', hangIt);
-        tap('back', function () { document.getElementById('wall').classList.remove('on'); });
-    }, 50);
+    // her finger
+    function finger (e) { Guide.finger = { x: e.clientX, y: e.clientY }; }
+    canvas.addEventListener('pointerdown', function (e) { try { canvas.setPointerCapture(e.pointerId); } catch (err) {} finger(e); });
+    canvas.addEventListener('pointermove', function (e) { if (Guide.finger || e.pointerType === 'mouse' && e.buttons) finger(e); });
+    ['pointerup', 'pointercancel'].forEach(function (n) { canvas.addEventListener(n, function () { Guide.finger = null; }); });
+
+    Panel.init();
+    tap($('again'), function () { if (Guide.phase !== 'loading') Guide.begin(); });
+    tap($('back'), function () { $('wall').classList.remove('on'); });
+
+    var ready = new Promise(function (resolve) {       // the engine loads its shaders first
+        var wait = setInterval(function () { if (painter.simulator && painter.tool) { clearInterval(wait); resolve(); } }, 50);
+    });
+
+    fetch('steps.json?v=5').then(function (r) { return r.json(); }).then(function (data) {
+        Guide.data = data;
+        var sources = [data.image, data.rest].concat(data.steps.map(function (s) { return s.mask; }));
+        return Promise.all([ready].concat(sources.map(loadImage)));
+    }).then(function (loaded) {
+        var data = Guide.data;
+        Guide.finalTexture = painter.imageTexture(loaded[1], 800, 1200);
+        Guide.restMask = painter.imageTexture(loaded[2], 512, 768);
+        Guide.masks = loaded.slice(3).map(function (image) { return painter.imageTexture(image, 512, 768); });
+
+        // the bare canvas: the picture's own dark background colour
+        var c = document.createElement('canvas'); c.width = 8; c.height = 12;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = 'rgb(' + data.bg.map(function (v) { return Math.round(v * 255); }).join(',') + ')';
+        ctx.fillRect(0, 0, 8, 12);
+        Guide.baseTexture = painter.imageTexture(c, 8, 12);
+
+        painter.onFrame = function () { Guide.frame(); };
+        Guide.begin();
+    }).catch(function (err) {
+        console.error(err);
+        $('sorry').style.display = 'flex';
+    });
 }());

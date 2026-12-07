@@ -364,12 +364,7 @@ var Paint = (function () {
                 this.canvas.width = window.innerWidth;
                 this.canvas.height = window.innerHeight;
 
-                var newRectangle = this.layoutRectangle();
-                var sizeChanged = newRectangle.width !== this.paintingRectangle.width || newRectangle.height !== this.paintingRectangle.height;
-                this.paintingRectangle = newRectangle;
-                if (sizeChanged) {
-                    this.simulator.changeResolution(this.getPaintingResolutionWidth(), this.getPaintingResolutionHeight());
-                }
+                //the guide places the painting every frame; the simulation keeps the size it started with
 
                 this.mainProjectionMatrix = makeOrthographicMatrix(new Float32Array(16), 0.0, this.canvas.width, 0, this.canvas.height, -5000.0, 5000.0);
 
@@ -496,6 +491,8 @@ var Paint = (function () {
 
 
     Paint.prototype.update = function () {
+        if (this.onFrame) this.onFrame();
+
         var wgl = this.wgl;
         var canvas = this.canvas;
         var simulationFramebuffer = this.simulationFramebuffer;
@@ -519,7 +516,7 @@ var Paint = (function () {
             var splatVelocityScale = SPLAT_VELOCITY_SCALE * tool.push * this.resolutionScale;
 
             //splat paint
-            this.simulator.splat(this.brush, Z_THRESHOLD * this.brushScale, this.paintingRectangle, splatColor, splatRadius, splatVelocityScale, tool.place);
+            this.simulator.splat(this.brush, Z_THRESHOLD * this.brushScale, this.paintingRectangle, splatColor, splatRadius * (tool.spread || 1.0), splatVelocityScale, tool.place, tool);
 
         }
 
@@ -537,7 +534,7 @@ var Paint = (function () {
 
         //the rectangle we end up drawing the painting into
         var clippedPaintingRectangle = (this.interactionState === InteractionMode.RESIZING ? this.newPaintingRectangle : this.paintingRectangle).clone()
-                                           .intersectRectangle(new Rectangle(0, 0, this.canvas.width, this.canvas.height));
+                                           .intersectRectangle(this.clipRectangle || new Rectangle(0, 0, this.canvas.width, this.canvas.height)); //the frame is a window onto the painting
 
         if (this.needsRedraw) {
             //draw painting into texture
@@ -725,8 +722,8 @@ var Paint = (function () {
 
         var wgl = this.wgl;
 
-        var saveWidth = this.paintingRectangle.width;
-        var saveHeight = this.paintingRectangle.height;
+        var saveWidth = Math.round(this.paintingRectangle.width);
+        var saveHeight = Math.round(this.paintingRectangle.height);
 
         var saveTexture = wgl.buildTexture(wgl.RGBA, wgl.UNSIGNED_BYTE, saveWidth, saveHeight, null, wgl.CLAMP_TO_EDGE, wgl.CLAMP_TO_EDGE, wgl.NEAREST, wgl.NEAREST);
 
@@ -783,6 +780,7 @@ var Paint = (function () {
     };
 
     Paint.prototype.onMouseMove = function (event) {
+        if (this.guided) return; //the guide drives the brush itself
         if (event.preventDefault) event.preventDefault();
 
         var position = Utilities.getMousePosition(event, this.canvas);
@@ -895,6 +893,7 @@ var Paint = (function () {
     };
 
     Paint.prototype.onMouseDown = function (event) {
+        if (this.guided) return; //the guide drives the brush itself
         if (event.preventDefault) event.preventDefault();
         if ('button' in event && event.button !== 0) return; //only handle left clicks
 
@@ -916,12 +915,14 @@ var Paint = (function () {
     };
 
     Paint.prototype.onMouseUp = function (event) {
+        if (this.guided) return; //the guide drives the brush itself
         if (event.preventDefault) event.preventDefault();
 
         this.interactionState = InteractionMode.NONE;
     };
 
     Paint.prototype.onMouseOver = function (event) {
+        if (this.guided) return; //the guide drives the brush itself
         event.preventDefault();
 
         var position = Utilities.getMousePosition(event, this.canvas);
@@ -938,6 +939,7 @@ var Paint = (function () {
     };
 
     Paint.prototype.onTouchStart = function (event) {
+        if (this.guided) return; //the guide drives the brush itself
         event.preventDefault();
 
         if (event.touches.length === 1) { //if this is the first touch
@@ -955,12 +957,14 @@ var Paint = (function () {
     };
 
     Paint.prototype.onTouchMove = function (event) {
+        if (this.guided) return; //the guide drives the brush itself
         event.preventDefault();
 
         this.onMouseMove(event.targetTouches[0]);
     };
 
     Paint.prototype.onTouchEnd = function (event) {
+        if (this.guided) return; //the guide drives the brush itself
         event.preventDefault();
 
         if (event.touches.length > 0) return; //don't fire if there are still touches remaining
@@ -969,6 +973,7 @@ var Paint = (function () {
     };
 
     Paint.prototype.onTouchCancel = function (event) {
+        if (this.guided) return; //the guide drives the brush itself
         event.preventDefault();
 
         if (event.touches.length > 0) return; //don't fire if there are still touches remaining
@@ -1006,6 +1011,18 @@ var Paint = (function () {
         this.portraitTexture = this.imageTexture(image, 1200, 800);
         this.simulator.blendToImage(this.portraitTexture, 1.0);
         this.needsRedraw = true;
+    };
+
+    //lifts the brush and sets it down somewhere new, so the bristles do not drag a streak across
+    Paint.prototype.placeBrush = function (x, y) {
+        this.brushX = x;
+        this.brushY = y;
+        this.brush.initialize(x, y, BRUSH_HEIGHT * this.brushScale, this.brushScale);
+        this.brushInitialized = true;
+    };
+
+    Paint.prototype.setPainting = function (on) {
+        this.interactionState = on ? InteractionMode.PAINTING : InteractionMode.NONE;
     };
 
     Paint.prototype.fixIt = function () {
