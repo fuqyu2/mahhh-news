@@ -10,33 +10,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="paint.css?v=7">
+<link rel="stylesheet" href="paint.css?v=9">
 </head>
 <body>
-<!-- The wet paint engine is Fluid Paint by David Li (MIT license, see LICENSE-fluid-paint.txt), modified for this page. -->
 <div id="shade"></div>
 <div id="frame"></div>
-<div id="dot"><i></i></div>
+<canvas id="paint"></canvas>
 <a id="home" href="../">&larr; back to the pond</a>
 <button id="again">start over</button>
-<div id="ver">7</div>
-<div id="hint">Put your finger on the dot and push it along</div>
-<div id="panel" class="gone">
-  <button id="panelTab"></button>
-  <div id="panelGlass">
-    <button id="panelFold" aria-label="fold away">&rsaquo;</button>
-    <div id="panelBody"></div>
-  </div>
-</div>
-<div id="wall"><h1>Your Wall</h1><div id="hung"></div><button class="btn" id="back"><b>Back to the painting</b></button></div>
-<div id="sorry"><div>The wet paint needs a newer iPad or phone. This one can't run it.</div></div>
+<div id="hint">Brush the paint with your finger</div>
+<div id="row"><button class="btn" id="ruin"><b>Ruin It Again</b></button></div>
+<div id="sorry"><img src="art/mitzy.jpg" alt=""></div>
+<div id="ver">9</div>
 
-<script src="wrappedgl.js?v=7"></script>
-<script src="utilities.js?v=7"></script>
-<script src="rectangle.js?v=7"></script>
-<script src="brush.js?v=7"></script>
-<script src="simulator.js?v=7"></script>
-<script src="paint.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="drops.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
