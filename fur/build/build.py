@@ -5,7 +5,7 @@ import trimesh, fast_simplification, xatlas
 from scipy import ndimage
 from PIL import Image
 OUT='/home/claude/mahhh-news/fur/'
-TARGET=int(sys.argv[1]) if len(sys.argv)>1 else 15000
+TARGET=int(sys.argv[1]) if len(sys.argv)>1 else 12000
 def smin(a,b,k): h=np.clip(0.5+0.5*(b-a)/k,0,1); return b+(a-b)*h-k*h*(1-h)
 def smax(a,b,k): return -smin(-a,-b,k)
 def ell(p,c,r): q=(p-np.array(c))/np.array(r); l=np.linalg.norm(q,axis=1); return (l-1)*min(r)          # good enough near the surface
@@ -91,6 +91,20 @@ def region(p,nrm):
     for s in (1,-1): ew=1-sstep(0.0,0.02,ear_d(p,s)); F=F*(1-ew[:,None])+(EAR[s]['u']*0.8)*ew[:,None]
     F=F-nrm*np.sum(F*nrm,axis=1)[:,None]; D=nrm+F; D/=np.linalg.norm(D,axis=1)[:,None]
     return L,D
+HEAD_PIV=np.array([0.0,0.86,0.08]); ROOT_PIV=np.array([0.0,0.0,-0.05])
+def skin(p):
+    P=parts(p); n=len(p); y=p[:,1]; z=p[:,2]
+    b0=np.zeros(n); b1=np.ones(n); w=sstep(0.83,0.99,y+0.12*(z-0.05))
+    for s,bi in ((1,2),(-1,3)):
+        wl,ul,fl=ear_local(p,s); ew=(1-sstep(0.0,0.03,ear_d(p,s)))*sstep(0.005,0.05,ul)
+        m=ew>0.01; b0[m]=1; b1[m]=bi; w[m]=ew[m]
+    dT=P['tail']; dO=np.minimum.reduce([P['rump'],P['torso'],P['chest'],P['thigh'],P['leg'],P['paw'],P['foot']])
+    tw=sstep(0.006,0.036,dO-dT); tan,tt=tail_param(p)
+    seg=tt*5; i=np.minimum(4,np.floor(seg)); f=seg-i; j=np.minimum(4,i+1)
+    m=tw>0.02; full=m&(tw>0.98); part=m&~full
+    b0[full]=4+i[full]; b1[full]=4+j[full]; w[full]=f[full]
+    b0[part]=0; b1[part]=4+i[part]; w[part]=tw[part]
+    return b0,b1,w
 BLACK=np.array([0.070,0.064,0.063]); WHITE=np.array([1.0,0.985,0.96]); TAILC=np.array([0.088,0.076,0.072]); EARIN=np.array([0.17,0.125,0.12])
 def coat(p):
     """her markings: black coat, white moustache, black chin and throat wedge, white bib and mitts"""
@@ -131,9 +145,9 @@ if __name__=='__main__':
     e=1e-3; g=np.stack([sdf(v+np.eye(3)[i]*e)-sdf(v-np.eye(3)[i]*e) for i in range(3)],1); nrm=g/(np.linalg.norm(g,axis=1)[:,None]+1e-12)
     fn=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]); flip=np.sum(fn*(nrm[f[:,0]]+nrm[f[:,1]]+nrm[f[:,2]]),axis=1)<0; f[flip]=f[flip][:,[0,2,1]]
     print('mesh',len(v),'verts',len(f),'tris  watertight',m.is_watertight,' flipped',int(flip.sum()))
-    L,Dr=region(v,nrm)
+    L,Dr=region(v,nrm); SB0,SB1,SW=skin(v)
     atlas=xatlas.Atlas(); atlas.add_mesh(v.astype(np.float32),f.astype(np.uint32)); po=xatlas.PackOptions(); po.padding=6; po.resolution=1024; atlas.generate(pack_options=po)
-    vmap,idx,uv=atlas[0]; V=v[vmap]; N=nrm[vmap]; Lm=L[vmap]; Dm=Dr[vmap]
+    vmap,idx,uv=atlas[0]; V=v[vmap]; N=nrm[vmap]; Lm=L[vmap]; Dm=Dr[vmap]; B0=SB0[vmap]; B1=SB1[vmap]; WT=SW[vmap]
     a3=0.5*np.linalg.norm(np.cross(V[idx[:,1]]-V[idx[:,0]],V[idx[:,2]]-V[idx[:,0]]),axis=1); e1=uv[idx[:,1]]-uv[idx[:,0]]; e2=uv[idx[:,2]]-uv[idx[:,0]]; a2=0.5*np.abs(e1[:,0]*e2[:,1]-e1[:,1]*e2[:,0])
     wpu=float(np.sqrt(a3.sum()/a2.sum())); print('atlas verts',len(V),'charts',atlas.chart_count,'world per uv',round(wpu,3),'area',round(a3.sum(),2))
     # bake the coat into a map
@@ -148,13 +162,13 @@ if __name__=='__main__':
     col=np.zeros((S,S,3)); col[mask]=coat(posmap[mask]); ind=ndimage.distance_transform_edt(~mask,return_distances=False,return_indices=True); col=col[ind[0],ind[1]]
     Image.fromarray(np.clip(col*255+0.5,0,255).astype(np.uint8),'RGB').save(OUT+'mitzy_coat.png',optimize=True)
     vc=coat(V)
-    data=np.concatenate([V,N,Dm,uv,Lm[:,None]],1).astype(np.float32); assert len(V)<65536
+    data=np.concatenate([V,N,Dm,uv,Lm[:,None],B0[:,None],B1[:,None],WT[:,None]],1).astype(np.float32); assert len(V)<65536
     with open(OUT+'mitzy.bin','wb') as fh: fh.write(data.tobytes()); fh.write(idx.astype(np.uint16).tobytes())
     rng=np.random.default_rng(5); hairs=[]
     def root(x,y):
         zs=np.linspace(0.5,0.1,400); d=sdf(np.stack([np.full(400,x),np.full(400,y),zs],1)); k=int(np.argmax(d<0)); return np.array([x,y,zs[max(k-1,0)]-0.004])
-    def strand(r,d0,Lw,droop,back,c,wd,n=12):
-        d0=norm(d0); t=np.linspace(0,1,n)[:,None]; P=r+d0*Lw*t+np.array([0,-1,0])*Lw*droop*t*t+np.array([0,0,-1])*Lw*back*t*t; hairs.append(dict(p=np.round(P,4).tolist(),c=c,w=wd))
+    def strand(r,d0,Lw,droop,back,c,wd,n=18,b=1):
+        d0=norm(d0); t=np.linspace(0,1,n)[:,None]; P=r+d0*Lw*t+np.array([0,-1,0])*Lw*droop*t*t+np.array([0,0,-1])*Lw*back*t*t; hairs.append(dict(p=np.round(P,4).tolist(),c=c,w=wd,b=b))
     for s in (1,-1):
         for i in range(4):
             for j in range(3):
@@ -165,8 +179,8 @@ if __name__=='__main__':
         e=EAR[s]
         for k in range(8):
             wl=rng.uniform(-0.035,0.035); r=e['b']+e['w']*wl+e['u']*(0.025+0.045*rng.random())+e['f']*0.012
-            strand(r,e['u']*0.75+e['f']*0.55+e['w']*wl*9,0.085+0.05*rng.random(),0.05,0.0,[0.74,0.72,0.70],1.15,8)
-    meta=dict(hairs=hairs,nv=int(len(V)),nt=int(len(idx)),stride=12,worldPerUv=wpu,noiseScale=768*wpu/256,eyes=[c.tolist() for c in EYE],eyeR=EYE_R,nose=NOSE.tolist(),
+            strand(r,e['u']*0.75+e['f']*0.55+e['w']*wl*9,0.085+0.05*rng.random(),0.05,0.0,[0.74,0.72,0.70],1.15,8,2 if s==1 else 3)
+    meta=dict(hairs=hairs,rig=dict(root=ROOT_PIV.tolist(),head=HEAD_PIV.tolist()),nv=int(len(V)),nt=int(len(idx)),stride=15,worldPerUv=wpu,noiseScale=768*wpu/256,eyes=[c.tolist() for c in EYE],eyeR=EYE_R,nose=NOSE.tolist(),
               ears=[dict(b=EAR[s]['b'].tolist(),u=EAR[s]['u'].tolist(),f=EAR[s]['f'].tolist(),w=EAR[s]['w'].tolist()) for s in (1,-1)],tail=TAIL.tolist())
     json.dump(meta,open(OUT+'mitzy.json','w')); np.save('/home/claude/catbuild/vcol.npy',vc.astype(np.float32))
     print('len range',round(float(Lm.min()),2),round(float(Lm.max()),2),'white share of verts',round(float((vc[:,0]>0.5).mean()),3),'done',round(time.time()-t0,1),'s')

@@ -1,6 +1,6 @@
 /* The throne and the crown, built from simple turned and rounded forms. Materials: 0 velvet, 0..1 glossy, 2 gold, 3 gem, -1 soft shadow. */
 (function(root){
-var GOLD=[1.0,0.79,0.35], GOLD2=[0.88,0.63,0.24], RED=[0.36,0.028,0.048], WOOD=[0.30,0.19,0.07], GEM=[0.75,0.03,0.06];
+var GOLD=[1.0,0.79,0.35], GOLD2=[0.88,0.63,0.24], RED=[0.40,0.030,0.050], WOOD=[0.30,0.19,0.07], GEM=[0.75,0.03,0.06];
 function nrm(a){ var l=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; }
 function vert(o,p,n,c,m){ o.pos.push(p[0],p[1],p[2]); o.nor.push(n[0],n[1],n[2]); o.col.push(c[0],c[1],c[2]); o.gl.push(m); return o.pos.length/3-1; }
 function grid(o,st,U,V){ for(var j=0;j<V;j++) for(var i=0;i<U;i++){ var a=st+j*(U+1)+i,b=a+1,c=a+U+1,d=c+1; o.idx.push(a,b,c,b,d,c); } }
@@ -48,24 +48,36 @@ function throne(o){
   grid(o,st,U,V); st=o.pos.length/3;
   for(var j=0;j<=V;j++) for(var i=0;i<=U;i++){ var u=i/U, v=j/V, x=-x0+2*x0*u, top=archY(x)-0.03, y=-0.03+(top+0.03)*v; vert(o,[x,y,ZB-0.035],[0,0,-1],WOOD,0.25); }
   grid(o,st,U,V); }
-function shadow(o){ var st=o.pos.length/3, R=[0,0.7,1.15,1.7], A=[0.50,0.42,0.18,0], seg=40;
-  for(var j=0;j<R.length;j++) for(var i=0;i<=seg;i++){ var t=2*Math.PI*i/seg; vert(o,[Math.cos(t)*R[j],FLOOR,0.07+Math.sin(t)*R[j]*0.92],[0,1,0],[A[j],0,0],-1); } grid(o,st,seg,R.length-1); }
-/* crown: sits in the fur between her ears, tipped a little */
-function crown(o){ var C=[0.006,1.222,0.105], st0=o.pos.length/3, P=5, seg=80, rows=6, r0=0.098;
-  function hgt(t){ var f=(t*P/(2*Math.PI))%1; f=Math.abs(f-0.5)*2; return 0.04+0.075*Math.pow(1-f,1.6); }
+var FLOORC=[0.40,0.35,0.31];
+function floor(o){ var st=o.pos.length/3, R=[0,0.25,0.55,0.9,1.3,1.75,2.3,3.0,3.9,5.2,7.0,9.5], seg=72;
+  for(var j=0;j<R.length;j++) for(var i=0;i<=seg;i++){ var t=2*Math.PI*i/seg; vert(o,[Math.cos(t)*R[j],FLOOR,-0.04+Math.sin(t)*R[j]],[0,1,0],FLOORC,4); }
+  grid(o,st,seg,R.length-1); }
+function shadow(o){ var st=o.pos.length/3, R=[0,0.55,0.95,1.35], A=[0.72,0.62,0.25,0], seg=48;
+  for(var j=0;j<R.length;j++) for(var i=0;i<=seg;i++){ var t=2*Math.PI*i/seg; vert(o,[Math.cos(t)*R[j]*1.0,FLOOR+0.003,-0.42+Math.sin(t)*R[j]*1.15],[0,1,0],[A[j],0,0],-1); } grid(o,st,seg,R.length-1); }
+/* crown: one piece of gold. A band with five points (one facing forward), a lip along the top edge, two rims,
+   a ball on each point and a gem under it. Built upright at the origin, then tipped and set in the fur between her ears. */
+var CROWN=[0.006,1.222,0.105];
+function crown(o){ var st0=o.pos.length/3, P=5, seg=100, rows=8, r0=0.098, base=0.040, amp=0.075, th=0.0055;
+  function point(t){ var u=(t-Math.PI/2)*P/(2*Math.PI), d=Math.abs(u-Math.round(u)); return 1-2*d; }
+  function hgt(t){ return base+amp*Math.pow(point(t),1.6); }
+  function rad(h){ return r0+0.16*h; }
   [1,-1].forEach(function(side){ var st=o.pos.length/3;
-    for(var j=0;j<=rows;j++) for(var i=0;i<=seg;i++){ var t=2*Math.PI*i/seg, h=hgt(t)*j/rows, r=r0+0.16*h-(side<0?0.004:0); vert(o,[Math.cos(t)*r,h,Math.sin(t)*r],nrm([Math.cos(t)*side,-0.16*side,Math.sin(t)*side]),side>0?GOLD:GOLD2,2); }
+    for(var j=0;j<=rows;j++) for(var i=0;i<=seg;i++){ var t=2*Math.PI*i/seg, h=hgt(t)*j/rows, r=rad(h)-(side<0?th:0); vert(o,[Math.cos(t)*r,h,Math.sin(t)*r],nrm([Math.cos(t)*side,-0.16*side,Math.sin(t)*side]),side>0?GOLD:GOLD2,2); }
     grid(o,st,seg,rows); });
-  [[0,0.0065,r0],[0.038,0.005,r0+0.006]].forEach(function(b){ var st=o.pos.length/3, tb=10; for(var j=0;j<=seg;j++){ var t=2*Math.PI*j/seg; for(var i=0;i<=tb;i++){ var a=2*Math.PI*i/tb, rr=b[2]+Math.cos(a)*b[1];
+  var st=o.pos.length/3, K=6;                                          // the lip joins the outer and inner faces along the top edge
+  for(var i=0;i<=seg;i++){ var t=2*Math.PI*i/seg, h=hgt(t), r=rad(h)-th/2; for(var k=0;k<=K;k++){ var a=Math.PI*k/K, cr=Math.cos(a), sr=Math.sin(a);
+      vert(o,[Math.cos(t)*(r+cr*th/2),h+sr*th/2,Math.sin(t)*(r+cr*th/2)],nrm([Math.cos(t)*cr,sr,Math.sin(t)*cr]),GOLD,2); } }
+  grid(o,st,K,seg);
+  [[0.0,0.0068,rad(0)-th/2],[0.040,0.0052,rad(0.040)]].forEach(function(b){ var st=o.pos.length/3, tb=10; for(var j=0;j<=seg;j++){ var t=2*Math.PI*j/seg; for(var i=0;i<=tb;i++){ var a=2*Math.PI*i/tb, rr=b[2]+Math.cos(a)*b[1];
       vert(o,[Math.cos(t)*rr,b[0]+Math.sin(a)*b[1],Math.sin(t)*rr],nrm([Math.cos(t)*Math.cos(a),Math.sin(a),Math.sin(t)*Math.cos(a)]),GOLD,2); } } grid(o,st,tb,seg); });
-  for(var k=0;k<P;k++){ var t=2*Math.PI*(k+0.5)/P+Math.PI/2-Math.PI/P, top=hgt(2*Math.PI*(k+0.5)/P), r=r0+0.16*top;
-    ball(o,[Math.cos(t)*r,top+0.008,Math.sin(t)*r],[0.014,0.014,0.014],GOLD,2,12,8);
-    ball(o,[Math.cos(t)*(r0+0.005),0.02,Math.sin(t)*(r0+0.005)],k===0?[0.019,0.016,0.011]:[0.013,0.013,0.008],GEM,3,12,8); }
-  // the grid above starts its points on +x; turn the crown so a point and the big gem face forward, then tip it
-  var n=o.pos.length/3, ry=0, rx=-0.16, rz=0.07;
+  for(var k=0;k<P;k++){ var t=Math.PI/2+2*Math.PI*k/P, top=base+amp, r=rad(top)-th/2;
+    ball(o,[Math.cos(t)*r,top+0.009,Math.sin(t)*r],[0.0135,0.0135,0.0135],GOLD,2,14,10);
+    var gr=rad(0.020)+0.0015; ball(o,[Math.cos(t)*gr,0.020,Math.sin(t)*gr],k===0?[0.018,0.016,0.011]:[0.0125,0.0125,0.0075],GEM,3,14,10);
+    var tm=t+Math.PI/P, sr=rad(0.020)+0.001; ball(o,[Math.cos(tm)*sr,0.020,Math.sin(tm)*sr],[0.0075,0.0075,0.005],GOLD,2,10,8); }
+  var n=o.pos.length/3, rx=-0.16, rz=0.07;
   for(var i=st0;i<n;i++){ ['pos','nor'].forEach(function(key){ var a=o[key], x=a[i*3], y=a[i*3+1], z=a[i*3+2], c, s, t1;
-      c=Math.cos(ry); s=Math.sin(ry); t1=x*c+z*s; z=-x*s+z*c; x=t1; c=Math.cos(rx); s=Math.sin(rx); t1=y*c-z*s; z=y*s+z*c; y=t1; c=Math.cos(rz); s=Math.sin(rz); t1=x*c-y*s; y=x*s+y*c; x=t1;
-      a[i*3]=x; a[i*3+1]=y; a[i*3+2]=z; }); o.pos[i*3]+=C[0]; o.pos[i*3+1]+=C[1]; o.pos[i*3+2]+=C[2]; } }
-var Throne={throne:throne,shadow:shadow,crown:crown,FLOOR:FLOOR};
+      c=Math.cos(rx); s=Math.sin(rx); t1=y*c-z*s; z=y*s+z*c; y=t1; c=Math.cos(rz); s=Math.sin(rz); t1=x*c-y*s; y=x*s+y*c; x=t1;
+      a[i*3]=x; a[i*3+1]=y; a[i*3+2]=z; }); o.pos[i*3]+=CROWN[0]; o.pos[i*3+1]+=CROWN[1]; o.pos[i*3+2]+=CROWN[2]; } }
+var Throne={throne:throne,floor:floor,shadow:shadow,crown:crown,FLOOR:FLOOR,CROWN:CROWN};
 if(typeof module!=='undefined'&&module.exports) module.exports=Throne; else root.Throne=Throne;
 })(this);
