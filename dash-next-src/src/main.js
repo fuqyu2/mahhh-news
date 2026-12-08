@@ -15,6 +15,7 @@ import { StreetView } from './world/street.js';
 import { Mitzy, loadMitzy } from './cat/mitzy.js';
 import { Pipeline } from './post/pipeline.js';
 import { Words } from './ui/words.js';
+import { Atlas } from './ui/atlas.js';
 
 const BASE = import.meta.env.BASE_URL + 'assets/', V = '?v=11';
 const canvas = document.getElementById('c'), words = new Words(), DBG = new URLSearchParams(location.search);
@@ -46,13 +47,20 @@ async function boot() {
     const wait = () => { if (veil < 0.985) return requestAnimationFrame(wait); change(); street.setGame(session.game); opening(); veilTo = 0; veilRate = 0.5; busy = false; };
     wait();
   }
+  /* the map: the street holds still behind the snow while it is open */
+  let paused = false;
+  const atlas = new Atlas(session, {
+    open() { paused = true; busy = true; veilTo = 0.8; veilRate = 1.2; words.showPlace(''); words.withdraw(); },
+    close() { paused = false; busy = false; veilTo = 0; veilRate = 0.9; if (session.game.done) words.offer(session.hasNext ? 'Keep going' : 'Walk this street again', () => crossTo(() => session.nextLeg())); },
+    again() { paused = false; crossTo(() => session.restart()); }
+  });
   function opening() { const G = session.game, leg = G.path.leg; if (G.cat.s < 3) words.showPlace(leg.stops[0].name, leg.title, 6); }
 
   const dash = window.__dash = { session, stage, post, street, mitzy, governor, tiers: TIERS, crossTo };
   let last = 0, clock = 0;
   function frame(ms) {
     const t = ms / 1000, dt = Math.min(0.05, Math.max(0.001, t - last || 0.016)); last = t; clock += dt;
-    const G = session.game, cam = session.step(dt, camera.aspect), K = G.sky, C = G.cat;
+    const G = session.game, cam = session.step(paused ? 1e-4 : dt, camera.aspect), K = G.sky, C = G.cat;
     setAtmosphere(K, G.t, clock); stage.aim(cam, tier.far);
     dome.position.copy(camera.position); dome.scale.setScalar(tier.far * 0.9); dome.updateMatrixWorld();
     street.update(G, t, 6);
@@ -66,7 +74,7 @@ async function boot() {
     if (dash.detail) dash.detail.frame(dt, tier, camera);
     if (busy) words.hush(); else { words.bubbles(G, (p) => session.project(p)); words.ghost(session.ghost, session.ghost && session.project([C.pos[0], C.pos[1] + 0.3, C.pos[2]])); }
     words.frame(dt); governor.frame(dt);
-    if (governor.fps) words.version('next 1 · ' + (stage.isWebGPU ? 'webgpu' : 'webgl2') + ' · ' + tier.name + ' · ' + Math.round(governor.fps));
+    if (governor.fps) words.version('next 2 · ' + (stage.isWebGPU ? 'webgpu' : 'webgl2') + ' · ' + tier.name + ' · ' + Math.round(governor.fps));
   }
 
   // one frame behind the snow, so every shader is built before the curtain lifts

@@ -21,6 +21,8 @@ export class Session {
   newGame(sv, which) { this.game = new Dash(this.rig, sv, which); this.seen = {}; const G = this.game; G.path.leg.stops.forEach((st) => { if (G.path.sAt(st.m) <= G.cat.s + 2) this.seen[st.name] = 1; }); this.firstTouch = false; this.order = []; this.touches = {}; }
   get hasNext() { return this.game.which + 1 < Route.LEGS.length; }
   nextLeg() { const G = this.game; this.newGame(null, this.hasNext ? G.which + 1 : G.which); this.save(); }
+  /* how far along she is, for the map */
+  progress() { const s = this.game.snapshot(), L = s.L || 317, leg = this.legOf(s); return { leg, frac: Math.min(1, (s.best || 0) / L), at: Math.min(1, (s.s || 0) / L), done: !!s.done, last: leg === Route.LEGS.length - 1, started: leg > 0 || (s.best || 0) > 3 }; }
   restart() { try { localStorage.removeItem(KEY); } catch (e) { } this.newGame(null, 0); }
   teach(key, text) { if (this.taught[key] || this.lesson) return; this.taught[key] = 1; try { localStorage.setItem(TAUGHT, JSON.stringify(this.taught)); } catch (e) { } this.lesson = { text, left: 5 }; }
 

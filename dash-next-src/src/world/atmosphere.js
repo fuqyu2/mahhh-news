@@ -73,14 +73,14 @@ export function setAtmosphere(K, gameT, clock) {
   const sunny = K.sunny, dusk = Math.min(1, Math.max(0, (10 - K.el) / 14)), low = Math.min(1, Math.max(0, (22 - K.el) / 18));
   atm.sunDir.value.set(K.sun[0], K.sun[1], K.sun[2]).normalize();
   // the sun: cream at midday, amber when low; strong enough that sunlit snow is the brightest thing in the frame
-  const sc = mixA([1.0, 0.93, 0.80], [1.0, 0.70, 0.42], low * 0.85), sk = 4.6 * (1 - 0.86 * K.cloud) * (1 - 0.55 * dusk);
+  const sc = mixA([1.0, 0.90, 0.72], [1.0, 0.66, 0.36], low * 0.9), sk = 4.6 * (1 - 0.86 * K.cloud) * (1 - 0.55 * dusk);
   atm.sunColor.value.setRGB(sc[0] * sk, sc[1] * sk, sc[2] * sk);
   // shade: on a clear day it is lit only by the blue above, so it goes properly blue; under cloud it greys and lifts
-  const amb = mixA([0.47, 0.57, 0.84], [0.62, 0.66, 0.74], K.cloud), ak = (0.88 + 0.42 * K.cloud) * (1 - 0.45 * dusk);
+  const amb = mixA([0.54, 0.60, 0.80], [0.66, 0.67, 0.70], K.cloud), ak = (0.88 + 0.42 * K.cloud) * (1 - 0.45 * dusk);
   atm.skyAmb.value.setRGB(amb[0] * ak, amb[1] * ak, amb[2] * ak);
-  const gnd = mixA([0.62, 0.56, 0.52], [0.52, 0.53, 0.56], K.cloud), gk = (0.35 + 0.25 * sunny) * (1 - 0.4 * dusk);
+  const gnd = mixA([0.70, 0.58, 0.46], [0.58, 0.55, 0.52], K.cloud), gk = (0.40 + 0.28 * sunny) * (1 - 0.4 * dusk);
   atm.gndAmb.value.setRGB(gnd[0] * gk, gnd[1] * gk, gnd[2] * gk);
-  let hz = mixA([0.80, 0.87, 0.97], [0.80, 0.82, 0.86], K.cloud); hz = mixA(hz, [0.93, 0.94, 0.96], K.squall); hz = mixA(hz, [1.0, 0.72, 0.52], 0.45 * dusk * sunny); hz = mixA(hz, [0.45, 0.42, 0.56], 0.5 * dusk * (1 - sunny));
+  let hz = mixA([0.90, 0.89, 0.90], [0.84, 0.83, 0.82], K.cloud); hz = mixA(hz, [0.93, 0.94, 0.96], K.squall); hz = mixA(hz, [1.0, 0.72, 0.52], 0.45 * dusk * sunny); hz = mixA(hz, [0.45, 0.42, 0.56], 0.5 * dusk * (1 - sunny));
   let zn = mixA([0.16, 0.36, 0.78], [0.58, 0.62, 0.70], K.cloud); zn = mixA(zn, [0.80, 0.82, 0.86], K.squall); zn = mixA(zn, [0.22, 0.22, 0.44], 0.6 * dusk);
   const hl = lin(hz), zl = lin(zn), hk = 0.92 + 0.6 * K.squall;
   atm.horizon.value.setRGB(hl[0] * hk, hl[1] * hk, hl[2] * hk); atm.zenith.value.setRGB(zl[0], zl[1], zl[2]);

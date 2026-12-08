@@ -5,8 +5,6 @@
 //      over a second, at a distance where the difference is a few pixels, so nobody sees an upgrade happen.
 //   3. Which level of detail a piece shows follows how large it is on screen (distance over lens angle), and the quality tier.
 //   4. The street after this one is made ready while this one is being walked.
-// Files processed by Needle's pipeline (when present, see tools/build-assets.mjs) load through @needle-tools/gltf-progressive,
-// which does the same job inside the file; the three plain LOD files are what ships until then.
 import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -24,7 +22,6 @@ class Detail {
   }
   async start() {
     const man = await fetch(BASE + 'manifest.json').then((r) => r.json()); this.manifest = man;
-    if (man.needle) { try { const np = await import('@needle-tools/gltf-progressive'); np.useNeedleProgressive(this.loader, this.dash.stage.renderer); } catch (e) { console.warn('[dash] gltf-progressive not active:', e); } }
     for (const [key, m] of Object.entries(man.models)) { this.models[key] = { key, kind: m.kind, height: m.height, lods: m.lods, geo: [] }; this.kinds[m.kind].push(this.models[key]); }
     // lightest first for everything, then finer
     for (const lod of [2, 1, 0]) for (const m of Object.values(this.models)) this.queue.push({ m, lod });

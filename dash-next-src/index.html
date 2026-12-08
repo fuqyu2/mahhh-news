@@ -50,6 +50,19 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 @keyframes gup{0%{opacity:0;transform:translateY(70px)}20%{opacity:1}70%{opacity:1;transform:translateY(-100px)}100%{opacity:0;transform:translateY(-130px)}}
 @keyframes gside{0%{opacity:0;transform:translateX(0)}20%{opacity:1}80%{opacity:1;transform:translateX(150px)}100%{opacity:0;transform:translateX(160px)}}
 @keyframes gfar{0%{opacity:0;transform:translateY(0)}20%{opacity:1}80%{opacity:1;transform:translateY(-280px)}100%{opacity:0;transform:translateY(-300px)}}
+#mapb{position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:2;background:none;border:0;padding:12px 14px;font-family:var(--serif);font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#fff;opacity:.8;text-shadow:0 1px 10px rgba(20,30,60,.55);transition:opacity .8s ease;cursor:pointer}
+#mapb::after{content:"";display:block;height:1px;margin-top:6px;background:linear-gradient(90deg,var(--amber),transparent);opacity:.8}
+#mapb.off{opacity:0;pointer-events:none}
+#atlas{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));opacity:0;pointer-events:none;transition:opacity .9s ease}
+#atlas.on{opacity:1;pointer-events:auto}
+#page{flex:1 1 auto;min-height:0;width:min(100%,900px);max-height:74vh;background:#f6f1e4;border-radius:3px;box-shadow:0 30px 80px rgba(30,40,70,.35),0 2px 6px rgba(30,40,70,.25);transform:translateY(14px) rotate(-.6deg) scale(.985);transition:transform 1.1s cubic-bezier(.2,.7,.2,1);overflow:hidden}
+#atlas.on #page{transform:rotate(-.6deg)}
+#mapc{display:block;width:100%;height:100%}
+#mapp{margin:0;font-family:var(--serif);font-style:italic;font-size:clamp(15px,2.3vw,20px);color:#2c3350;text-align:center}
+#keep,#again{background:none;border:0;font-family:var(--serif);cursor:pointer;color:#2c3350}
+#keep{font-style:italic;font-size:clamp(20px,3.4vw,28px);padding:10px 24px}
+#keep::after{content:"";display:block;height:1px;margin-top:6px;background:linear-gradient(90deg,transparent,var(--amber),transparent)}
+#again{font-size:11px;letter-spacing:.28em;text-transform:uppercase;opacity:.7;padding:10px 16px}
 #ver{position:fixed;right:10px;bottom:8px;z-index:2;font:10px/1 ui-monospace,Menlo,monospace;color:rgba(255,255,255,.4);pointer-events:none}
 @media (prefers-reduced-motion:reduce){#title h1,#title p,#title i{animation:none}.line,#next{transition:opacity .4s}}
 </style>
@@ -59,6 +72,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="place" class="line"><b></b><span></span></div>
 <div id="tip" class="line"></div>
 <button id="next"></button>
+<button id="mapb">The way home</button>
+<div id="atlas"><div id="page"><canvas id="mapc"></canvas></div><p id="mapp"></p><button id="keep">Back to the street</button><button id="again">Start again from Pomps Pond</button></div>
 <div class="bub" id="bub0"></div><div class="bub" id="bub1"></div><div class="bub" id="bub2"></div><div id="ghost"></div>
 <canvas id="veil"></canvas>
 <div id="title"><h1>Mitzy&rsquo;s Dash Home</h1><p>Pomps Pond &middot; Andover, Massachusetts</p><i></i></div>

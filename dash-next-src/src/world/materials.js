@@ -6,7 +6,7 @@ import * as THREE from 'three/webgpu';
 import { Fn, attribute, userData, texture, vec2, vec3, vec4, fract, screenCoordinate, float, step, mix, pow, max, dot, floor, sin, normalWorld, positionWorld, cameraPosition, normalize, smoothstep, uniform } from 'three/tsl';
 import { atm, hash2, vnoise, cloudShade } from './atmosphere.js';
 
-export const look = { glowGain: uniform(5.0), sparkle: uniform(1.0) };
+export const look = { glowGain: uniform(5.0), sparkle: uniform(1.0), cut: uniform(new THREE.Vector4()), cutHalf: uniform(0), cutTop: uniform(0) };   // cut: where the railroad runs under the bridge (x, z, and the road's direction there)
 
 /* light that is not straight from the sun, for a surface facing n */
 export const ambient = Fn(([n]) => {
@@ -15,6 +15,7 @@ export const ambient = Fn(([n]) => {
 });
 
 export function makeWorldMaterial(sheet, opts = {}) {
+  const open = opts.open; opts = Object.assign({}, opts); delete opts.open;
   const m = new THREE.MeshStandardNodeMaterial(opts);
   const g = attribute('gloss', 'float'), vc = attribute('acol', 'vec3'), tint = userData('tint', 'color');
   const white = step(2.97, vc.x.add(vc.y).add(vc.z));
@@ -43,7 +44,12 @@ export function makeWorldMaterial(sheet, opts = {}) {
   m.emissiveNode = lit.add(glow).add(glint);
   // dissolving in and out: a fine screen-door, so a detailed tree can take a simple one's place without a cut
   const fade = userData('fade', 'float'), ign = fract(float(52.9829189).mul(fract(dot(screenCoordinate.xy, vec2(0.06711056, 0.00583715)))));
-  m.maskNode = fade.greaterThan(ign.mul(0.98).add(0.01));
+  const solid = fade.greaterThan(ign.mul(0.98).add(0.01));
+  if (open) {   // the ground is left open over the railroad cut, either side of the bridge deck
+    const d = positionWorld.xz.sub(look.cut.xy), u = d.x.mul(look.cut.z).add(d.y.mul(look.cut.w)), w = d.x.mul(look.cut.w).sub(d.y.mul(look.cut.z)).abs();
+    const inCut = u.abs().lessThan(look.cutHalf).and(w.greaterThan(4.05)).and(w.lessThan(70)).and(positionWorld.y.lessThan(look.cutTop));
+    m.maskNode = solid.and(inCut.not());
+  } else m.maskNode = solid;
   return m;
 }
 

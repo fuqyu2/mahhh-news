@@ -4,7 +4,7 @@
 // so more or fewer layers (the quality tiers) cost nothing to switch and nobody sees it happen.
 // She is lit by the same sun and sky as the street, plus a thin rim of light so a black cat never sinks into her own shadow.
 import * as THREE from 'three/webgpu';
-import { Fn, attribute, uniform, uniformArray, texture, vec2, vec3, vec4, float, int, dot, mix, max, pow, fract, smoothstep, normalize, clamp, instanceIndex, varying, cameraPosition, normalView, normalWorld, positionWorld, Discard, abs, sin, cos, floor, atan, length, step, reflect } from 'three/tsl';
+import { Fn, attribute, uniform, uniformArray, texture, vec2, vec3, vec4, float, int, dot, mix, max, pow, fract, smoothstep, normalize, clamp, instanceIndex, varying, cameraPosition, normalView, normalWorld, positionWorld, Discard, abs, sin, cos, floor, atan, length, step, reflect, cross } from 'three/tsl';
 import { MitzyParts, mitzyExtras } from '../game/engine.js';
 import { atm, airColor, cloudShade } from '../world/atmosphere.js';
 import { ambient } from '../world/materials.js';
@@ -18,7 +18,7 @@ export class Mitzy {
     this.group = new THREE.Group(); scene.add(this.group);
     this.rows = Array.from({ length: NB * 3 }, () => new THREE.Vector4());
     this.shellCount = uniform(16); this.fluff = uniform(1); this.gain = uniform(3.8); this.lid = uniform(0);
-    const bones = uniformArray(this.rows, 'vec4');
+    const bones = uniformArray(this.rows, 'vec4'); this.bones = bones;
 
     /* where a point of her body is once the bones have moved it (the bones already hold her place in the world) */
     const aBone = attribute('aBone', 'vec4'), aWt = attribute('aWt', 'vec4'), aDir = attribute('aDir', 'vec3'), aUv = attribute('aUv', 'vec4');
@@ -132,6 +132,23 @@ export class Mitzy {
       return vec4(pow(max(mix(lid, col, inside), 0), vec3(2.2)).mul(gain).mul(light), 1);
     })();
     this.eyes = new THREE.Mesh(eg, em); this.eyes.matrixAutoUpdate = false; this.eyes.frustumCulled = false; this.group.add(this.eyes);
+
+    /* her whiskers and brows: fine ribbons that always face the lens, never thinner than a pixel's worth, fading to their tips */
+    const Hh = ex.hairs; if (Hh && Hh.idx.length) {
+      const wg = new THREE.BufferGeometry(), nm = ['position', 'aTan', 'aSide', 'aCol', 'aB'];
+      Hh.list.forEach((l, i) => wg.setAttribute(nm[i], new THREE.BufferAttribute(new Float32Array(l[0]), l[1]))); wg.setIndex(Array.from(Hh.idx));
+      const aB = attribute('aB', 'float'), aTan = attribute('aTan', 'vec3'), aSide = attribute('aSide', 'vec2'), aCol = attribute('aCol', 'vec4'), bones = this.bones;
+      const r = (k) => bones.element(int(aB.add(0.5)).mul(3).add(k)), P4 = vec4(attribute('position', 'vec3'), 1);
+      const p = vec3(dot(r(0), P4), dot(r(1), P4), dot(r(2), P4)), tg = normalize(vec3(dot(r(0).xyz, aTan), dot(r(1).xyz, aTan), dot(r(2).xyz, aTan)));
+      const toEye = cameraPosition.sub(p), dist = length(toEye), across = normalize(cross(tg, toEye));
+      const half = max(aCol.w.mul(0.0011).mul(mix(float(1), float(0.35), aSide.y.mul(aSide.y))), dist.mul(0.00055));
+      const wm = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
+      wm.positionNode = p.add(across.mul(aSide.x).mul(half));
+      const vS = varying(aSide.x), vT = varying(aSide.y), vC = varying(aCol.xyz), vD = varying(dist);
+      const wl = normalize(atm.skyAmb.add(0.001)).mul(1.732).mul(0.5).add(normalize(atm.sunColor.add(0.001)).mul(1.732).mul(0.6).mul(atm.sunny.mul(0.6).add(0.4)));
+      wm.colorNode = vec4(pow(vC, vec3(2.2)).mul(gain).mul(wl), float(1).sub(vS.mul(vS)).mul(float(1).sub(smoothstep(0.55, 1.0, vT))).mul(0.85).mul(float(1).sub(smoothstep(5, 11, vD))));
+      this.whiskers = new THREE.Mesh(wg, wm); this.whiskers.frustumCulled = false; this.whiskers.renderOrder = 6; this.group.add(this.whiskers);
+    }
   }
 
   /* C: the game's cat. rows: her bones (26 x 3 rows of 4), headM: where her head is */

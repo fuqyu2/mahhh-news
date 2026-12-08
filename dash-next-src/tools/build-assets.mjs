@@ -4,8 +4,6 @@
 // simple trees, so a simple tree can turn into a detailed one in place without anything appearing to move.
 // Colour is stored per corner (RGB) with what-it-is in alpha (0 matte, 1 snow), the same scheme the street uses.
 //
-// Needle's own pipeline (@needle-tools/gltf-build-pipeline) makes the progressive files that gltf-progressive reads
-// natively, but it needs a Needle Cloud sign-in. With NEEDLE_CLOUD_TOKEN set, this script hands the LOD-0 files to it too.
 import { Document, NodeIO } from '@gltf-transform/core';
 import { EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions';
 import { weld, simplify, meshopt, dedup, prune } from '@gltf-transform/functions';
@@ -110,5 +108,3 @@ for (const [name, make, variants] of [['pine', pine, [11, 23, 37]], ['maple', ma
   for (let i = 0; i < variants.length; i++) { const key = `${name}${i}`; manifest.models[key] = { kind: name, height: name === 'pine' ? 3.4 : 2.8, lods: await write(key, make, variants[i]) }; console.log(key, manifest.models[key].lods.map((l) => `lod${l.lod}: ${l.tris} tris, ${(l.bytes / 1024).toFixed(1)} KB`).join(' | ')); }
 }
 writeFileSync(join(out, 'manifest.json'), JSON.stringify(manifest));
-if (process.env.NEEDLE_CLOUD_TOKEN) { try { execSync(`npx gltf-build-pipeline transform "${out}" "${join(out, 'needle')}" --usecase world`, { stdio: 'inherit' }); } catch (e) { console.warn('Needle pipeline step failed:', e.message); } }
-else console.log('Needle progressive step skipped (no NEEDLE_CLOUD_TOKEN): using the three LOD files above.');

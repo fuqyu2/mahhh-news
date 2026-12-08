@@ -19,4 +19,4 @@ A new renderer for the same game. The rules (`../dash/*.js`, `../fur`, `../chase
 | `public/sw.js` | Service worker: cache-first for versioned files, stale-while-revalidate for the rest |
 | `tools/` | `sync-engine.mjs`, `build-assets.mjs` (authors the trees, writes LODs with meshopt compression) |
 
-Needle's `gltf-build-pipeline` needs a Needle Cloud sign-in (`NEEDLE_CLOUD_TOKEN`). With it set, `npm run assets` also writes Needle progressive files and the loader reads them through `@needle-tools/gltf-progressive`; without it, the three plain LOD files are used.
+LODs are authored and compressed by `tools/build-assets.mjs` (gltf-transform + meshopt). No paid services.

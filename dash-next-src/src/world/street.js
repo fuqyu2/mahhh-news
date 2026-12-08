@@ -5,7 +5,7 @@ import * as THREE from 'three/webgpu';
 import { Street, FLOOR, CH } from '../game/engine.js';
 import { toGeometry, place } from './geo.js';
 import { paintSigns } from './signs.js';
-import { makeWorldMaterial, makeDecalMaterial, makeSunPatchMaterial, makeGlowMaterial } from './materials.js';
+import { makeWorldMaterial, makeDecalMaterial, makeSunPatchMaterial, makeGlowMaterial, look } from './materials.js';
 
 const WHITE = new THREE.Color(1, 1, 1);
 
@@ -13,12 +13,12 @@ export class StreetView {
   constructor(scene) {
     this.scene = scene; this.group = new THREE.Group(); scene.add(this.group);
     this.sheet = new THREE.CanvasTexture(document.createElement('canvas')); this.sheet.flipY = false; this.sheet.colorSpace = THREE.SRGBColorSpace; this.sheet.generateMipmaps = true; this.sheet.minFilter = THREE.LinearMipmapLinearFilter; this.sheet.anisotropy = 4;
-    this.mat = makeWorldMaterial(this.sheet); this.decal = makeDecalMaterial(); this.sunMat = makeSunPatchMaterial(); this.glowMat = makeGlowMaterial();
+    this.mat = makeWorldMaterial(this.sheet); this.groundMat = makeWorldMaterial(this.sheet, { open: true }); this.decal = makeDecalMaterial(); this.sunMat = makeSunPatchMaterial(); this.glowMat = makeGlowMaterial();
     this.chunks = new Map(); this.street = null; this.pending = [];
     // the small moving things, as shapes ready to be placed
     const P = Street.props(); this.geo = {}; for (const k of Object.keys(P)) this.geo[k] = toGeometry(P[k]);
     this.pool = {}; this.used = {};
-    this.ground = this.mesh(this.geo.ground, this.mat, false, true); this.ground.frustumCulled = false; this.group.add(this.ground);
+    this.ground = this.mesh(this.geo.ground, this.groundMat, false, true); this.ground.frustumCulled = false; this.group.add(this.ground);
   }
   mesh(geo, mat, cast, receive) { const m = new THREE.Mesh(geo, mat); m.matrixAutoUpdate = false; m.castShadow = cast; m.receiveShadow = receive; m.userData.tint = WHITE; m.userData.alpha = 1; m.userData.fade = 1; return m; }
   setGame(game) {
@@ -28,6 +28,11 @@ export class StreetView {
     this.pending.length = 0;
     this.sheet.image = paintSigns(this.street.signs, Street.SHEET); this.sheet.needsUpdate = true;
     this.started = false;
+    // the railroad cut under this street's bridge, if it has one
+    if (this.cutMesh) { this.group.remove(this.cutMesh); this.cutMesh.geometry.dispose(); this.cutMesh = null; }
+    const T = this.street.trench; look.cutHalf.value = 0;
+    if (T) { const ta = this.street.path.at((T[0] + T[1]) / 2); look.cut.value.set(ta.x, ta.z, ta.tx, ta.tz); look.cutHalf.value = (T[1] - T[0]) / 2; look.cutTop.value = FLOOR + 0.2;
+      this.cutMesh = this.mesh(toGeometry(this.street.trenchGeo()), this.mat, false, true); this.cutMesh.frustumCulled = false; this.cutMesh.matrixWorldNeedsUpdate = true; this.group.add(this.cutMesh); }
   }
   drop(k) { const ch = this.chunks.get(k); for (const m of [ch.base, ch.low]) if (m) { this.group.remove(m); m.geometry.dispose(); } if (this.onDrop) this.onDrop(ch); this.chunks.delete(k); }
   /* One piece of street, in two parts: the ground and everything built on it, and (separately) its simple trees,
@@ -35,7 +40,7 @@ export class StreetView {
   build(c) {
     const st = this.street, isTree = (it) => it.type === 'pine' || it.type === 'bare';
     const view = (items) => { const v = Object.create(st); v.items = items; return v; };
-    const base = this.mesh(toGeometry(view(st.items.filter((it) => !isTree(it))).build(c)), this.mat, true, true); base.matrixWorldNeedsUpdate = true; this.group.add(base);
+    const base = this.mesh(toGeometry(view(st.items.filter((it) => !isTree(it))).build(c)), this.groundMat, true, true); base.matrixWorldNeedsUpdate = true; this.group.add(base);
     const ch = { c, base, low: null, trees: treesOf(st, c), fade: 1, hero: null, centre: null }, a = st.path.at(st.path.s0 + c * CH + CH / 2); ch.centre = [a.x, a.z];
     if (ch.trees.length) this.pending.push(() => {
       if (this.chunks.get(c) !== ch) return;
