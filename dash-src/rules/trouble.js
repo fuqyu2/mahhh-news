@@ -12,12 +12,14 @@ var CJS=typeof module!=='undefined'&&module.exports;
 function install(Dash,U){
 var clamp=U.clamp, lerp=U.lerp, sstep=U.sstep, wrapA=U.wrapA, ease=U.ease, hash=U.hash, FLOOR=U.FLOOR, HALF=U.HALF, PI=Math.PI, TAU=2*PI;
 var CARS={ pickup:{tail:-2.0,seat:[0,0.86,-1.6],front:3.1,half:1.05,rad:1.05,lumps:[-1.2,0.6,2.2],top:2.1,speed:8.5,say:'Thanks for the lift, guy!'},
-           bus:{tail:-5.05,seat:[0,2.96,-4.1],front:5.05,half:1.25,rad:1.3,lumps:[-3.8,-1.3,1.3,3.8],top:3.0,speed:7.0,say:'Bus is heah. Wicked nice.'} };
+           bus:{tail:-5.05,seat:[0,2.96,-4.1],front:5.05,half:1.25,rad:1.3,lumps:[-3.8,-1.3,1.3,3.8],top:3.0,speed:7.0,say:'Bus is heah. Wicked nice.'},
+           sled:{tail:-1.65,seat:[0,0.2,0.85],front:1.9,half:0.4,rad:0.5,lumps:[-1.0,0.0,1.0],top:0.42,speed:10.5,fwd:true,say:'Wheee! Wicked fast!'} };   // a toboggan left at the side of the road: she rides it facing forward and steers it with your finger
 
 Dash.prototype.setupTrouble=function(){ var path=this.path, ob=this.leg.ob||{}, s=this.cat.s, self=this;
   this.bubbles=[]; this.puffs=[]; this.cue=null; this.shake=0; this.tr=null; this.balls=[]; this.chase=null; this.car=null; this.rideC=0; this.messy=0; this.hits=0; this.chasing=false;
   this.snowEv=(ob.snow||[]).map(function(e){ var es=path.sAt(e.m); return {s:es,sg:e.side==='R'?-1:1,done:es<s+4}; });
   this.chaseEv=ob.chase?{s:path.sAt(ob.chase.m),sg:ob.chase.side==='R'?-1:1}:null; if(this.chaseEv) this.chaseEv.done=this.chaseEv.s<s+2;
+  this.sledEv=(ob.sleds||[]).map(function(e){ var a=path.sAt(e.m), b=path.sAt(e.to); return {s0:a,s1:b,done:b-20<s}; });
   this.rideEv=ob.ride?{kind:ob.ride.kind,s0:path.sAt(ob.ride.from),s1:path.sAt(ob.ride.to)}:null; if(this.rideEv) this.rideEv.done=this.rideEv.s1-30<s; };
 
 /* words over someone's head. who: 'mitzy' or 'kids'. One bubble each at a time. */
@@ -45,7 +47,8 @@ Dash.prototype.troubleStep=function(dt,inp,w){ var C=this.cat, path=this.path, s
   var K=this.chaseEv; if(K&&!K.done&&play&&C.s>K.s&&!this.car){ K.done=true; this.startChase(K); }
   this.moveKids(dt);
   // the ride
-  var R=this.rideEv; if(R&&!R.done&&play&&C.s>R.s0&&C.s<R.s1-24&&!this.plow&&!this.chase){ R.done=true; this.callCar(R); }
+  var R=this.rideEv; if(R&&!R.done&&play&&C.s>R.s0&&C.s<R.s1-24&&!this.plow&&!this.chase&&!this.car){ R.done=true; this.callCar(R); }
+  this.sledEv.forEach(function(E){ if(!E.done&&play&&C.s>E.s0-30&&!self.car&&!self.plow&&!self.chase){ E.done=true; if(C.s<E.s0-4) self.parkSled(E); } });
   if(this.car) w=this.moveCar(dt,inp,w)||w;
   // what is happening to her
   var T=this.tr; if(st==='tossed') w=this.tossStep(dt,T,w); else if(st==='rolled') w=this.rollStep(dt,T,w); else if(st==='petted') w=this.petStep(dt,T,inp,w); else if(st==='dizzy') w=this.dizzyStep(dt,T,w);
@@ -119,9 +122,11 @@ Dash.prototype.petStep=function(dt,T,inp,w){ var C=this.cat, H=this.chase; T.t+=
 
 /* ---------- the rides ---------- */
 Dash.prototype.callCar=function(R){ var C=this.cat, k=CARS[R.kind], sd=C.d<-0.2?1:-1; this.car={kind:R.kind,k:k,s:C.s-12-k.tail,d:sd*1.75,v:Math.max(7,C.v+5),phase:'come',t:0,on:false,end:R.s1,x:0,z:0,yaw:0}; this.placeCar(this.car); };
+Dash.prototype.parkSled=function(E){ var C=this.cat, sd=C.d>0.6?-1:1; this.car={kind:'sled',k:CARS.sled,s:E.s0,d:sd*2.05,v:0,phase:'wait',t:0,on:false,end:E.s1,x:0,z:0,yaw:0,sled:true}; this.placeCar(this.car); this.lesson('sled','A sled! Run Mitzy into it, or flick up, to hop on.','up'); };
 Dash.prototype.placeCar=function(V){ var a=this.path.at(V.s), xz=this.path.xz(V.s,V.d); V.x=xz[0]; V.z=xz[1]; V.yaw=Math.atan2(a.tx,a.tz); };
 /* a point on the car: lz forward, lx to its left, y up */
 Dash.prototype.carPt=function(V,lx,y,lz){ var c=Math.cos(V.yaw), s=Math.sin(V.yaw); return [V.x+s*lz+c*lx,FLOOR+y,V.z+c*lz-s*lx]; };
+Dash.prototype.rideFace=function(V){ return V.k&&V.k.fwd?V.yaw:V.yaw+PI; };
 Dash.prototype.seat=function(V){ var q=V.k.seat; return this.carPt(V,q[0],q[1],q[2]); };
 Dash.prototype.tailgate=function(V){ return this.carPt(V,0,0,V.k.tail-0.55); };
 /* the car speeds up and brakes like a car (a limited rate, not a spring), so it stops where it means to */
@@ -129,17 +134,20 @@ Dash.prototype.moveCar=function(dt,inp,w){ var V=this.car, C=this.cat, K=V.k, pa
   // it pulls up with its tailgate beside her and keeps pace: braking in time, like a driver who has seen her
   var vs=this.state==='play'&&!C.air?Math.max(0,C.v*Math.cos(C.yaw-V.yaw)):0, gap=(C.s-0.4)-(V.s+K.tail), arrive=gap>0?vs+Math.sqrt(2*4.2*gap):Math.max(0,vs+gap*1.6);
   if(V.phase==='come'){ var tailS=V.s+K.tail; want=Math.min(Math.max(7,C.v+5),arrive); if(gap<2.5){ V.phase='wait'; V.t=0; this.lesson('ride',V.kind==='bus'?'Flick up to hop on the bus!':'Flick up to hop on the truck!','up'); } }
-  if(V.phase==='wait'){ want=clamp(arrive,0,9);
-    var tg=this.tailgate(V), near=Math.hypot(tg[0]-C.pos[0],tg[2]-C.pos[2]);
-    if(st==='play'&&!C.leap&&((inp.flick==='up'&&near<4.5)||near<0.75)){ V.phase='board'; V.t=0; this.state='ride'; this.dodge=null; C.flip=null; C.air=false; C.leap=null; C.free=true; this.leap(this.seat(V),0.55,0); inp.flick=null; }
-    else if(V.t>14||V.s+K.tail>V.end-6){ V.phase='leave'; V.t=0; } }
+  if(V.phase==='wait'){ want=V.sled?0:clamp(arrive,0,9);
+    var tg=this.tailgate(V), near=Math.hypot(tg[0]-C.pos[0],tg[2]-C.pos[2]), mid=V.sled?Math.hypot(V.x-C.pos[0],V.z-C.pos[2]):9;
+    if(V.sled&&C.s>V.s+4){ V.phase='park'; V.t=0; }
+    else if(st==='play'&&!C.leap&&((inp.flick==='up'&&Math.min(near,mid)<4.5)||near<0.75||mid<1.05)){ V.phase='board'; V.t=0; this.state='ride'; this.dodge=null; C.flip=null; C.air=false; C.leap=null; C.free=true; this.leap(this.seat(V),0.55,0); inp.flick=null; }
+    else if(!V.sled&&(V.t>14||V.s+K.tail>V.end-6)){ V.phase='leave'; V.t=0; } }
   if(V.phase==='board'){ want=0; if(C.leap) C.leap.to=this.seat(V); if(!C.leap){ if(!V.on){ V.on=true; this.rides=(this.rides||0)+1; this.say(K.say,'mitzy',2.6); } if(!this.friendsReady||this.friendsReady(V)||V.t>6){ V.phase='ride'; V.t=0; } } }   // it waits for her friends to get on too
   if(V.phase==='ride'){ var left=V.end-(V.s+K.seat[2]); want=left>0?Math.min(K.speed,Math.sqrt(Math.max(0,2*3.2*left))+0.4):0;
+    if(V.sled){ var aim=V.aimD==null?V.d:V.aimD; if(inp.finger){ var fl=path.locate(inp.finger[0],inp.finger[1],V.s,30); if(fl.s>V.s-2) aim=V.aimD=clamp(fl.d,-2.4,2.4); } V.d+=clamp(aim-V.d,-1.8*dt,1.8*dt); }
     if((inp.flick&&V.t>0.8)||(left<=0.2&&V.v<0.3)){ V.phase='off'; V.t=0; V.on=false; var sd=V.d>0?-1:1, to=path.xz(V.s+K.seat[2]-(V.v>0.5?0.5:0)+V.v*0.3,V.d+sd*2.0); this.leap([to[0],FLOOR,to[1]],0.55,V.v>0.5?Math.min(2,V.v*0.4):0); if(left<=0.2) this.say('This is my stop.','mitzy',2.2); } }
-  if(V.phase==='off'){ want=V.t<0.6?V.v:9; if(!C.leap&&st==='ride'){ C.free=false; this.state='play'; this.afterRide(); } if(V.t>0.6) V.phase='leave'; }
+  if(V.phase==='off'){ want=V.sled?0:V.t<0.6?V.v:9; if(!C.leap&&st==='ride'){ C.free=false; this.state='play'; this.afterRide(); } if(V.t>0.6) V.phase=V.sled?'park':'leave'; }
+  if(V.phase==='park'){ want=0; if(Math.abs(V.s-C.s)>45&&st!=='ride') this.car=null; }   // the sled stays where she left it
   if(V.phase==='leave'){ want=9; if(V.s-C.s>70||V.s>this.L+30) this.car=null; }
-  var acc=want>V.v?(V.phase==='ride'?2.4:4.0):5.0; V.v=Math.max(0,V.v+clamp(want-V.v,-acc*dt,acc*dt)); V.s+=V.v*dt; this.placeCar(V);
-  if(this.state==='ride'&&V.on){ return {to:null,sit:true,face:V.yaw+PI,look:this.cam.eye}; }
+  if(!this.car) return w; var acc=want>V.v?(V.phase==='ride'?(V.sled?3.2:2.4):4.0):(V.sled&&V.phase!=='ride'?9:5.0); V.v=Math.max(0,V.v+clamp(want-V.v,-acc*dt,acc*dt)); V.s+=V.v*dt; this.placeCar(V);
+  if(this.state==='ride'&&V.on){ if(V.sled){ var la=path.at(V.s+6); return {to:null,sit:true,face:V.yaw,look:[la.x+la.tz*V.d,FLOOR+0.4,la.z-la.tx*V.d]}; } return {to:null,sit:true,face:V.yaw+PI,look:this.cam.eye}; }
   if(this.state==='ride') return {to:null,sit:false,look:null};
   return w; };
 /* places passed on the ride count as seen */

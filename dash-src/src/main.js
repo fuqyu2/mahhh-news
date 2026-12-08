@@ -47,7 +47,7 @@ async function boot() {
     if (dim.swapped && dim.t > 1.4) { dim = null; dimEl.style.opacity = '0'; }
   }
   session.on.arrive = (name, next) => {
-    words.showPlace(name, next ? 'Next: ' + next : 'The next streets are on their way', 999);
+    words.showPlace(name, next ? 'Next: ' + next : 'Mitzy made it home.', 999);
     setTimeout(() => words.offer(next ? 'Keep going' : 'Walk this street again', () => crossTo(() => session.nextLeg())), 4200);
   };
   /* from one street to the next: a squall blows in, the street changes behind it, and it clears on the new one */
@@ -64,7 +64,7 @@ async function boot() {
     again() { paused = false; crossTo(() => session.restart()); }
   });
   function opening() { const G = session.game, leg = G.path.leg; if (G.cat.s < 3) words.showPlace(leg.stops[0].name, leg.title, 6);
-    else if (G.done && G.state !== 'arrive') { words.showPlace(leg.end.name, session.hasNext ? 'Next: ' + leg.end.next : 'The next streets are on their way', 8);   /* she already made it here last time: the way on is offered at once */
+    else if (G.done && G.state !== 'arrive') { words.showPlace(leg.end.name, session.hasNext ? 'Next: ' + leg.end.next : 'Mitzy made it home.', 8);   /* she already made it here last time: the way on is offered at once */
       words.offer(session.hasNext ? 'Keep going' : 'Walk this street again', () => crossTo(() => session.nextLeg())); } }
 
   /* her friends: each cat friend is Mitzy's own body in another coat. Their coats arrive after she is walking,

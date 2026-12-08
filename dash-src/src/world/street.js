@@ -102,6 +102,12 @@ export class StreetView {
         const gf = (f.flap || 0) > 0.02 ? 0.9 * Math.sin(t * 22) * Math.max(f.flap, 0.5) : -1.2; if (gf > -1.1) { self.put('wing', f.x, gy + 0.44, f.z, f.yaw, gf); self.put('wing', f.x, gy + 0.44, f.z, f.yaw + Math.PI, gf); } }
       else if (f.fry > 0.01 && f.cat && f.cat.headM && self.geo.fry) { const m = self.put('fry', 0.075, 0.69, 0.862, 0, -0.35, f.fry); m.matrix.premultiply(HEAD.fromArray(f.cat.headM)); }
     });
+    // the tape: on the step at 33 Balmoral until she finds it, then in her mouth (beside her paws while she naps), then set down at Mom's door
+    const TP = G.tape; if (TP && self.geo.vhs) {
+      if (TP === 'mouth' && C.headM && C.napW < 0.3) { const m = self.put('vhs', 0, 0.665, 0.95, 0, 0, 0.82); m.matrix.premultiply(HEAD.fromArray(C.headM)); }
+      else if (TP === 'mouth') self.put('vhs', C.pos[0] + Math.sin(C.yaw) * 0.62, FLOOR + 0.002, C.pos[2] + Math.cos(C.yaw) * 0.62, C.yaw + 1.2, 0, 1);
+      else if (G.tapeGround && Math.abs(G.L - C.s) < 60) { const tg = G.tapeGround; self.put('vhs', tg.x, FLOOR + 0.004, tg.z, tg.yaw, 0, 1.15);
+        if (TP === 'ground') { const pul = 0.5 + 0.5 * Math.sin(t * 4); self.put('glow', tg.x, FLOOR + 0.006, tg.z, 0, 0, 1.3 + 0.4 * pul, WHITE, self.glowMat, 0.45 + 0.4 * pul); } } }
     const TR = G.train; if (TR && TR.on && G.trainAt) { const ta = G.trainAt, ty = Math.atan2(ta.tz, -ta.tx); for (let ci = 0; ci < 4; ci++) { const u = TR.pos - ci * 6.15; if (u < -75 || u > 75) continue; this.put('train', ta.x + ta.tz * u, FLOOR - 2.95 + 0.01 * Math.sin(t * 23 + ci), ta.z - ta.tx * u, ty); } }
     // trouble and rides: the kids who chase her, giant snowballs and the lumps they burst into, the pickup and the bus
     const CHS = G.chase; if (CHS) CHS.kids.forEach(function (k) { const wad = Math.sin(k.walk * 9 + k.i) * 0.09 * Math.min(1, k.v / 2), y = FLOOR + Math.abs(Math.sin(k.walk * 9 + k.i)) * 0.05 * Math.min(1, k.v / 2) - 0.2 * (k.crouch || 0); self.put('kid', k.x, y, k.z, k.yaw, wad, 1, tintOf(k.tint)); });

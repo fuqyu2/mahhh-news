@@ -54,7 +54,7 @@ function bare(R,size){ var p=geo(), h=size*(2.2+R()*1.2); cyl(p,[0,0,0],0.17*siz
   return p; }
 var HOUSE=[[0.93,0.92,0.88],[0.90,0.80,0.52],[0.56,0.17,0.14],[0.57,0.64,0.54],[0.44,0.52,0.63],[0.63,0.60,0.56],[0.93,0.92,0.88]], DOOR=[[0.55,0.10,0.10],[0.10,0.28,0.16],[0.08,0.09,0.12],[0.15,0.22,0.42]];
 /* a New England house: clapboard, shutters, a wreath on the door, snow on the roof, sometimes a lit window */
-function house(R,brick){ var p=geo(), w=1.75+R()*0.45, d=1.5+R()*0.3, h=2.0+(R()<0.5?0.9:0), wall=brick?BRICK:HOUSE[Math.floor(R()*HOUSE.length)], trim=[0.96,0.96,0.94], rh=1.0+R()*0.3, ov=0.16, i;
+function house(R,brick,o){ o=o||{}; var p=geo(), w=1.75+R()*0.45, d=1.5+R()*0.3, h=2.0+(R()<0.5?0.9:0), wall=brick?BRICK:HOUSE[Math.floor(R()*HOUSE.length)], trim=[0.96,0.96,0.94], rh=1.0+R()*0.3, ov=0.16, i;
   if(brick){ w=3.0; d=1.9; h=2.9; }
   box(p,[0,h/2,0],[w,h/2,d],wall,0); box(p,[0,0.06,0],[w+0.03,0.06,d+0.03],STONE2,0);
   var n1=[0,d+ov,rh], l=Math.hypot(n1[1],n1[2]), nf=[0,n1[1]/l,n1[2]/l], nb=[0,nf[1],-nf[2]], e=w+ov, y0=h-0.02;            // roof: two slopes, the ridge running across the front
@@ -66,10 +66,28 @@ function house(R,brick){ var p=geo(), w=1.75+R()*0.45, d=1.5+R()*0.3, h=2.0+(R()
   var dc=DOOR[Math.floor(R()*DOOR.length)], dx=brick?0:(R()<0.5?0:(R()<0.5?-1:1)*w*0.45); box(p,[dx,0.62,d+0.02],[0.3,0.56,0.02],dc,0); box(p,[dx,1.22,d+0.02],[0.36,0.05,0.03],trim,0); box(p,[dx,0.05,d+0.3],[0.5,0.06,0.3],STONE,0); box(p,[dx,0.12,d+0.3],[0.48,0.02,0.28],SNOW,1);
   ball(p,[dx,0.86,d+0.06],[0.16,0.16,0.03],[0.10,0.36,0.16],0,8,4); ball(p,[dx,0.74,d+0.09],[0.045,0.045,0.02],[0.75,0.08,0.08],0,6,3);   // the wreath and its bow
   var rows=h>2.5?[0.85,2.0]:[0.85], cols=brick?[-2.2,-1.1,1.1,2.2]:[-w*0.62,w*0.62,0].filter(function(x){ return Math.abs(x-dx)>0.5; });
-  rows.forEach(function(wy){ (wy>1.5&&!brick?[-w*0.62,0,w*0.62]:cols).forEach(function(wx){ var lit=R()<0.3; box(p,[wx,wy,d+0.015],[0.2,0.3,0.015],lit?[1.0,0.84,0.50]:[0.30,0.38,0.50],lit?2:0); box(p,[wx,wy,d+0.02],[0.215,0.02,0.02],trim,0); box(p,[wx,wy+0.31,d+0.02],[0.23,0.025,0.03],trim,0);
+  rows.forEach(function(wy){ (wy>1.5&&!brick?[-w*0.62,0,w*0.62]:cols).forEach(function(wx){ var lit=R()<(o.lit==null?0.3:o.lit); box(p,[wx,wy,d+0.015],[0.2,0.3,0.015],lit?[1.0,0.84,0.50]:[0.30,0.38,0.50],lit?2:0); box(p,[wx,wy,d+0.02],[0.215,0.02,0.02],trim,0); box(p,[wx,wy+0.31,d+0.02],[0.23,0.025,0.03],trim,0);
       if(!brick){ box(p,[wx-0.27,wy,d+0.015],[0.055,0.3,0.015],dc,0); box(p,[wx+0.27,wy,d+0.015],[0.055,0.3,0.015],dc,0); } }); });
   for(i=0;i<3;i++) ball(p,[(i-1)*w*0.55+(dx===0&&i===1?0.9:0),0.16,d+0.42],[0.34,0.22,0.26],SNOW,1,8,5);                                  // bushes under the snow
+  if(o.xmas) bulbs(p,e,y0-0.07,d+ov+0.02,o.xmas===2?1:R()<0.5?0:1);                                                                       // Christmas lights along the eave
+  if(o.xmas===2){ bulbs(p,0.42,1.25,d+0.05,1,true,dx); bulbs(p,w*0.95,0.33,d+0.6,0); }                                                  // the house she was sent to: round the door and over the bushes too
   return {geo:p,w:w,d:d}; }
+/* a string of Christmas bulbs along x from -e to e at height y, z out front. many colours (k 1) or all warm white (k 0). door: an arch round a door at dx instead */
+var BULB=[[1.0,0.16,0.12],[0.15,0.85,0.30],[0.25,0.45,1.0],[1.0,0.70,0.12],[0.95,0.35,0.85]], WARM=[1.0,0.86,0.55];
+function bulbs(p,e,y,z,k,door,dx){ var n, i, c;
+  if(door){ n=11; for(i=0;i<n;i++){ var a=PI*i/(n-1); c=k?BULB[i%BULB.length]:WARM; box(p,[(dx||0)+Math.cos(a)*e,y-0.62+Math.sin(a)*0.75,z],[0.028,0.034,0.02],c,2); } return; }
+  n=Math.max(4,Math.round(2*e/0.27)); box(p,[0,y+0.035,z-0.005],[e,0.006,0.006],[0.10,0.18,0.10],0);
+  for(i=0;i<n;i++){ var x=-e+(i+0.5)*2*e/n, sag=0.045*Math.sin(PI*((x+e)%(2*e/3))/(2*e/3)); c=k?BULB[i%BULB.length]:WARM; box(p,[x,y-sag,z],[0.026,0.036,0.02],c,2); } }
+/* Mom's building at the end of the way home: three storeys of brick, every window lit, a wreath on the door, lights along the cornice */
+function homeBlock(){ var p=geo(), w=3.4, d=2.4, h=5.6, B=[0.55,0.25,0.19], T=[0.92,0.90,0.86], i, x, y;
+  box(p,[0,h/2,0],[w,h/2,d],B,0); box(p,[0,0.08,0],[w+0.05,0.08,d+0.05],STONE2,0); box(p,[0,h+0.1,0],[w+0.12,0.1,d+0.12],T,0); box(p,[0,h+0.24,0],[w+0.1,0.05,d+0.1],SNOW,1);
+  for(y=1.0;y<h-0.4;y+=1.6) for(x=-2.55;x<=2.6;x+=1.02){ if(y<1.5&&Math.abs(x)<0.6) continue; box(p,[x,y,d+0.015],[0.23,0.42,0.015],[1.0,0.82,0.48],2); box(p,[x,y-0.44,d+0.035],[0.29,0.03,0.04],T,0); box(p,[x,y+0.46,d+0.03],[0.28,0.035,0.035],T,0); box(p,[x,y-0.47,d+0.07],[0.27,0.012,0.04],SNOW,1); }
+  box(p,[0,0.66,d+0.02],[0.36,0.6,0.02],[0.10,0.20,0.13],0); box(p,[0,1.33,d+0.03],[0.44,0.07,0.03],T,0); box(p,[0,1.45,d+0.04],[0.36,0.05,0.02],[1.0,0.86,0.58],2);
+  box(p,[0,0.05,d+0.35],[0.7,0.06,0.35],STONE,0); box(p,[0,0.12,d+0.35],[0.68,0.02,0.33],SNOW,1); box(p,[0,0.2,d+0.75],[0.8,0.06,0.18],STONE,0);
+  ball(p,[0,0.95,d+0.06],[0.2,0.2,0.03],[0.10,0.36,0.16],0,8,4); ball(p,[0,0.8,d+0.09],[0.05,0.05,0.02],[0.75,0.08,0.08],0,6,3);
+  [-0.62,0.62].forEach(function(x){ box(p,[x,1.0,d+0.12],[0.05,0.12,0.05],[0.10,0.10,0.11],0); box(p,[x,1.0,d+0.17],[0.035,0.08,0.005],[1.0,0.84,0.5],2); });   // porch lamps
+  bulbs(p,w+0.1,h-0.02,d+0.14,1); for(i=0;i<4;i++) ball(p,[(i-1.5)*1.6,0.18,d+0.55],[0.42,0.24,0.3],SNOW,1,8,5);
+  return p; }
 function grave(R){ var p=geo(), t=R(), g=tint(STONE,0.85+R()*0.3);
   if(t<0.6){ var w=0.2+R()*0.08, h=0.42+R()*0.2; box(p,[0,h/2,0],[w,h/2,0.06],g,0); cyl(p,[0,h-0.02,0],w,w*0.5,0.09,g,0,8); ball(p,[0,h+0.08,0],[w*0.85,0.045,0.08],SNOW,1,8,4); }
   else if(t<0.85){ box(p,[0,0.38,0],[0.06,0.38,0.05],g,0); box(p,[0,0.52,0],[0.2,0.055,0.05],g,0); box(p,[0,0.585,0],[0.2,0.012,0.05],SNOW,1); box(p,[0,0.77,0],[0.06,0.012,0.05],SNOW,1); }
@@ -119,6 +137,11 @@ function mark(kind,o){ var p=geo(), W=[0.95,0.95,0.92], i;
     windows(p,4.0,1.4,[2.7],[0.86,0.82,0.74],true); }
   else if(kind==='grocery'){ var B=[0.42,0.36,0.30]; box(p,[0,1.5,-3],[8.0,1.5,4.0],B,0); box(p,[0,3.05,-3],[8.05,0.05,4.05],SNOW,1); box(p,[0,1.0,1.02],[6.0,0.7,0.02],[1.0,0.86,0.58],2); box(p,[0,2.1,1.06],[8.05,0.35,0.06],[0.18,0.30,0.20],0);
     for(i=-3;i<=3;i++){ var cc=[[0.6,0.1,0.1],[0.2,0.3,0.5],[0.85,0.85,0.85],[0.15,0.15,0.17]][Math.floor(hash(i*3.7)*4)]; var cx=i*2.0, cz=4.5+(i%2)*2.6; box(p,[cx,0.35,cz],[0.55,0.25,1.05],cc,0); box(p,[cx,0.75,cz-0.1],[0.5,0.2,0.6],tint(cc,0.9),0); box(p,[cx,0.98,cz-0.1],[0.5,0.05,0.62],SNOW,1); box(p,[cx,0.62,cz+0.7],[0.52,0.04,0.32],SNOW,1); } }
+  else if(kind==='farmstand'){ var RB=[0.56,0.16,0.12], WD=[0.86,0.84,0.78]; box(p,[0,1.3,-1.2],[3.2,1.3,2.0],RB,0); gable(p,3.2,2.0,2.6,1.3,SNOW); box(p,[0,1.0,0.82],[2.4,0.75,0.02],[1.0,0.86,0.58],2);
+    for(i=-1;i<=1;i+=2) box(p,[i*2.9,1.3,0.83],[0.08,1.3,0.03],WD,0); box(p,[0,2.0,0.84],[3.25,0.06,0.03],WD,0);
+    for(i=-2;i<=2;i++){ var tz=2.2+Math.abs(i)*0.15; cyl(p,[i*1.25,0,tz],0.04,0.04,0.9,[0.32,0.22,0.15],0,5); cyl(p,[i*1.25,0.9,tz],0.55,0.02,1.6,PINE,0,8,tint(PINE,0.8)); cyl(p,[i*1.25,1.35,tz],0.34,0.0,0.9,SNOW,1,8); }   // Christmas trees for sale out front
+    box(p,[-2.3,0.45,1.6],[0.55,0.45,0.35],[0.45,0.30,0.18],0); for(i=0;i<6;i++) ball(p,[-2.62+i*0.13,0.95,1.6+(i%2)*0.1],[0.1,0.1,0.1],[0.95,0.45,0.08],0,6,4);                      // a crate of pumpkins left from the fall
+    bulbs(p,3.3,2.55,0.95,1); }
   else if(kind==='mcd'){ var B=[0.62,0.50,0.36], Y=[1.0,0.78,0.10]; box(p,[0,1.25,-1],[3.6,1.25,2.6],B,0); var st=p.pos.length/3;
     box(p,[0,2.75,-1],[3.9,0.25,2.9],[0.25,0.20,0.17],0); box(p,[0,3.04,-1],[3.85,0.04,2.85],SNOW,1); box(p,[0,1.2,1.62],[3.0,0.75,0.02],[1.0,0.86,0.58],2); box(p,[0,0.6,1.64],[0.45,0.6,0.02],[0.25,0.20,0.17],0);
     cyl(p,[4.6,0,2.6],0.12,0.12,5.7,[0.25,0.25,0.28],0,8); }
@@ -168,16 +191,24 @@ function fry(){ var p=geo(); box(p,[0,0,0],[0.08,0.012,0.012],[0.98,0.78,0.30],0
 /* where she can hop on: a soft glow laid on a vehicle, 1 x 1 */
 function glowq(){ var p=geo(); disc(p,[0,0,0],0.5,0.5,[1.0,0.85,0.4],2,20,[0,0,0]); return p; }
 function sunpatch(){ var p=geo(), c=[1.0,0.88,0.62]; disc(p,[0,0,0],0.75,0.95,c,2,28,c); disc(p,[0,-0.0005,0],1.15,1.4,c,2,28,[1,1,1]); return p; }
+/* a wooden toboggan, its front curled up, facing +z, 3.4 long. Mitzy sits up front (y 0.2, z 0.85); there is room for three behind her. */
+function sled(){ var p=geo(), W=[0.66,0.44,0.26], W2=[0.52,0.33,0.19], RP=[0.80,0.12,0.12], i;
+  for(i=-2;i<=2;i++) box(p,[i*0.13,0.06,-0.05],[0.058,0.022,1.6],i%2?W2:W,0);                                      // the slats
+  var st=p.pos.length/3; for(var j=0;j<=8;j++){ var a=PI*j/8*0.95, y=0.06+0.3*(1-Math.cos(a)), z=1.55+0.3*Math.sin(a), n=[0,Math.cos(a),-Math.sin(a)]; vert(p,-0.33,y,z,n,W,0); vert(p,0.33,y,z,n,W,0); } for(j=0;j<8;j++){ var b=st+j*2; p.idx.push(b,b+2,b+1,b+1,b+2,b+3); }   // the curl
+  for(i=-1;i<=1;i++) box(p,[0,0.1,i*1.1],[0.32,0.022,0.035],W2,0);                                                   // cross bars
+  [-1,1].forEach(function(sx){ cyl(p,[sx*0.36,0.12,-1.5],0.02,0.02,0.01,RP,0,4); box(p,[sx*0.36,0.16,0.0],[0.018,0.018,1.5],RP,0); });   // the rope rails
+  box(p,[0,0.0,-0.05],[0.3,0.006,1.58],[0.12,0.12,0.13],0); box(p,[0,0.09,-0.1],[0.31,0.004,1.4],SNOW,1); return p; }
 function vhs(){ var p=geo(); box(p,[0,0.02,0],[0.19,0.025,0.105],[0.07,0.07,0.08],0); box(p,[0,0.046,0.0],[0.12,0.002,0.05],[0.95,0.93,0.86],0); return p; }
 
 /* ---- the street ---- */
 function Street(path){ var leg=path.leg, ob=leg.ob||{}, self=this, R=rng(7001+leg.id), i; this.path=path; this.leg=leg; this.items=[]; this.gaps=[]; this.clear=[]; this.sides=[];
-  var S=function(m){ return path.sAt(m); }, L=path.L, endName=leg.end.name.replace('Street','St');
+  var S=function(m){ return path.sAt(m); }, L=path.L, endName=leg.end.name.replace('Street','St').replace('Road','Rd'), thru=leg.finish==='mcd'||leg.finish==='house'||leg.finish==='home', door=leg.finish==='house'||leg.finish==='home';
+  this.thru=thru; this.door=door; var LIT=leg.id>=6?0.72:leg.id===5?0.55:leg.id===4?0.42:0.3, XM=leg.id>=4;   // the way home runs into the evening: more windows lit, and Christmas lights
   // every sign on this leg goes on one sheet
   var sl=[{text:'STOP',style:'stop'}], have={};
   function sign(text,style,sub){ if(have[style+':'+text]) return; have[style+':'+text]=1; sl.push({text:text,style:style,sub:sub}); }
   (leg.blades||[]).forEach(function(b){ sign(b,'blade'); }); leg.cross.forEach(function(c){ if(c.kind==='park') sign(c.name.toUpperCase(),'park','Andover'); else if(c.kind==='gate') sign(c.name.toUpperCase(),'gate'); else sign(c.name,'blade'); });
-  if(leg.start==='pond') sign('POMPS POND','park','Town of Andover'); if(leg.finish!=='mcd'&&leg.finish!=='main') sign(endName,'blade'); if(leg.finish==='main') sign('Main St','blade');
+  if(leg.start==='pond') sign('POMPS POND','park','Town of Andover'); if(!thru&&leg.finish!=='main') sign(endName,'blade'); if(leg.finish==='main') sign('Main St','blade');
   (leg.marks||[]).forEach(function(mk){ if(mk.name) sign(mk.name,mk.kind==='library'||mk.kind==='fire'?'gate':'park'); }); if(leg.finish==='mcd') sign("McDonald's",'mcd');
   this.signs=new Signs(sl);
   function add(type,s,d,o){ o=o||{}; o.type=type; o.s=s; o.d=d; self.items.push(o); return o; }
@@ -192,7 +223,9 @@ function Street(path){ var leg=path.leg, ob=leg.ob||{}, self=this, R=rng(7001+le
   if(leg.brook){ this.brookS=S(leg.brook); keepClear(this.brookS-3,this.brookS+3,0,true); }
   if(leg.finish==='mcd') this.gaps.push([L-7,L+9,-1]);
   if(leg.bridge){ this.bridge=[S(leg.bridge[0]),S(leg.bridge[1])]; var bm=(this.bridge[0]+this.bridge[1])/2; this.trench=[bm-7,bm+7]; keepClear(this.bridge[0]-1,this.bridge[1]+1,0,true); }
-  this.gaps.push([L-1,L+40,1],[L-1,L+40,-1],[-40,-3.5,1],[-40,-3.5,-1]); this.clear.push([L-2,L+7,1],[L-2,L+7,-1]);
+  if(door){ this.gaps.push([-40,-3.5,1],[-40,-3.5,-1]); var hs=this.doorS=L-2.2; keepClear(hs-(leg.finish==='home'?5.2:3.4),hs+(leg.finish==='home'?5.2:3.4),-1); this.gaps.push([hs-0.9,hs+0.9,-1]);   // the house at the end, its walk shoveled through the bank
+    add(leg.finish==='home'?'home':'house',hs,leg.finish==='home'?-10.9:-9.6,{seed:3301,xmas:2,lit:0.95}); add('walk',hs,-3.4,{to:leg.finish==='home'?-8.3:-7.7}); }
+  else { this.gaps.push([L-1,L+40,1],[L-1,L+40,-1],[-40,-3.5,1],[-40,-3.5,-1]); this.clear.push([L-2,L+7,1],[L-2,L+7,-1]); }
   (leg.marks||[]).forEach(function(mk){ var s=S(mk.m), sg=mk.side==='L'?1:-1, w=mk.kind==='grocery'?9:mk.kind==='mcd'?5:mk.kind==='memorial'?2:mk.kind==='library'?6:4.5;
     add('mark',s,sg*(mk.kind==='memorial'?6.2:mk.kind==='grocery'?17:mk.kind==='mcd'?7.5:11.5),{kind:mk.kind,name:mk.name,small:mk.small,sg:sg}); if(!mk.behind) keepClear(s-w,s+w,sg);
     if(mk.name&&mk.kind!=='library'&&mk.kind!=='fire'&&mk.kind!=='mcd') add('sign',s-(mk.kind==='church'?3.4:2.8),sg*4.9,{key:'park:'+mk.name,w:2.7,h:1.15,y:0.9}); });
@@ -201,18 +234,19 @@ function Street(path){ var leg=path.leg, ob=leg.ob||{}, self=this, R=rng(7001+le
   if(leg.start==='pond'){ add('sign',6,-4.9,{key:'park:POMPS POND',w:2.7,h:1.2,y:0.9}); add('picnic',2.5,-6.2,{yaw:0.3}); add('picnic',7.5,6.4,{yaw:-0.5}); }
   (leg.blades||[]).forEach(function(b,k){ var at=k===0?(leg.start==='pond'?S(251)+4:4):S(leg.streets[k]?leg.streets[k].m:0)+4; add('sign',at,4.5,{key:'blade:'+b,w:2.5,h:0.55,y:2.0}); if(k===(leg.blades.length-1)) add('sign',L-9,4.5,{key:'blade:'+b,w:2.5,h:0.55,y:2.0}); });
   if(leg.gate){ add('gatepost',S(leg.gate),4.1); add('gatepost',S(leg.gate),-4.1); }
-  if(leg.finish!=='mcd'){ add('sign',L+6.3,-1.2,{key:'blade:'+(leg.finish==='main'?'Main St':endName),w:3.0,h:0.66,y:1.7}); add('stop',L-1.6,-4.3); }
+  if(!thru){ add('sign',L+6.3,-1.2,{key:'blade:'+(leg.finish==='main'?'Main St':endName),w:3.0,h:0.66,y:1.7}); add('stop',L-1.6,-4.3); }
   // woods, houses, the cemetery, the town, by what the map says is on each side
   for(var sgn=-1;sgn<=1;sgn+=2){ var side=sgn>0?'L':'R', s;
     for(s=-10;s<L+14;s+=0.5){ var m=s/path.perM, z=s<0||s>L?(leg.start==='pond'||s>L?'woods':land(0,side)):land(m,side), d;
-      if(s>L&&leg.finish!=='woods') z='none';
+      if(s>L&&leg.finish!=='woods') z=door?land(leg.metres-1,side):'none';
       if(z==='woods'&&R()<0.62){ d=sgn*(6.4+Math.pow(R(),1.4)*17); if(open(s,d)&&(Math.abs(path.at(s).k)<0.05||Math.abs(d)>9)) add(R()<0.68?'pine':'bare',s,d,{size:(Math.abs(d)<9?0.72:0.95)+R()*0.35,seed:Math.floor(R()*1e6)}); }
       if(z==='houses'&&R()<0.10){ d=sgn*(6.6+R()*14); if(open(s,d)) add(R()<0.5?'pine':'bare',s,d,{size:0.7+R()*0.3,seed:Math.floor(R()*1e6),far:true}); }
       if(z==='town'){ if(Math.abs(s%4.5)<0.01&&open(s,sgn*8.6)&&open(s-1.9,sgn*8.6)&&open(s+1.9,sgn*8.6)) add('shop',s,sgn*8.6,{seed:Math.floor(R()*1e6)}); if(Math.abs(s%6)<0.01&&open(s,sgn*4.25)) add('lamp',s,sgn*4.25,{}); }
       if(z==='cemetery'){ if(Math.abs(s%1)<0.01&&open(s,sgn*6.3)) add('wall',s,sgn*6.3,{seed:Math.floor(R()*1e6)});
         for(var row=0;row<5;row++) if(Math.abs((s+row*0.5)%1.5)<0.01&&R()<0.72){ d=sgn*(8+row*1.9+R()*0.3); if(open(s,d)) add('grave',s+R()*0.3,d,{seed:Math.floor(R()*1e6)}); }
         if(R()<0.035){ d=sgn*(9+R()*10); if(open(s,d)) add(R()<0.5?'pine':'bare',s,d,{size:0.9+R()*0.4,seed:Math.floor(R()*1e6)}); } } }
-    var H=leg.houses[side]; for(i=0;i<H.length;i++){ var n=Math.min(3,H[i]), s0=S(i*100), s1=S(Math.min(leg.metres,(i+1)*100)); for(var k=0;k<n;k++){ s=s0+(k+0.5)*(s1-s0)/n+(R()-0.5)*1.2; d=sgn*(8.9+R()*1.6); if(open(s,d)&&open(s-2,d)&&open(s+2,d)&&s<L-4) add('house',s,d,{seed:Math.floor(R()*1e6),brick:R()<0.12}); } } }
+    var H=leg.houses[side]; for(i=0;i<H.length;i++){ var n=Math.min(3,H[i]), s0=S(i*100), s1=S(Math.min(leg.metres,(i+1)*100)); for(var k=0;k<n;k++){ s=s0+(k+0.5)*(s1-s0)/n+(R()-0.5)*1.2; d=sgn*(8.9+R()*1.6); if(open(s,d)&&open(s-2,d)&&open(s+2,d)&&s<L-4) add('house',s,d,{seed:Math.floor(R()*1e6),brick:R()<0.12,lit:LIT,xmas:XM&&R()<0.6}); } }
+    if(door) [L+3.5,L+9].forEach(function(hs2,k){ var d2=sgn*(9.1+k*0.7); if(open(hs2,d2)) add('house',hs2,d2,{seed:Math.floor(R()*1e6),lit:LIT,xmas:R()<0.6}); }); }   // the street goes on past her door
   if(leg.id===1) add('house',S(1703),-10.4,{seed:1703,brick:true});                               // Chapin House, where the map has it
   if(leg.finish==='woods') for(i=-22;i<=22;i+=1){ if(Math.abs(i)>0){ add('wall',L+7.2,i,{seed:900+i,across:true}); if(Math.abs(i)%3===0) add('pine',L+9.5+hash(i)*5,i+hash(i+9),{size:1.1,seed:i+50}); } }   // across the end of the street
   if(leg.finish==='main') for(i=-20;i<=20;i+=4.6) if(Math.abs(i)>3) add('shop',L+10.2,i,{seed:300+Math.round(i*7),across:true});
@@ -222,7 +256,7 @@ Street.prototype.bank=function(s,sg){ var f=1; for(var k=0;k<this.gaps.length;k+
 /* one piece of the street: everything from s0 to s0+CH */
 Street.prototype.build=function(c){ var path=this.path, self=this, o=geo(), s0=path.s0+c*CH, s1=Math.min(s0+CH,path.s0+path.n-1), L=path.L, s, i, j, R;
   // the road: packed snow, with the wheel tracks showing
-  var D=[-3.7,-3.2,-2.3,-1.5,-0.7,0,0.7,1.5,2.3,3.2,3.7], C=[SNOW,ROAD,TRACK,ROAD,TRACK,ROAD,TRACK,ROAD,TRACK,ROAD,SNOW], a0=Math.max(s0,-4), a1=Math.min(s1,this.leg.finish==='mcd'?L+15:L+0.5), st, p;
+  var D=[-3.7,-3.2,-2.3,-1.5,-0.7,0,0.7,1.5,2.3,3.2,3.7], C=[SNOW,ROAD,TRACK,ROAD,TRACK,ROAD,TRACK,ROAD,TRACK,ROAD,SNOW], a0=Math.max(s0,-4), a1=Math.min(s1,this.thru?L+15:L+0.5), st, p;
   if(a1>a0){ st=o.pos.length/3; var rows=0; for(s=a0;s<=a1+1e-6;s+=1){ p=path.at(s); for(j=0;j<D.length;j++){ var k=0.965+0.05*hash(s*3.1+j*17.3), cc=C[j]; if(s<-3) cc=SNOW; vert(o,p.x+p.tz*D[j],FLOOR+0.004,p.z-p.tx*D[j],[0,1,0],tint(cc,k),1); } rows++; }
     for(i=0;i<rows-1;i++) for(j=0;j<D.length-1;j++){ var a=st+i*D.length+j, b=a+1, e=a+D.length, f=e+1; o.idx.push(a,e,b,b,e,f); } }
   // the plow banks, lumpy, on both sides
@@ -240,7 +274,7 @@ Street.prototype.build=function(c){ var path=this.path, self=this, o=geo(), s0=p
   var B=this.bridge; if(B&&B[1]>=s0&&B[0]<s1){ R=rng(77); for(s=Math.max(B[0],s0);s<Math.min(B[1],s1);s+=1){ var pt2=path.at(s+0.5); [1,-1].forEach(function(sg){ var xz=path.xz(s+0.5,sg*3.85); put(o,(function(){ var q=geo(); box(q,[0,0.35,0],[0.52,0.35,0.16],[0.62,0.62,0.64],0); box(q,[0,0.72,0],[0.52,0.03,0.17],SNOW,1); return q; })(),xz[0],xz[1],Math.atan2(-pt2.tz,pt2.tx)); }); } }
   // Phillips Street across the end, the crossing and the stop line
   if(this.leg.finish==='mcd'&&c===Math.floor((L-path.s0)/CH)){ var lq=[]; [[-6,3.6],[10,3.6],[10,-20],[-6,-20]].forEach(function(cn){ var xz=path.xz(L+cn[0],cn[1]); lq.push([xz[0],FLOOR+0.0035,xz[1]]); }); lq=[]; [[-8,-3.6],[12,-3.6],[12,-19],[-8,-19]].forEach(function(cn){ var xz=path.xz(L+cn[0],cn[1]); lq.push([xz[0],FLOOR+0.0035,xz[1]]); }); quad(o,lq[0],lq[3],lq[2],lq[1],[0,1,0],ROAD,1); }
-  if(this.leg.finish!=='mcd'&&L>=s0-8&&L<s1+8&&c===Math.floor((L-path.s0)/CH)){ var q=[]; [[0.4,-26],[0.4,26],[6.4,26],[6.4,-26]].forEach(function(cn){ var xz=path.xz(L+cn[0],cn[1]); q.push([xz[0],FLOOR+0.0035,xz[1]]); }); quad(o,q[0],q[3],q[2],q[1],[0,1,0],ROAD,1);
+  if(!this.thru&&L>=s0-8&&L<s1+8&&c===Math.floor((L-path.s0)/CH)){ var q=[]; [[0.4,-26],[0.4,26],[6.4,26],[6.4,-26]].forEach(function(cn){ var xz=path.xz(L+cn[0],cn[1]); q.push([xz[0],FLOOR+0.0035,xz[1]]); }); quad(o,q[0],q[3],q[2],q[1],[0,1,0],ROAD,1);
     for(var t=-3;t<=3;t+=1){ q=[]; [[-1.2,t-0.25],[-1.2,t+0.25],[0.2,t+0.25],[0.2,t-0.25]].forEach(function(cn){ var xz=path.xz(L+cn[0],cn[1]); q.push([xz[0],FLOOR+0.0055,xz[1]]); }); quad(o,q[0],q[3],q[2],q[1],[0,1,0],[0.97,0.97,0.95],1); } }
   // the pond behind her at the start: ice, out past the snowy beach
   if(c===0&&this.leg.start==='pond'){ var pc=path.xz(-42,0); disc(o,[pc[0],FLOOR+0.002,pc[1]],44,36,ICE,0.6,36,tint(ICE,1.08)); }
@@ -248,7 +282,9 @@ Street.prototype.build=function(c){ var path=this.path, self=this, o=geo(), s0=p
   this.items.forEach(function(it){ if(it.s<s0||it.s>=s0+CH) return; var xz=path.xz(it.s,it.d), pt=path.at(it.s), face=Math.atan2(-pt.tx,-pt.tz), toRoad=Math.atan2(-(it.d>0?1:-1)*pt.tz,(it.d>0?1:-1)*pt.tx), R=rng(it.seed||1), p;
     if(it.type==='pine'){ put(o,pine(R,it.size),xz[0],xz[1],R()*TAU); disc(o,[xz[0],FLOOR+0.0015,xz[1]],0.9*it.size,0.9*it.size,[0.70,0.76,0.86],1,10,SNOW); }
     else if(it.type==='bare') put(o,bare(R,it.size),xz[0],xz[1],R()*TAU);
-    else if(it.type==='house'){ var hs=house(R,it.brick); put(o,hs.geo,xz[0],xz[1],toRoad+(R()-0.5)*0.12); }
+    else if(it.type==='house'){ var hs=house(R,it.brick,it); put(o,hs.geo,xz[0],xz[1],toRoad+(R()-0.5)*0.12); }
+    else if(it.type==='home') put(o,homeBlock(),xz[0],xz[1],toRoad);
+    else if(it.type==='walk'){ var wq=[]; [[-0.55,it.d],[0.55,it.d],[0.55,it.to],[-0.55,it.to]].forEach(function(cn){ var q2=path.xz(it.s+cn[0],cn[1]); wq.push([q2[0],FLOOR+0.0045,q2[1]]); }); quad(o,wq[0],wq[3],wq[2],wq[1],[0,1,0],TRACK,1); }
     else if(it.type==='grave') put(o,grave(R),xz[0],xz[1],toRoad+(R()-0.5)*0.25);
     else if(it.type==='wall') put(o,wall(R,1.04,0.62),xz[0],xz[1],it.across?face:Math.atan2(-pt.tz,pt.tx));
     else if(it.type==='pillar') put(o,pillar(1.7),xz[0],xz[1],toRoad);
@@ -289,7 +325,7 @@ function paw(){ var p=geo(), c=[1,1,1]; disc(p,[0,0,-0.012],0.034,0.03,c,0,8); [
 function ring(){ var p=geo(), seg=40, st=0, c=[1.0,0.79,0.35]; for(var i=0;i<=seg;i++){ var t=TAU*i/seg; vert(p,Math.cos(t)*0.2,0,Math.sin(t)*0.2,[0,1,0],c,2); vert(p,Math.cos(t)*0.26,0,Math.sin(t)*0.26,[0,1,0],c,2); } for(i=0;i<seg;i++){ var a=st+i*2; p.idx.push(a,a+2,a+1,a+1,a+2,a+3); } return p; }
 function ridge(){ var p=geo(), n=14; for(var i=0;i<n;i++){ var x=-HALF-0.2+(i+0.5)*(2*HALF+0.4)/n; ball(p,[x,0.02,(hash(i*3.3)-0.5)*0.12],[0.34,0.2+0.07*hash(i*7.7),0.26],SNOW,1,8,5); } return p; }
 function ground(){ var p=geo(), e=140; quad(p,[-e,0,-e],[-e,0,e],[e,0,e],[e,0,-e],[0,1,0],SNOW,1); return p; }
-Street.props=function(){ return {goose:goose(),wing:wing(),plow:plow(),box:carton(),paw:paw(),ring:ring(),ridge:ridge(),ground:ground(),fire:firetruck(),beacon:beacon(),kid:kid(),guard:guard(),pigeon:pigeon(),pwing:pwing(),train:traincar(),sun:sunpatch(),vhs:vhs(),snowball:snowball(),pickup:pickup(),bus:bus(),glow:glowq(),fry:fry()}; };
+Street.props=function(){ return {goose:goose(),wing:wing(),plow:plow(),box:carton(),paw:paw(),ring:ring(),ridge:ridge(),ground:ground(),fire:firetruck(),beacon:beacon(),kid:kid(),guard:guard(),pigeon:pigeon(),pwing:pwing(),train:traincar(),sun:sunpatch(),vhs:vhs(),snowball:snowball(),pickup:pickup(),bus:bus(),glow:glowq(),fry:fry(),sled:sled()}; };
 /* the ground that has to be cut away for the railroad: a quad, as four [x,z] corners */
 /* the cut the trains run in, under the bridge. It is drawn on its own, after the ground above it has been cut away. */
 Street.prototype.trenchGeo=function(){

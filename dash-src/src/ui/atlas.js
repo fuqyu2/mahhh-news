@@ -13,7 +13,7 @@ export class Atlas {
   draw() { DashMap.draw($('mapc'), this.session.progress()); }
   open() {
     if (this.isOpen) return; this.isOpen = true; this.session.save(); const p = this.session.progress(), lg = Route.TRIP[p.trip];
-    $('mapp').textContent = p.done && p.last ? 'Mitzy made it to ' + lg.end.name + '. The next streets are on their way.' : p.done ? 'Mitzy made it to ' + lg.end.name + '. Next: ' + lg.end.next + '.' : p.started ? 'Mitzy is waiting right where you left her.' : 'Help Mitzy walk home from Pomps Pond, street by street.';
+    $('mapp').textContent = p.done && p.last ? 'Mitzy made it home to ' + lg.end.name + '.' : p.done ? 'Mitzy made it to ' + lg.end.name + '. Next: ' + lg.end.next + '.' : p.started ? 'Mitzy is waiting right where you left her.' : 'Help Mitzy walk home from Pomps Pond, street by street.';
     $('again').style.display = p.started ? '' : 'none';
     $('atlas').classList.add('on'); $('mapb').classList.add('off'); this.on.open(); requestAnimationFrame(() => this.draw());
   }

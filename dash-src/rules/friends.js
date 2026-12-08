@@ -36,7 +36,7 @@ var HELLO={ goose:[['goose','HONK.',1.6],['mitzy',"He says he's comin' with us. 
   floofy:[['floofy',"Mmf. I'm not sharing my fries.",2.4],['mitzy',"Nobody asked, Floofy. Let's go.",2.4],['floofy','...Carry me?',1.8]] };
 var BYE={ goose:[['goose','HONK HONK.',1.6],['mitzy',"He's gotta get back to the pond. Bye, guy!",2.8]], library:[['goose','HONK?',1.4],['mitzy',"No geese in the library, guy. Go on home to the pond.",3.0],['goose','HONK.',1.4]] };
 /* where each one sits on a ride, after Mitzy's own spot: [left, up, forward] on the vehicle */
-var SPOTS={ pickup:[[0.62,0.86,-1.5],[-0.62,0.86,-1.5],[-0.62,0.86,-0.65]], bus:[[0.66,2.96,-3.9],[-0.66,2.96,-3.9],[0,2.96,-3.0]] };
+var SPOTS={ sled:[[0,0.2,0.12],[0,0.2,-0.6],[0,0.2,-1.3]], pickup:[[0.62,0.86,-1.5],[-0.62,0.86,-1.5],[-0.62,0.86,-0.65]], bus:[[0.66,2.96,-3.9],[-0.66,2.96,-3.9],[0,2.96,-3.0]] };
 
 /* who is with her at the start of a leg: everyone she would have met by now, plus whoever the save says joined on this leg */
 function partyAt(which,saved){ var out=[];
@@ -137,14 +137,14 @@ Dash.prototype.followWant=function(f,i,dt){ var C=this.cat, st=this.state, path=
   if(f.ride&&f.kind==='goose'){ var G=f.ride; if(!G.off&&!G.on&&!G.fly&&this.t>=G.go) G.fly={t:0,T:0.7,from:[f.x,f.y,f.z]}; return null; }
   if(f.ride){ var R=f.ride;
     if(!R.off){ var sp=this.friendSpot(V,i);
-      if(R.on) return {to:null,sit:true,face:V.yaw+PI,look:this.cam.eye};
-      if(R.leapt&&!c.leap){ R.on=true; return {to:null,sit:true,face:V.yaw+PI,look:this.cam.eye}; }
+      if(R.on) return {to:null,sit:true,face:this.rideFace(V),look:this.cam.eye};
+      if(R.leapt&&!c.leap){ R.on=true; return {to:null,sit:true,face:this.rideFace(V),look:this.cam.eye}; }
       if(c.leap){ c.leap.to=sp; return {to:null,sit:false,look:null}; }
       if(this.t>=R.go){ var tg=this.tailgate(V), near=Math.hypot(tg[0]-f.x,tg[2]-f.z);
         if(near<5.5||this.t>R.go+5){ var y=c.yaw; c.air=false; if(c.leapTo(sp,Math.min(0.9,0.45+near*0.06),0)){ f.aim=c.yaw; c.yaw=y; c.yawRate=0; c.free=true; R.leapt=true; } return {to:null,sit:false,look:null}; }
-        return {to:[tg[0],tg[2]],speed:RUNF,sit:false,look:null}; }
+        return {to:[tg[0],tg[2]],speed:this.runF(),sit:false,look:null}; }
       return {to:null,sit:false,look:look}; }
-    if(!R.jumped){ if(c.leap) return {to:null,sit:false,look:null}; if(this.t<f.offAt&&R.on) return {to:null,sit:true,face:V?V.yaw+PI:undefined,look:look};
+    if(!R.jumped){ if(c.leap) return {to:null,sit:false,look:null}; if(this.t<f.offAt&&R.on) return {to:null,sit:true,face:V?this.rideFace(V):undefined,look:look};
       if(!R.on&&!R.leapt){ f.ride=null; c.free=false; }
       else { R.jumped=true; R.on=false; var lz=C.leap?C.leap.to:C.pos, ll=path.locate(lz[0],lz[2],C.s), to=path.xz(ll.s-GAP*(i+1)*0.8,clamp(ll.d+(i%2?0.6:-0.6),-LIM,LIM)); c.air=false; c.leap=null; var y2=c.yaw; if(c.leapTo([to[0],FLOOR,to[1]],0.55,0)){ f.aim=c.yaw; c.yaw=y2; c.yawRate=0; } return {to:null,sit:false,look:null}; } }
     else if(c.leap) return {to:null,sit:false,look:null};
@@ -157,7 +157,7 @@ Dash.prototype.followWant=function(f,i,dt){ var C=this.cat, st=this.state, path=
   // her footsteps
   var k=Math.min(i,2), tp=this.trailAt([1.0,1.1,2.05][k]+(f.lag-0.5)*0.2), tl=path.locate(tp[0],tp[1],f.s,12), side=[0.55,-0.55,0.0][k];   // a little gang: two just behind her shoulders, one behind them
   tp=path.xz(tl.s,clamp(tl.d+side,-LIM+0.15,LIM-0.15)); var dist=Math.hypot(tp[0]-f.x,tp[1]-f.z), still=C.v<0.3&&!C.air;
-  if(dist>0.35||(!still&&dist>0.2)) return {to:tp,speed:lerp(1.2,RUNF,sstep(0.3,3.0,dist)),sit:false,look:this.idle>2&&still?this.cam.eye:look,through:dist>1.2};
+  if(dist>0.35||(!still&&dist>0.2)) return {to:tp,speed:lerp(1.2,this.runF(),sstep(0.3,3.0,dist)),sit:false,look:this.idle>2&&still?this.cam.eye:look,through:dist>1.2};
   return {to:null,sit:still&&this.idle>0.6,look:this.idle>2.5?this.cam.eye:look}; };
 /* the goose walks (waddles) where a cat would, flies onto rides and off them */
 Dash.prototype.stepGoose=function(f,w,dt,i){ var path=this.path, V=this.car, self=this;
@@ -166,7 +166,7 @@ Dash.prototype.stepGoose=function(f,w,dt,i){ var path=this.path, V=this.car, sel
   if(R&&R.off){ if(!R.fall){ var lz=this.cat.leap?this.cat.leap.to:this.cat.pos, ll=path.locate(lz[0],lz[2],this.cat.s), to=path.xz(ll.s-GAP*(i+1)*0.8,clamp(ll.d+0.6,-LIM,LIM)); R.fall={t:0,T:0.8,from:[f.x,f.y,f.z],to:to}; }
     var Fa=R.fall; Fa.t+=dt; var ua=Math.min(1,Fa.t/Fa.T); f.x=lerp(Fa.from[0],Fa.to[0],ua); f.z=lerp(Fa.from[2],Fa.to[1],ua); f.y=lerp(Fa.from[1],0,ua)+Math.sin(PI*ua)*0.5; f.flap=1; if(ua>=1){ f.ride=null; f.y=0; } return; }
   if(R&&R.fly&&V){ var F=R.fly; F.t+=dt; var u=Math.min(1,F.t/F.T), sp=this.friendSpot(V,i); f.x=lerp(F.from[0],sp[0],u); f.z=lerp(F.from[2],sp[2],u); f.y=lerp(F.from[1],sp[1]-FLOOR,u)+Math.sin(PI*u)*1.2; f.flap=1; if(u>=1){ R.fly=null; R.on=true; } return; }
-  if(R&&R.on&&V){ var sp2=this.friendSpot(V,i); f.x=sp2[0]; f.z=sp2[2]; f.y=sp2[1]-FLOOR; f.flap=Math.max(0,f.flap-dt*3); f.yaw+=wrapA(V.yaw+PI-f.yaw)*Math.min(1,dt*4); return; }
+  if(R&&R.on&&V){ var sp2=this.friendSpot(V,i); f.x=sp2[0]; f.z=sp2[2]; f.y=sp2[1]-FLOOR; f.flap=Math.max(0,f.flap-dt*3); f.yaw+=wrapA(this.rideFace(V)-f.yaw)*Math.min(1,dt*4); return; }
   // walking: like a cat's want, turned into a waddle
   var want=w&&w.to, sp3=want?w.speed:0; if(want){ var dx=want[0]-f.x, dz=want[1]-f.z, l=Math.hypot(dx,dz); if(l>0.05){ var yw=Math.atan2(dx,dz); f.yaw+=wrapA(yw-f.yaw)*Math.min(1,dt*6); sp3=Math.min(sp3*Math.min(1,l/0.55+0.12),5.8); } else sp3=0; }
   else if(w&&w.face!==undefined) f.yaw+=wrapA(w.face-f.yaw)*Math.min(1,dt*3);
@@ -180,6 +180,7 @@ Dash.prototype.join=function(f){ var self=this; f.phase='hello'; f.t=0; f.nap=fa
   // she is the newest, so she walks at the back of the line
   this.friends=this.friends.filter(function(o){ return o!==f; }); var P=this.friends.filter(function(o){ return o.phase!=='wait'; }), W=this.friends.filter(function(o){ return o.phase==='wait'; }); this.friends=P.concat([f]).concat(W); };
 /* a seat on the vehicle for the i-th friend */
+Dash.prototype.runF=function(){ return Math.max(RUNF,(this.cap||0)+1.0); };   // a friend can always outrun her, so nobody is left behind when she sprints
 Dash.prototype.friendSpot=function(V,i){ var q=(SPOTS[V.kind]||SPOTS.pickup)[Math.min(i,2)]; return this.carPt(V,q[0],q[1],q[2]); };
 /* are they all aboard? the vehicle waits for them before it pulls away */
 Dash.prototype.friendsReady=function(V){ var ok=true; this.party().forEach(function(f){ if(f.phase==='follow'&&f.ride&&!f.ride.on&&!f.ride.off) ok=false; }); return ok; };
