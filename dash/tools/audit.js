@@ -3,10 +3,10 @@
    It also adds up any time she was held up with the finger down. Run: node dash/tools/audit.js */
 var path=require('path'), fs=require('fs'), D=path.join(__dirname,'..');
 var Rig=require(path.join(D,'../fur/rig.js')), Dash=require(path.join(D,'game.js')), meta=JSON.parse(fs.readFileSync(path.join(D,'../fur/mitzy.json'),'utf8'));
-function run(fps,opt){ opt=opt||{}; var rig=new Rig(meta.rig), G=new Dash(rig,opt.save), dt=1/fps, C=G.cat, prev=null, prev2=null, worst=0, worstAt='', t=0, held=0, heldMax=0, lastS=C.s, lastT=0, boxTaps=0, states={}, maxSpeed=0, off=0, first=true;
+function run(fps,opt){ opt=opt||{}; var rig=new Rig(meta.rig), G=new Dash(rig,opt.save,opt.leg||0), dt=1/fps, C=G.cat, prev=null, prev2=null, worst=0, worstAt='', t=0, held=0, heldMax=0, lastS=C.s, lastT=0, boxTaps=0, states={}, maxSpeed=0, off=0, first=true;
   while(t<opt.limit){ var s=C.s, wob=opt.wobble?2.2*Math.sin(t*0.45):0, to=G.path.xz(s+3.2,wob), inp={finger:[to[0],to[1]],down:first}; first=false;
     if(opt.pause&&Math.floor(t/11)%4===3) inp.finger=null;                                                // now and then the finger lifts and she sits
-    if(G.state==='box'&&G.box.phase==='in'&&G.box.t>2.0){ inp.down=true; boxTaps++; }
+    if((G.state==='box'||G.state==='sun')&&G.box.phase==='in'&&G.box.t>2.0){ inp.down=true; boxTaps++; }
     if(G.state==='arrive') inp.finger=null;
     G.step(dt,inp); G.camera(dt,0.75); t+=dt; states[G.state]=(states[G.state]||0)+dt;
     var gp=rig.gp.map(function(p){ return p.slice(); });
@@ -16,8 +16,10 @@ function run(fps,opt){ opt=opt||{}; var rig=new Rig(meta.rig), G=new Dash(rig,op
     if(Math.abs(C.d)>3.45) off+=dt;
     if(inp.finger&&G.state==='play'){ if(C.s>lastS+0.3){ lastS=C.s; lastT=t; held=0; } else { held=t-lastT; heldMax=Math.max(heldMax,held); } } else { lastT=t; lastS=C.s; }
     if(G.state==='arrive'&&G.sat&&G.arriveT>3) break; }
-  return {fps:fps,time:t,reached:C.s,L:G.L,worst:worst,worstAt:worstAt,heldMax:heldMax,maxSpeed:maxSpeed,off:off,box:G.box.done,done:G.done,plow:G.plowSeen,states:states}; }
+  return {leg:(opt.leg||0)+1,watched:!!(G.train&&G.train.seen),pigeons:G.pigeons?G.pigeons.hops:0,fps:fps,time:t,reached:C.s,L:G.L,worst:worst,worstAt:worstAt,heldMax:heldMax,maxSpeed:maxSpeed,off:off,box:G.box.done,done:G.done,plow:G.plowSeen,states:states}; }
 var out=[];
-[['straight up the road',{limit:600}],['wandering side to side, lifting the finger',{limit:900,wobble:true,pause:true}],['coming back half way',{limit:600,save:{s:150,d:-1,best:150}}]].forEach(function(c){
-  [30,60,120].forEach(function(fps){ var r=run(fps,c[1]); out.push(r); console.log(c[0]+' @'+fps+'fps: '+(r.done?'home':'NOT FINISHED')+' in '+r.time.toFixed(0)+'s, reached s='+r.reached.toFixed(1)+'/'+r.L+', worst joint '+r.worst.toFixed(0)+' ('+r.worstAt+'), longest hold-up '+r.heldMax.toFixed(2)+'s, off the road '+r.off.toFixed(2)+'s, box '+r.box+', plow '+r.plow); }); });
+var Route=require(path.join(D,'route.js')), only=process.argv[2]?[+process.argv[2]-1]:Route.LEGS.map(function(l,i){ return i; });
+only.forEach(function(leg){ var half=new Route.Path(Route.LEGS[leg]).L*0.45;
+ [['leg '+(leg+1)+' straight up the road',{limit:600,leg:leg}],['leg '+(leg+1)+' wandering side to side, lifting the finger',{limit:900,wobble:true,pause:true,leg:leg}],['leg '+(leg+1)+' coming back half way',{limit:600,leg:leg,save:{s:half,d:-1,best:half}}]].forEach(function(c){
+  [30,60,120].forEach(function(fps){ var r=run(fps,c[1]); out.push(r); console.log(c[0]+' @'+fps+'fps: '+(r.done?'home':'NOT FINISHED')+' in '+r.time.toFixed(0)+'s, reached s='+r.reached.toFixed(1)+'/'+r.L+', worst joint '+r.worst.toFixed(0)+' ('+r.worstAt+'), longest hold-up '+r.heldMax.toFixed(2)+'s, off the road '+r.off.toFixed(2)+'s, box '+r.box+', vehicle '+r.plow+', pigeon hops '+r.pigeons+', train watched '+r.watched); }); }); });
 var bad=out.filter(function(r){ return !r.done||r.heldMax>3||r.off>0; }); console.log(bad.length?'FAILED: '+bad.length+' runs':'all runs finished, no hold-up over 3s, never off the road'); process.exit(bad.length?1:0);
