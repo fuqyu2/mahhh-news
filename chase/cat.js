@@ -65,7 +65,7 @@ Cat.prototype.pose=function(){ var rig=this.rig, g=this.gS, mv=this.mvS, gm=g*mv
   var off={BL:0,FL:lerp(0.25,0.5,g),BR:lerp(0.5,0.12,g),FR:lerp(0.75,0.62,g)};          // a walk becomes a gallop as she speeds up
   var vy=this.airVy, wr=sstep(0.5,3.5,vy), wf=sstep(-0.5,-3.5,vy), wa=1-wr-wf;
   function mix3(k){ return AIR.rise[k]*wr+AIR.apex[k]*wa+AIR.fall[k]*wf; }
-  var reach=1+0.45*sstep(3.2,4.4,this.vS);                                                 // a long run (faster than anything in the castle) opens the stride so the paws don't slide
+  var reach=1+0.45*sstep(3.2,4.4,this.vS)+0.5*sstep(4.4,5.8,this.vS);                                                 // a long run (faster than anything in the castle) opens the stride so the paws don't slide
   function foot(key,x,zc,amax){ var u=frac(ph-off[key]), a=Math.min(amax*reach,half)*mv, z, y=0, pt=0, F=key[0]==='F', A=F?'F':'B', sx=x>0?1:-1;
     if(u<duty) z=zc+a*(1-2*u/duty);                                                      // on the ground: the paw goes back exactly as fast as she goes forward
     else { var q=(u-duty)/(1-duty); z=zc-a*Math.cos(PI*q); y=lift*Math.sin(PI*q); pt=-38*Math.sin(PI*q)*mv; }   // off the ground: it swings forward

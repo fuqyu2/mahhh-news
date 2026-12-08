@@ -32,17 +32,17 @@ button{font-family:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;
 <button id="mapb" class="hide">Map</button>
 <button id="back">Back to the map</button>
 <div id="map"><h1>Mitzy's Dash Home</h1><p id="mapp">Getting Mitzy ready…</p><canvas id="mapc"></canvas><button id="go" class="hide">Start</button><button id="again" class="hide">Start again from Pomps Pond</button></div>
-<div id="ver">dash 3 · <span id="fps"></span></div>
+<div id="ver">dash 4 · <span id="fps"></span></div>
 <script src="../fur/fur.js?v=11"></script>
 <script src="../fur/rig.js?v=11"></script>
 <script src="../fur/poses.js?v=11"></script>
 <script src="../fur/throne.js?v=11"></script>
 <script src="../fur/mitzy.js?v=11"></script>
-<script src="../chase/cat.js?v=3"></script>
+<script src="../chase/cat.js?v=4"></script>
 <script src="sky.js?v=2"></script>
 <script src="route.js?v=4"></script>
-<script src="street.js?v=3"></script>
-<script src="game.js?v=3"></script>
+<script src="street.js?v=4"></script>
+<script src="game.js?v=4"></script>
 <script src="view.js?v=3"></script>
 <script src="map.js?v=4"></script>
 <script>
@@ -88,8 +88,9 @@ function up(e){ var T=touches[e.pointerId]; if(!T) return; delete touches[e.poin
   else if(dt<0.32&&dist<20&&M&&game){ var C=game.cat, q=View.project(M,[C.pos[0],C.pos[1]+0.4,C.pos[2]]); if(q&&Math.hypot((q[0]-e.clientX/innerWidth)*innerWidth,(q[1]-e.clientY/innerHeight)*innerHeight)<unit*0.13) gest.tapCat=true; } }
 cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up); cv.addEventListener('contextmenu',function(e){ e.preventDefault(); });
 function frame(ms){ requestAnimationFrame(frame); if(paused||!game) return; var t=ms/1000, dt=Math.min(0.05,Math.max(0.001,t-last||0.016)); last=t;
-  var f=null; if(order.length&&M){ var p=touches[order[order.length-1]]; if(!p.quick&&now()-p.t0>0.13) f=View.floorAt(M,p.x/innerWidth,p.y/innerHeight); }
-  game.step(dt,{finger:f,down:down,flick:gest.flick,tapCat:gest.tapCat}); down=false; gest.flick=null; gest.tapCat=false; game.camera(dt,cv.width/cv.height); M=view.draw(game,cv.width,cv.height,t,shells);
+  var f=null, reach=null; if(order.length&&M){ var p=touches[order[order.length-1]], unit=Math.min(innerWidth,innerHeight); if(!p.quick&&now()-p.t0>0.13){ f=game.steer(p,View.floorAt(M,p.x/innerWidth,p.y/innerHeight),unit);
+    var cq=View.project(M,[game.cat.pos[0],game.cat.pos[1]+0.3,game.cat.pos[2]]); if(cq) reach=Math.hypot((cq[0]-p.x/innerWidth)*innerWidth,(cq[1]-p.y/innerHeight)*innerHeight)/unit; } }   // the further the finger is from her on the screen, the faster she goes
+  game.step(dt,{finger:f,reach:reach,down:down,flick:gest.flick,tapCat:gest.tapCat}); down=false; gest.flick=null; gest.tapCat=false; game.camera(dt,cv.width/cv.height); M=view.draw(game,cv.width,cv.height,t,shells);
   // words on the screen: where she is, and what to do when it is not obvious
   var C=game.cat, st=game.state; game.path.leg.stops.forEach(function(sp){ if(!stopsSeen[sp.name]&&sp.m>0&&sp.m<game.path.leg.metres&&C.s>=game.path.sAt(sp.m)-1.5){ stopsSeen[sp.name]=1; card(sp.name); } });
   if(cardT>0&&st!=='arrive'){ cardT-=dt; if(cardT<=0) card(''); }

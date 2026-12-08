@@ -142,6 +142,29 @@ function pwing(){ var p=geo(); ball(p,[0.09,0,0],[0.1,0.012,0.06],[0.48,0.50,0.5
 /* a commuter train car, 6 long, its floor at y=0, facing +z */
 function traincar(){ var p=geo(), P=[0.42,0.20,0.48], S=[0.78,0.79,0.82]; box(p,[0,0.95,0],[0.75,0.85,3.0],S,0); box(p,[0,0.95,0],[0.76,0.18,3.0],P,0); box(p,[0,1.82,0],[0.7,0.05,2.95],SNOW,1);
   for(var z=-2.6;z<=2.6;z+=0.65) [-1,1].forEach(function(s){ box(p,[s*0.765,1.32,z],[0.01,0.2,0.24],[1.0,0.86,0.58],2); }); box(p,[0,0.05,0],[0.6,0.1,2.8],[0.15,0.15,0.17],0); return p; }
+/* a giant snowball, radius 1 about its middle, lumpy */
+function snowball(){ var p=geo(), st=0; ball(p,[0,0,0],[1,1,1],SNOW,1,16,11); for(var i=0;i<p.pos.length;i+=3){ var x=p.pos[i], y=p.pos[i+1], z=p.pos[i+2], k=1+0.07*Math.sin(x*5.1+y*3.3)*Math.cos(z*4.7-y*2.1); p.pos[i]*=k; p.pos[i+1]*=k; p.pos[i+2]*=k; }
+  [[0.6,0.5,0.55],[-0.7,-0.2,0.6],[0.1,0.8,-0.55],[-0.3,-0.75,-0.6]].forEach(function(c){ ball(p,c,[0.28,0.22,0.26],SNOW2,1,6,4); }); return p; }
+/* lay a mesh down on its back: what pointed up now points toward -z */
+function lie(q){ for(var i=0;i<q.pos.length;i+=3){ var y=q.pos[i+1], z=q.pos[i+2]; q.pos[i+1]=z; q.pos[i+2]=-y; y=q.nor[i+1]; z=q.nor[i+2]; q.nor[i+1]=z; q.nor[i+2]=-y; } return q; }
+function addTo(p,q,dx,dy,dz){ var st=p.pos.length/3; for(var i=0;i<q.pos.length;i+=3) p.pos.push(q.pos[i]+dx,q.pos[i+1]+dy,q.pos[i+2]+dz); p.nor=p.nor.concat(q.nor); p.col=p.col.concat(q.col); p.gl=p.gl.concat(q.gl); q.idx.forEach(function(k){ p.idx.push(k+st); }); }
+function wheels(p,list,r,w){ list.forEach(function(wh){ var q=geo(); cyl(q,[0,0,0],r,r,w,[0.12,0.13,0.15],0,12); var s2=p.pos.length/3; for(var i=0;i<q.pos.length;i+=3){ p.pos.push(wh[0]+(wh[0]<0?-1:1)*(q.pos[i+1]-w/2),r+q.pos[i],wh[1]+q.pos[i+2]); p.nor.push(q.nor[i+1],q.nor[i],q.nor[i+2]); } p.col=p.col.concat(q.col); p.gl=p.gl.concat(q.gl); q.idx.forEach(function(k){ p.idx.push(k+s2); }); }); }
+/* a pickup with a Christmas tree lying in the bed, facing +z. Mitzy rides on the tailgate end of the bed (y 0.95, z -1.75). */
+function pickup(){ var p=geo(), G=[0.16,0.33,0.26], DK=[0.12,0.13,0.15], GL=[0.45,0.60,0.72];
+  box(p,[0,0.85,1.6],[1.0,0.42,1.45],G,0); box(p,[0,1.55,1.05],[0.95,0.42,0.75],G,0); box(p,[0,1.6,1.82],[0.85,0.28,0.02],GL,0); box(p,[0,1.99,1.05],[0.93,0.03,0.73],SNOW,1);
+  box(p,[0,0.62,-0.85],[1.0,0.2,1.15],G,0); box(p,[0.97,1.0,-0.85],[0.04,0.25,1.15],G,0); box(p,[-0.97,1.0,-0.85],[0.04,0.25,1.15],G,0); box(p,[0,1.0,-1.98],[1.0,0.25,0.04],G,0); box(p,[0,0.84,-0.85],[0.93,0.02,1.1],[0.25,0.22,0.2],0);
+  [-0.65,0.65].forEach(function(x){ box(p,[x,0.95,3.06],[0.17,0.1,0.02],[1.0,0.95,0.75],2); box(p,[x,0.95,-2.03],[0.12,0.08,0.02],[0.9,0.12,0.1],2); });
+  var t=lie((function(){ var q=geo(); cyl(q,[0,0,0],0.07,0.07,0.45,BARK,0,6); cyl(q,[0,0.45,0],0.55,0.0,1.9,PINE,0,8); cyl(q,[0,0.25,0],0.45,0.0,1.2,PINE2,0,8); return q; })()); addTo(p,t,0.15,1.2,1.0);
+  box(p,[0.15,1.25,-0.05],[0.6,0.04,0.04],[0.85,0.15,0.12],0);
+  wheels(p,[[-0.95,2.1],[0.95,2.1],[-0.95,-1.2],[0.95,-1.2]],0.42,0.3); return p; }
+/* the town bus, facing +z, 10 long. Mitzy rides on the roof at the back (y 2.95, z -4.2). */
+function bus(){ var p=geo(), W=[0.93,0.92,0.88], B=[0.16,0.36,0.62], GL=[0.30,0.40,0.52];
+  box(p,[0,1.65,0],[1.2,1.25,5.0],W,0); box(p,[0,0.75,0],[1.21,0.32,5.01],B,0); box(p,[0,2.92,0],[1.18,0.03,4.95],SNOW,1);
+  for(var z=-4.2;z<=3.6;z+=1.2) [-1,1].forEach(function(sd){ box(p,[sd*1.21,1.85,z],[0.01,0.45,0.5],GL,0); });
+  box(p,[0,1.9,5.01],[1.05,0.6,0.01],GL,0); box(p,[0,2.62,5.02],[0.8,0.15,0.01],[1.0,0.72,0.15],2); [-0.8,0.8].forEach(function(x){ box(p,[x,0.75,5.03],[0.15,0.1,0.02],[1.0,0.95,0.75],2); box(p,[x,0.85,-5.03],[0.12,0.12,0.02],[0.9,0.12,0.1],2); });
+  wheels(p,[[-1.1,3.4],[1.1,3.4],[-1.1,-3.2],[1.1,-3.2]],0.5,0.32); return p; }
+/* where she can hop on: a soft glow laid on a vehicle, 1 x 1 */
+function glowq(){ var p=geo(); disc(p,[0,0,0],0.5,0.5,[1.0,0.85,0.4],2,20,[0,0,0]); return p; }
 function sunpatch(){ var p=geo(), c=[1.0,0.88,0.62]; disc(p,[0,0,0],0.75,0.95,c,2,28,c); disc(p,[0,-0.0005,0],1.15,1.4,c,2,28,[1,1,1]); return p; }
 function vhs(){ var p=geo(); box(p,[0,0.02,0],[0.19,0.025,0.105],[0.07,0.07,0.08],0); box(p,[0,0.046,0.0],[0.12,0.002,0.05],[0.95,0.93,0.86],0); return p; }
 
@@ -264,7 +287,7 @@ function paw(){ var p=geo(), c=[1,1,1]; disc(p,[0,0,-0.012],0.034,0.03,c,0,8); [
 function ring(){ var p=geo(), seg=40, st=0, c=[1.0,0.79,0.35]; for(var i=0;i<=seg;i++){ var t=TAU*i/seg; vert(p,Math.cos(t)*0.2,0,Math.sin(t)*0.2,[0,1,0],c,2); vert(p,Math.cos(t)*0.26,0,Math.sin(t)*0.26,[0,1,0],c,2); } for(i=0;i<seg;i++){ var a=st+i*2; p.idx.push(a,a+2,a+1,a+1,a+2,a+3); } return p; }
 function ridge(){ var p=geo(), n=14; for(var i=0;i<n;i++){ var x=-HALF-0.2+(i+0.5)*(2*HALF+0.4)/n; ball(p,[x,0.02,(hash(i*3.3)-0.5)*0.12],[0.34,0.2+0.07*hash(i*7.7),0.26],SNOW,1,8,5); } return p; }
 function ground(){ var p=geo(), e=140; quad(p,[-e,0,-e],[-e,0,e],[e,0,e],[e,0,-e],[0,1,0],SNOW,1); return p; }
-Street.props=function(){ return {goose:goose(),wing:wing(),plow:plow(),box:carton(),paw:paw(),ring:ring(),ridge:ridge(),ground:ground(),fire:firetruck(),beacon:beacon(),kid:kid(),guard:guard(),pigeon:pigeon(),pwing:pwing(),train:traincar(),sun:sunpatch(),vhs:vhs()}; };
+Street.props=function(){ return {goose:goose(),wing:wing(),plow:plow(),box:carton(),paw:paw(),ring:ring(),ridge:ridge(),ground:ground(),fire:firetruck(),beacon:beacon(),kid:kid(),guard:guard(),pigeon:pigeon(),pwing:pwing(),train:traincar(),sun:sunpatch(),vhs:vhs(),snowball:snowball(),pickup:pickup(),bus:bus(),glow:glowq()}; };
 /* the ground that has to be cut away for the railroad: a quad, as four [x,z] corners */
 /* the cut the trains run in, under the bridge. It is drawn on its own, after the ground above it has been cut away. */
 Street.prototype.trenchGeo=function(){
