@@ -12,7 +12,7 @@ function parse(buf,meta){ var nv=meta.nv, st=meta.stride, f=new Float32Array(buf
 var LIGHTS='uniform vec3 uEye, uSpot, uSpotDir, uLightC; uniform vec2 uCone;';
 var PVS=['attribute vec3 aPos; attribute vec3 aNor; attribute vec3 aCol; attribute float aGloss;','uniform mat4 uVP, uBone; uniform mat3 uModel;','varying vec3 vP, vN, vCol; varying float vGloss;',
 'void main(){ vec3 p=(uBone*vec4(aPos,1.)).xyz; vP=p; vN=(uBone*vec4(aNor,0.)).xyz; vCol=aCol; vGloss=aGloss; gl_Position=uVP*vec4(uModel*p,1.); }'].join('\n');
-var PFS=['precision highp float;',LIGHTS,'uniform float uAlpha; varying vec3 vP, vN, vCol; varying float vGloss;',
+var PFS=['precision highp float;',LIGHTS,'uniform float uAlpha, uPink; varying vec3 vP, vN, vCol; varying float vGloss;',
 'void main(){',
 '  if(vGloss<-0.5){ gl_FragColor=vec4(0.,0.,0.,vCol.r*uAlpha); return; }',
 '  vec3 N=normalize(vN), V=normalize(uEye-vP); if(dot(N,V)<0.) N=-N;',
@@ -23,8 +23,8 @@ var PFS=['precision highp float;',LIGHTS,'uniform float uAlpha; varying vec3 vP,
 '  else if(vGloss>2.5){ col=vCol*(amb*4.+lc*(0.30+0.70*ndl))+lc*pow(rl,90.)*2.4+vCol*lc*pow(1.-nv,2.)*0.7; }',
 '  else if(vGloss>1.5){ float fl=smoothstep(0.05,-0.7,R.y)*0.30;',
 '    col=vCol*(amb*3.+lc*(0.42*ndl+0.75*pow(rl,4.)+fl+0.12))+mix(vCol,vec3(1.),0.45)*lc*pow(rl,140.)*1.8; }',
-'  else { float g=vGloss, sheen=pow(1.-nv,2.0)*(1.-g);',
-'    col=vCol*(amb+lc*(0.06+0.62*ndl))+vCol*lc*sheen*(0.4+0.8*ndl)*1.1+lc*pow(max(dot(N,normalize(L+V)),0.),80.)*g; }',
+'  else { float g=vGloss, sheen=pow(1.-nv,2.0)*(1.-g); vec3 vc=mix(vCol,vCol*vec3(16.,9.,9.),uPink);',                  // uPink: a pink nose, for a cat with a white muzzle
+'    col=vc*(amb+lc*(0.06+0.62*ndl))+vc*lc*sheen*(0.4+0.8*ndl)*1.1+lc*pow(max(dot(N,normalize(L+V)),0.),80.)*g; }',
 '  gl_FragColor=vec4(col,1.); }'].join('\n');
 var EVS=['attribute vec3 aPos; attribute vec3 aNor; attribute vec3 aLoc;','uniform mat4 uVP, uBone; uniform mat3 uModel, uView;','varying vec3 vNor, vLoc;',
 'void main(){ gl_Position=uVP*vec4(uModel*(uBone*vec4(aPos,1.)).xyz,1.); vNor=uView*(uModel*(uBone*vec4(aNor,0.)).xyz); vLoc=aLoc; }'].join('\n');

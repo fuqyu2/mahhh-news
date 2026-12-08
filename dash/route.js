@@ -17,7 +17,8 @@ var LEG1={ id:1, title:'Pomps Pond to Phillips Street', metres:1797,
   gate:232, brook:898, end:{name:'Phillips Street',next:'Phillips Street and Central Street'},
   stops:[{m:0,name:'Pomps Pond'},{m:251,name:'Abbot Street'},{m:516,name:'Spring Grove Cemetery'},{m:898,name:'The brook'},{m:1020,name:'Prides Lane'},{m:1330,name:'Eastman Road'},{m:1797,name:'Phillips Street'}],
   start:'pond', finish:'woods', blades:['Abbot St'],
-  ob:{ ridges:[232,726,1202,1604], crossers:{m:112,kind:'geese'}, vehicle:{kind:'plow',from:306,to:1287}, distract:{kind:'box',m:1020,ds:-4.2,d:-2.75}, snow:[{m:780,side:'L'}], ride:{kind:'pickup',from:1360,to:1700} } };
+  ob:{ ridges:[232,726,1202,1604], crossers:{m:112,kind:'geese'}, vehicle:{kind:'plow',from:306,to:1287}, distract:{kind:'box',m:1020,ds:-4.2,d:-2.75}, snow:[{m:780,side:'L'}], ride:{kind:'pickup',from:1360,to:1700},
+    friends:[{who:'goose',m:32,side:'R',face:'road'}] } };
 /* leg 2: Phillips Street, then Central Street into town, to Memorial Hall Library at Elm Square. 1,106 m. */
 var LEG2={ id:2, title:'Phillips Street to Memorial Hall Library', metres:1106,
   line:dec('4859,13100 -105,68 -753,457 -60,42 -227,161 -118,105 -89,81 -28,43 -23,36 -23,52 -14,52 -5,46 -4,32 0,40 0,40 28,185 31,63 152,346 45,105 220,510 75,175 241,554 58,150 160,415 307,744 113,287 57,147 60,154 64,176 40,132 10,33 45,180 15,61 16,99 7,41 54,248 47,165 31,104 39,94 27,68 113,263 67,182 114,281 54,133 76,179 70,172 26,63 66,153 91,208 58,125 29,60 139,298 14,31 44,94 28,60 14,30 153,328 31,68 50,112 72,189 28,72 23,83',10),
@@ -28,7 +29,8 @@ var LEG2={ id:2, title:'Phillips Street to Memorial Hall Library', metres:1106,
   marks:[{m:665,side:'L',kind:'church',name:'SOUTH CHURCH'},{m:705,side:'R',kind:'memorial'},{m:812,side:'L',kind:'stonechurch',name:'CHRIST CHURCH'},{m:832,side:'R',kind:'school',name:'ST. AUGUSTINE SCHOOL'},{m:1032,side:'L',kind:'church',name:'ANDOVER BAPTIST CHURCH',small:true},{m:1100,side:'L',kind:'library',name:'MEMORIAL HALL LIBRARY'}],
   stops:[{m:0,name:'Phillips Street'},{m:219,name:'Central Street'},{m:665,name:'South Church'},{m:742,name:'School Street'},{m:812,name:'Christ Church'},{m:1000,name:'Downtown Andover'},{m:1106,name:'Memorial Hall Library'}],
   end:{name:'Memorial Hall Library',next:'North Main Street'}, start:'tee', finish:'main', blades:['Phillips St','Central St'],
-  ob:{ ridges:[160,470,930], crossers:{m:735,kind:'kids'}, distract:{kind:'sun',m:640,d:0.9}, pigeons:{m:1015}, ride:{kind:'bus',from:125,to:385}, chase:{m:440,side:'L'}, snow:[{m:588,side:'R'}] } };
+  ob:{ ridges:[160,470,930], crossers:{m:735,kind:'kids'}, distract:{kind:'sun',m:640,d:0.9}, pigeons:{m:1015}, ride:{kind:'bus',from:125,to:385}, chase:{m:440,side:'L'}, snow:[{m:588,side:'R'}],
+    friends:[{who:'tux',m:1074,side:'L',what:'nap'}] } };
 /* leg 3: North Main Street, past the fire station and over the railroad, to the McDonald's. 795 m. */
 var LEG3={ id:3, title:"North Main Street to McDonald's", metres:795,
   line:dec('6712,22775 -89,117 -127,165 -105,137 -49,66 -50,66 -103,131 -108,142 -104,158 -89,156 -62,106 -69,117 -123,227 -77,140 -53,99 -393,714 -127,237 -89,178 -95,206 -69,176 -324,859 -22,58 -74,200 -278,762 -55,150 -40,103 -169,432 -204,443 -52,112 -45,99 -73,157 -42,91 -14,30 -118,261',10),
@@ -40,7 +42,8 @@ var LEG3={ id:3, title:"North Main Street to McDonald's", metres:795,
   bridge:[480,592],
   stops:[{m:0,name:'North Main Street'},{m:190,name:'Andover Fire Station'},{m:480,name:'Over the railroad'},{m:795,name:"McDonald's"}],
   end:{name:"McDonald's",next:'North Main Street to Balmoral Street'}, start:'main', finish:'mcd', blades:['N Main St'],
-  ob:{ ridges:[95,340,690], vehicle:{kind:'fire',from:120,to:380}, train:true, snow:[{m:420,side:'R'}], chase:{m:610,side:'L'} } };
+  ob:{ ridges:[95,340,690], vehicle:{kind:'fire',from:120,to:380}, train:true, snow:[{m:420,side:'R'}], chase:{m:610,side:'L'},
+    friends:[{who:'spidey',m:528,side:'L',face:'out',what:'train'},{who:'floofy',m:760,side:'R',face:'road',what:'fry'}] } };
 /* Pomps Pond's shore */
 var POND=dec('-828,7 -379,456 -298,189 -432,164 -1443,-176 -191,-93 -157,-213 -174,-542 -156,-89 -56,-187 -20,-712 425,-299 202,-320 380,-72 539,-622 61,-330 -91,-358 -115,-751 -253,-73 -369,-221 -65,-256 -269,-152 -94,225 -426,402 -320,-71 -363,-205 -369,-509 32,-180 -113,-143 -415,-223 -629,-845 281,-210 -86,-435 351,-439 692,-483 384,630 310,311 131,325 -95,533 289,457 448,166 351,-219 105,-211 -219,-816 456,-237 509,35 216,160 98,393 -147,641 316,210 272,422 246,605 377,527 -35,571 702,412 299,360 87,272 44,597 -540,944 -57,322 -227,363',10);
 /* the whole way, for the map (metres, same origin), from the router on OpenStreetMap. Legs 2 to 7 are not built yet. Balmoral St is a street on the way, not an address.

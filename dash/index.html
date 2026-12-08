@@ -32,6 +32,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;
 .bub{position:fixed;left:0;top:0;transform:translate(-50%,-100%);margin-top:-14px;background:#fff;border-radius:18px;padding:8px 16px;font-size:clamp(17px,3.4vw,23px);box-shadow:0 3px 12px rgba(40,50,80,.25);pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap}
 .bub::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-top-color:#fff;border-bottom:0}
 .bub.on{opacity:1}.bub.kids{background:#fff3d6}.bub.kids::after{border-top-color:#fff3d6}
+.bub.tux{background:#eef1f8}.bub.tux::after{border-top-color:#eef1f8}.bub.spidey{background:#eef6ea}.bub.spidey::after{border-top-color:#eef6ea}.bub.floofy{background:#fcf0f4}.bub.floofy::after{border-top-color:#fcf0f4}.bub.goose{font-weight:700;letter-spacing:.04em}
 #ghost{position:fixed;left:0;top:0;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(255,255,255,.5);border:3px solid rgba(255,255,255,.95);box-shadow:0 2px 10px rgba(30,40,80,.3);pointer-events:none;opacity:0;display:none}
 #ghost.tap{animation:gtap 1.3s ease-in-out infinite}#ghost.up{animation:gup 1.2s ease-in infinite}#ghost.side{animation:gside 1.4s ease-in-out infinite}#ghost.far{animation:gfar 1.6s ease-in-out infinite}
 @keyframes gtap{0%,100%{opacity:0;transform:scale(1.3)}30%{opacity:1;transform:scale(1)}45%{transform:scale(.78)}60%{opacity:1;transform:scale(1)}}
@@ -51,19 +52,20 @@ button{font-family:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;
 <button id="mapb" class="hide">Map</button>
 <button id="back">Back to the map</button>
 <div id="map"><h1>Mitzy's Dash Home</h1><p id="mapp">Getting Mitzy ready…</p><canvas id="mapc"></canvas><button id="go" class="hide">Start</button><button id="again" class="hide">Start again from Pomps Pond</button></div>
-<div id="ver">dash 6 · <span id="fps"></span></div>
+<div id="ver">dash 7 · <span id="fps"></span></div>
 <script src="../fur/fur.js?v=11"></script>
 <script src="../fur/rig.js?v=11"></script>
 <script src="../fur/poses.js?v=11"></script>
 <script src="../fur/throne.js?v=11"></script>
-<script src="../fur/mitzy.js?v=11"></script>
+<script src="../fur/mitzy.js?v=12"></script>
 <script src="../chase/cat.js?v=4"></script>
 <script src="sky.js?v=2"></script>
-<script src="route.js?v=5"></script>
-<script src="street.js?v=4"></script>
-<script src="trouble.js?v=1"></script>
-<script src="game.js?v=5"></script>
-<script src="view.js?v=4"></script>
+<script src="route.js?v=6"></script>
+<script src="street.js?v=5"></script>
+<script src="trouble.js?v=2"></script>
+<script src="friends.js?v=1"></script>
+<script src="game.js?v=6"></script>
+<script src="view.js?v=5"></script>
 <script src="map.js?v=4"></script>
 <script>
 (function(){
@@ -85,7 +87,7 @@ function showMap(){ paused=true; save(); for(var bi=0;bi<3;bi++) $('bub'+bi).cla
   $('mapp').textContent=p.done&&p.last?'Mitzy made it to '+lg.end.name+'. The next streets are on their way.':p.done?'Mitzy made it to '+lg.end.name+'. Next: '+lg.end.next+'.':p.started&&(p.frac>0.01||p.leg===0)?'Mitzy is napping right where you left her.':p.started?'Mitzy is napping at '+lg.stops[0].name+'.':'Help Mitzy walk home from Pomps Pond, street by street.';
   $('go').textContent=p.done&&p.last?'Walk this street again':p.started?'Keep Going':'Start'; $('go').classList.remove('hide'); $('again').classList.toggle('hide',!p.started); drawMap(); }
 function start(fresh){ if(fresh){ try{ localStorage.removeItem(KEY); }catch(e){} newGame(null,0); }
-  else if(game.done){ var nx=game.which+1<Route.LEGS.length?game.which+1:game.which; newGame(null,nx); save(); }
+  else if(game.done){ var nx=game.which+1<Route.LEGS.length?game.which+1:game.which; newGame({friends:game.partyList()},nx); save(); }   // her friends walk on with her
   game.path.leg.stops.forEach(function(st){ if(game.path.sAt(st.m)<=game.cat.s+2) stopsSeen[st.name]=1; });
   $('map').classList.add('hide'); $('mapb').classList.remove('hide'); paused=false; last=0; firstTouch=false; order=[]; touches={}; if(game.cat.s<3) card(game.path.leg.stops[0].name,game.path.leg.title,4); tip(game.cat.s<3?'Hold your finger on the road. Mitzy goes to it.':'Touch the road to wake Mitzy.'); }
 $('go').addEventListener('click',function(){ go(false); }); $('again').addEventListener('click',function(){ go(true); }); $('mapb').addEventListener('click',showMap); $('back').addEventListener('click',showMap);
@@ -100,6 +102,7 @@ var ready=false, wantStart=null;
 function go(fresh){ if(ready) start(fresh); else { wantStart=fresh; $('go').textContent='Waking Mitzy up…'; $('go').classList.add('wait'); } }
 Promise.all([fetch(A+'mitzy.json'+V).then(function(r){ return r.json(); }),fetch(A+'mitzy.bin'+V).then(function(r){ return r.arrayBuffer(); }),image(A+'noise.png'+V),image(A+'mitzy_coat.png'+V)]).then(function(a){
   assets={meta:a[0],bin:a[1],noise:a[2],coat:a[3]}; rig=new Rig(a[0].rig); var sv=load(); game=new Dash(rig,sv,legOf(sv)); view=new View(gl,assets,game); window.__dash={game:function(){ return game; },view:view};
+  ['tux','spidey','floofy'].forEach(function(n){ image(A+'coat_'+n+'.jpg?v=1').then(function(im){ view.setCoat(n,im); }).catch(function(){}); });   // the friends' coats come after her
   ready=true; $('go').classList.remove('wait'); if(wantStart!==null) start(wantStart); else if(paused) showMap(); requestAnimationFrame(frame); later(); });
 function later(){ var go2=function(){ if(window.DashLook||/[?&]look=0/.test(location.search)) return; var sc=document.createElement('script'); sc.src='look.js?v=1'; document.body.appendChild(sc); };
   if(window.requestIdleCallback) requestIdleCallback(go2,{timeout:600}); else setTimeout(go2,60);
@@ -133,7 +136,7 @@ function frame(ms){ requestAnimationFrame(frame); if(paused||!game) return; var 
   if(ghostT>0){ ghostT-=dt; var gq=View.project(M,[C.pos[0],C.pos[1]+0.3,C.pos[2]]), gh2=$('ghost'); if(gq&&ghostT>0){ gh2.style.left=(gq[0]*innerWidth)+'px'; gh2.style.top=(gq[1]*innerHeight+(ghostK==='tap'?0:ghostK==='side'?0:40))+'px'; } else { gh2.style.display='none'; gh2.className=''; } }
   // who is talking
   for(var bi=0;bi<3;bi++){ var bb=game.bubbles[bi], el=$('bub'+bi); if(!bb){ if(el.classList.contains('on')) el.classList.remove('on'); continue; } var bq=View.project(M,game.bubbleAt(bb)); if(!bq){ el.classList.remove('on'); continue; }
-    if(el.textContent!==bb.text){ el.textContent=bb.text; el.classList.toggle('kids',bb.who==='kids'); el.__w=el.offsetWidth; } var bw=(el.__w||120)/2+10, bx=Math.max(bw,Math.min(innerWidth-bw,bq[0]*innerWidth)), by=Math.max(70,bq[1]*innerHeight);
+    if(el.textContent!==bb.text){ el.textContent=bb.text; el.className='bub'+(bb.who!=='mitzy'?' '+bb.who:''); el.__w=el.offsetWidth; } var bw=(el.__w||120)/2+10, bx=Math.max(bw,Math.min(innerWidth-bw,bq[0]*innerWidth)), by=Math.max(70,bq[1]*innerHeight);
     el.style.left=bx+'px'; el.style.top=by+'px'; el.classList.toggle('on',bb.t<bb.T-0.25); }
   saveT+=dt; if(saveT>2){ saveT=0; save(); }
   // keep it smooth: fewer fur layers first, then a little less resolution

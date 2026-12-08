@@ -5,7 +5,7 @@
    Nothing here draws; view.js does that. The same file runs in the motion check (tools/audit.js). */
 (function(root){
 var CJS=typeof module!=='undefined'&&module.exports;
-var Trouble=CJS?require('./trouble.js'):root.DashTrouble, Cat=CJS?require('../chase/cat.js'):root.Cat, Route=CJS?require('./route.js'):root.Route, Poses=CJS?require('../fur/poses.js'):root.Poses, Sky=CJS?require('./sky.js'):root.Sky, Rig=CJS?require('../fur/rig.js'):root.Rig;
+var Trouble=CJS?require('./trouble.js'):root.DashTrouble, Friends=CJS?require('./friends.js'):root.DashFriends, Cat=CJS?require('../chase/cat.js'):root.Cat, Route=CJS?require('./route.js'):root.Route, Poses=CJS?require('../fur/poses.js'):root.Poses, Sky=CJS?require('./sky.js'):root.Sky, Rig=CJS?require('../fur/rig.js'):root.Rig;
 var PP=Poses.P, PI=Math.PI, TAU=2*PI, FLOOR=Cat.FLOOR, HALF=Route.HALF, BACK=0.42, FRONT=0.60, BODY_R=0.25, LIM=HALF-BODY_R-0.12, HOPH=0.24, RUN=5.6, WALK=2.8, FLIPV=6.4, HOPV=4.6;
 function clamp(x,a,b){ return x<a?a:x>b?b:x; }
 function lerp(a,b,t){ return a+(b-a)*t; }
@@ -41,7 +41,7 @@ function Dash(rig,save,which){ save=save||{}; which=which||0; var leg=Route.LEGS
   this.poses=[]; (leg.stops||[]).forEach(function(st){ if(st.m<=0||st.m>=leg.metres-5||/(Street|Road|Lane|St|Rd|Ln)$/.test(st.name)) return; var ps=path.sAt(st.m), side=1, best=1e9; (leg.marks||[]).forEach(function(mk){ var e=Math.abs(mk.m-st.m); if(e<best&&e<60){ best=e; side=mk.side==='R'?-1:1; } }); self.poses.push({s:ps+1.5,name:st.name,side:side,done:ps+1.5<s+2}); });
   this.poseT=0; this.posing=null; this.poseW=0; this.zoneW=0; this.glance=0; this.glanceAt=9+hash(which+1)*6; this.runW=0; this.cap=WALK; this.dodge=null; this.skyOff=hash(which*7.3+0.5)*Sky.LOOP; this.sky=Sky.at(which,s/L,0,this.skyOff); this.flips=0;
   this.hx=p.tx; this.hz=p.tz; this.focus=[xz[0]+p.tx*2.4,FLOOR+0.45,xz[1]+p.tz*2.4]; this.wide=1; this.closeW=0; this.cam={eye:[0,6,10],target:[0,0,0],zoom:3,near:1,far:160};
-  this.setupTrouble();
+  this.setupTrouble(); this.setupFriends(save);
   this.world={collide:function(x,z,r,h,cat){ return self.collide(x,z,r,h,cat); }}; this.moveGeese(0.016); this.cat.place(); this.camera(0.016,0.75); this.wide=1; }
 /* The camera swings round when she turns back. A finger held still keeps her going the way she was going, not the way the swung screen now points;
    moving the finger a good way (unit = the short side of the screen, in the same units as touch.x and touch.y) takes the new view. */
@@ -55,7 +55,7 @@ Dash.prototype.collide=function(x,z,r,h,cat){ if(!cat||cat.free) return [x,z]; v
   for(var it=0;it<2;it++) offs.forEach(function(off,i){ var px=q[0]+off[0], pz=q[1]+off[1], loc=path.locate(px,pz,cat.s), ls=clamp(loc.s,-1.8,L+1.4), ld=clamp(loc.d,-LIM,LIM), nx=px, nz=pz;
     if(h<HOPH&&i!==2) self.ridges.forEach(function(rs){ var e=ls-rs, lim=0.2+BODY_R*0.8; if(Math.abs(e)<lim) ls=rs+(e<0?-lim:lim); });         // a plow ridge: solid unless she is in the air over it
     if(ls!==loc.s||ld!==loc.d){ var ta=path.at(loc.s), es=ls-loc.s, ed=ld-loc.d; nx=px+ta.tx*es+ta.tz*ed; nz=pz+ta.tz*es-ta.tx*ed; }   // move only by the correction, so a point held at the edge never drags her back
-    self.solids.forEach(function(o){ if(h>o.top) return; var dx=nx-o.x, dz=nz-o.z, l=Math.hypot(dx,dz), rr=o.r+BODY_R; if(l>=rr) return; if(l<1e-5){ dx=o.bx||1; dz=o.bz||0; l=1; } dx/=l; dz/=l;
+    self.solids.forEach(function(o){ if(h>o.top||(o.who&&o.who===cat.name)) return; var dx=nx-o.x, dz=nz-o.z, l=Math.hypot(dx,dz), rr=o.r+BODY_R; if(l>=rr) return; if(l<1e-5){ dx=o.bx||1; dz=o.bz||0; l=1; } dx/=l; dz/=l;
       if(o.bx!==undefined){ dx+=o.bx*0.45; dz+=o.bz*0.45; var m=Math.hypot(dx,dz); dx/=m; dz/=m; } nx=o.x+dx*rr; nz=o.z+dz*rr; });
     q=[q[0]+nx-px,q[1]+nz-pz]; });
   var dx=q[0]-x, dz=q[1]-z, l=Math.hypot(dx,dz), mx=Math.max(cat.v*1.25,2.6)*(cat.dt||0.016); if(l>mx){ dx*=mx/l; dz*=mx/l; } return [x+dx,z+dz]; };
@@ -127,10 +127,11 @@ Dash.prototype.step=function(dt,inp){ inp=inp||{}; this.t+=dt; var C=this.cat, p
   // what is solid this moment
   var S=this.solids=[]; G.list.forEach(function(g){ if(g.y<0.55) S.push({x:g.x,z:g.z,r:G.kind==='kids'?0.3:0.36,top:0.9}); });
   if(P){ var pt=path.at(P.s), bx=-pt.tz, bz=pt.tx; [-0.9,0.9,2.35].forEach(function(lz){ S.push({x:P.x-pt.tx*lz,z:P.z-pt.tz*lz,r:1.35,top:9,bx:bx,bz:bz}); }); }
-  if(this.state!=='box'&&B.kind==='box') S.push({x:B.x,z:B.z,r:0.62,top:0.5}); this.troubleSolids(S);
+  if(this.state!=='box'&&B.kind==='box') S.push({x:B.x,z:B.z,r:0.62,top:0.5}); this.troubleSolids(S); this.friendsSolids(S);
   // her prints in the snow
   if(!C.air&&!C.leap){ this.walked+=Math.hypot(C.pos[0]-px,C.pos[2]-pz); if(this.walked>0.34){ this.walked=0; this.side=-this.side; var cy=Math.cos(C.yaw), sy=Math.sin(C.yaw); this.prints.push({x:C.pos[0]+cy*0.1*this.side-sy*0.25,z:C.pos[2]-sy*0.1*this.side-cy*0.25,yaw:C.yaw,t:this.t}); if(this.prints.length>44) this.prints.shift(); } }
   ease(this,'hintW',this.state==='play'&&this.idle>8?1:0,2.5,dt); this.hintW=clamp(this.hintW,0,1);
+  this.friendsStep(dt);   // the friends who tag along (friends.js); their bodies are placed before hers, so she is the last one the rig holds
   this.lid=Math.max(C.lid,sstep(0.25,0.8,C.napW)); this.sky=Sky.at(this.which,clamp(C.s/L,0,1),this.t,this.skyOff); C.place(); };
 /* where the camera stands when she poses: across the road from the landmark, a little ahead, so the place is behind her */
 Dash.prototype.poseEye=function(){ var C=this.cat, ps=this.posing||{side:1}, a=this.path.at(C.s), lx=a.tz, lz=-a.tx; return [C.pos[0]-lx*ps.side*3.4+a.tx*1.6,FLOOR+1.55,C.pos[2]-lz*ps.side*3.4+a.tz*1.6]; };
@@ -148,7 +149,7 @@ Dash.prototype.moveTrain=function(dt){ var TR=this.train, C=this.cat; if(!TR) re
 Dash.prototype.hop=function(to,T,keep,phase){ var C=this.cat, y=C.yaw; C.free=true; if(C.leapTo(to,T,keep)){ C.yaw=y; this.box.phase=phase; this.box.t=0; } };
 /* the paw prints that show the way: [x,z,yaw] */
 Dash.prototype.hints=function(){ var out=[], C=this.cat, path=this.path; for(var i=0;i<8;i++){ var s=C.s+1.3+i*0.72, d=C.d*Math.max(0,1-i/5)+(i%2?0.11:-0.11), p=path.at(s), xz=path.xz(s,d); out.push([xz[0],xz[1],Math.atan2(p.tx,p.tz)]); } return out; };
-Dash.prototype.snapshot=function(){ var C=this.cat; return {v:2,leg:this.which+1,s:Math.round(C.s*100)/100,d:Math.round(clamp(C.d,-HALF+0.6,HALF-0.6)*100)/100,best:Math.round(this.best*100)/100,box:this.box.done,done:this.done,L:this.L}; };
+Dash.prototype.snapshot=function(){ var C=this.cat; return {v:2,leg:this.which+1,s:Math.round(C.s*100)/100,d:Math.round(clamp(C.d,-HALF+0.6,HALF-0.6)*100)/100,best:Math.round(this.best*100)/100,box:this.box.done,done:this.done,L:this.L,friends:this.partyList()}; };
 /* the camera rides behind and above her, low enough to see the road ahead to the horizon, and turns with the road, so up the screen is always the way home.
    It pulls back when she runs, comes in where there is something to see, and swings round to her face when she poses. */
 Dash.prototype.camera=function(dt,asp){ var C=this.cat, path=this.path, land=asp>1, a0=path.at(C.s), vs=C.air?0:C.v*(Math.sin(C.yaw)*a0.tx+Math.cos(C.yaw)*a0.tz);
@@ -170,5 +171,6 @@ Dash.prototype.camera=function(dt,asp){ var C=this.cat, path=this.path, land=asp
   var dc=Math.hypot(eye[0]-tg[0],eye[1]-tg[1],eye[2]-tg[2]); this.cam.zoom=dc/hh; return this.cam; };
 Dash.FLOOR=FLOOR;
 Trouble(Dash,{clamp:clamp,lerp:lerp,sstep:sstep,wrapA:wrapA,ease:ease,hash:hash,FLOOR:FLOOR,HALF:HALF});
+Friends(Dash,{clamp:clamp,lerp:lerp,sstep:sstep,wrapA:wrapA,ease:ease,hash:hash,FLOOR:FLOOR,HALF:HALF,Cat:Cat,Mitzy:Mitzy});
 if(CJS) module.exports=Dash; else root.Dash=Dash;
 })(this);
