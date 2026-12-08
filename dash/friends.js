@@ -1,8 +1,8 @@
 /* Mitzy's Dash Home, part C: friends who tag along.
    Like ducklings: whoever she meets falls in behind her, walking in her footprints. They ride along on the pickup and the bus,
    sit and watch when trouble finds her, nap when she naps, and talk in bubbles at quiet moments and when something happens.
-   - A goose at Pomps Pond (leg 1). He only honks; Mitzy says what he means. He flies back to the pond when Tux joins.
-   - Tux, Matt's tuxedo cat, asleep on the library steps (leg 2; part D moves him inside the library).
+   - A goose at Pomps Pond (leg 1). He only honks; Mitzy says what he means. No geese in the library: he flies home from its steps.
+   - Tux, Matt's tuxedo cat, asleep on a book on Level 1 of the library (part D).
    - Spidey, Matt's grey tabby, on the railroad bridge watching for trains (leg 3). She copies Mitzy's backflips.
    - Floofy, Matt's white cat, outside McDonald's with a fry she is not sharing (leg 3).
    Three friends at most. Who has joined is kept with the save and walks on with her into the next leg.
@@ -13,8 +13,8 @@ function install(Dash,U){
 var clamp=U.clamp, lerp=U.lerp, sstep=U.sstep, wrapA=U.wrapA, ease=U.ease, hash=U.hash, FLOOR=U.FLOOR, HALF=U.HALF, Cat=U.Cat, Mitzy=U.Mitzy, PI=Math.PI, TAU=2*PI;
 var GAP=1.3, MAXF=3, RUNF=6.6, LIM=HALF-0.37;
 /* who they are. coat: the painted coat (fur/coat_*.jpg); fluff: how long their fur is next to Mitzy's; pink: a pink nose */
-var CAST={ goose:{kind:'goose',leg:0},
-  tux:{kind:'cat',coat:'tux',fluff:0.35,pink:0,leg:1}, spidey:{kind:'cat',coat:'spidey',fluff:0.7,pink:1,leg:2}, floofy:{kind:'cat',coat:'floofy',fluff:1.1,pink:1,leg:2} };
+var CAST={ goose:{kind:'goose',id:1},
+  tux:{kind:'cat',coat:'tux',fluff:0.35,pink:0,id:22}, spidey:{kind:'cat',coat:'spidey',fluff:0.7,pink:1,id:3}, floofy:{kind:'cat',coat:'floofy',fluff:1.1,pink:1,id:3} };   // id: the leg or room where they wait
 var ORDER=['goose','tux','spidey','floofy'];
 /* what they say. Mitzy has a Boston accent; Matt's cats do not. */
 var IDLE={ goose:[['goose','HONK.',1.6,'mitzy',"He says the pond's nicer."],['goose','HONK HONK.',1.6,'mitzy',"He says keep it movin'."],['goose','Hjonk.',1.4,'mitzy','He says he likes my crown.']],
@@ -31,17 +31,18 @@ var REACT={ tossed:{tux:'Mitzy! Are you okay?!',spidey:'Do it again!',floofy:'Th
   squall:{floofy:'My fur is getting wet!',tux:'Stay close, everybody.',spidey:'Snow! Catch it!'},
   arrive:{tux:'Good walk, Mitzy.',spidey:'Again! Again!',floofy:'Are we there yet?'} };
 var HELLO={ goose:[['goose','HONK.',1.6],['mitzy',"He says he's comin' with us. Fine.",2.6]],
-  tux:[['tux','Mitzy? What are you doing out here?',2.6],['mitzy',"Walkin' home to Ma. Come on, Tux.",2.6]],
+  tux:[['tux','Mitzy? What are you doing in the library?',2.6],['mitzy',"Walkin' home to Ma. Come on, Tux.",2.6]],
   spidey:[['spidey',"Shh! I'm waiting for a TRAIN.",2.4],['mitzy',"Come on, Spidey. Moah trains up ahead.",2.8]],
   floofy:[['floofy',"Mmf. I'm not sharing my fries.",2.4],['mitzy',"Nobody asked, Floofy. Let's go.",2.4],['floofy','...Carry me?',1.8]] };
-var BYE={ goose:[['goose','HONK HONK.',1.6],['mitzy',"He's gotta get back to the pond. Bye, guy!",2.8]] };
+var BYE={ goose:[['goose','HONK HONK.',1.6],['mitzy',"He's gotta get back to the pond. Bye, guy!",2.8]], library:[['goose','HONK?',1.4],['mitzy',"No geese in the library, guy. Go on home to the pond.",3.0],['goose','HONK.',1.4]] };
 /* where each one sits on a ride, after Mitzy's own spot: [left, up, forward] on the vehicle */
 var SPOTS={ pickup:[[0.62,0.86,-1.5],[-0.62,0.86,-1.5],[-0.62,0.86,-0.65]], bus:[[0.66,2.96,-3.9],[-0.66,2.96,-3.9],[0,2.96,-3.0]] };
 
 /* who is with her at the start of a leg: everyone she would have met by now, plus whoever the save says joined on this leg */
 function partyAt(which,saved){ var out=[];
-  ORDER.forEach(function(w){ if(CAST[w].leg<which&&!(w==='goose'&&which>1)) out.push(w); });
+  ORDER.forEach(function(w){ if(U.tripOf(CAST[w].id)<which) out.push(w); });
   (saved||[]).forEach(function(w){ if(CAST[w]&&out.indexOf(w)<0) out.push(w); });
+  if(which>1) out=out.filter(function(w){ return w!=='goose'; });   // the goose never goes in the library, nor on past it
   if(out.indexOf('tux')>=0) out=out.filter(function(w){ return w!=='goose'; });
   return out.slice(0,MAXF); }
 
@@ -83,7 +84,7 @@ Dash.prototype.friendsStep=function(dt){ var C=this.cat, path=this.path, self=th
   // what just happened to her, for the friends to talk about
   if(st!==this.fstate){ var was=this.fstate; this.fstate=st; this.fstateT=0;
     if(st==='tossed') this.react('tossed',1.5); else if(st==='rolled') this.react('rolled',1.3); else if(st==='petted') this.react('petted',1.0); else if(st==='watch') this.react('watch',0.8);
-    else if(st==='box'&&!this.reacted.box){ this.reacted.box=1; this.react('box',1.6); } else if(st==='sun'&&!this.reacted.sun){ this.reacted.sun=1; this.react('sun',1.8); } else if(st==='arrive') this.react('arrive',2.2); }
+    else if(st==='box'&&!this.reacted.box){ this.reacted.box=1; this.react('box',1.6); } else if(st==='sun'&&!this.reacted.sun){ this.reacted.sun=1; this.react('sun',1.8); } else if(st==='arrive'){ var gz=this.friendBy('goose'); if(this.leg.id===2&&gz&&gz.phase!=='wait'&&gz.phase!=='leave'){ gz.phase='leave'; gz.t=0; gz.away=gz.d>0?1:-1; this.chat(BYE.library,true); } else this.react('arrive',2.2); } }   // at the library's steps the goose goes home
   this.fstateT+=dt;
   if(V&&V.on&&!V.told2){ V.told2=true; this.react('ride',2.8); }
   if(!this.squalled&&this.sky&&this.sky.snow>0.75&&st==='play'){ this.squalled=true; this.react('squall',0.6); }

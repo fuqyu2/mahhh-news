@@ -24,10 +24,10 @@ Mitzy.prototype.place=function(){ var rig=this.rig, P=this.pose(), F=this.flip, 
 Mitzy.prototype.pose=function(){ var P=Cat.prototype.pose.call(this); if(this.napW>0.002){ P=this.rig.blend(P,this.rig.solve(PP.sleep({})),sstep(0,1,this.napW)); this.P=P; } return P; };
 
 /* which: the leg (0 is the first). save: what was kept from last time on this leg ({s,d,best,seen,done}), or nothing */
-function Dash(rig,save,which){ save=save||{}; which=which||0; var leg=Route.LEGS[which], path=this.path=new Route.Path(leg), L=path.L, ob=leg.ob||{}, self=this; this.which=which; this.leg=leg; this.rig=rig; this.t=0; this.L=L;
+function Dash(rig,save,which){ save=save||{}; which=which||0; var leg=Route.TRIP[which], path=this.path=new Route.Path(leg), L=path.L, ob=leg.ob||{}, self=this; this.which=which; this.leg=leg; this.rig=rig; this.t=0; this.L=L;
   var s=clamp(save.s||0,0,L-5), d=clamp(save.d||0,-2.6,2.6), xz=path.xz(s,d), p=path.at(s);
-  this.cat=new Mitzy(rig,{name:'mitzy',x:xz[0],z:xz[1],yaw:Math.atan2(p.tx,p.tz),nap:true,sit:true,s:s,d:d});
-  this.state='nap'; this.startS=s; this.finger=null; this.best=Math.max(s,save.best||0); this.done=!!save.done; this.idle=0; this.hintW=0; this.arriveT=0; this.sat=false;
+  var enter=!!save.enter; this.cat=new Mitzy(rig,{name:'mitzy',x:xz[0],z:xz[1],yaw:Math.atan2(p.tx,p.tz),nap:!enter,sit:!enter,s:s,d:d});
+  this.state=enter?'play':'nap'; /* enter: she has just come down the stairs into this room, awake */ this.startS=s; this.finger=null; this.best=Math.max(s,save.best||0); this.done=!!save.done; this.idle=0; this.hintW=0; this.arriveT=0; this.sat=false;
   this.ridges=(ob.ridges||[]).map(function(m){ return path.sAt(m); });
   this.box={done:true,phase:'',t:0,kind:''}; if(ob.distract){ var D=ob.distract, bs=path.sAt(D.m)+(D.ds||0), bx=path.xz(bs,D.d), bp=path.at(bs); this.box={kind:D.kind,s:bs,d:D.d,x:bx[0],z:bx[1],yaw:Math.atan2(bp.tz,-bp.tx)+0.25,done:!!save.box,phase:'',t:0}; }
   this.geese={s:0,q:-7.4,dir:1,v:0,pause:1.5,list:[],kind:''}; if(ob.crossers){ var kids=ob.crossers.kind==='kids', n=kids?4:5, sp=kids?1.75:1.25; this.geese.kind=ob.crossers.kind; this.geese.s=path.sAt(ob.crossers.m); this.geese.speed=kids?0.7:0.85;
@@ -36,10 +36,10 @@ function Dash(rig,save,which){ save=save||{}; which=which||0; var leg=Route.LEGS
   this.pigeons=null; if(ob.pigeons){ this.pigeons={s:path.sAt(ob.pigeons.m),hops:0,list:[]}; for(i=0;i<6;i++) this.pigeons.list.push({i:i,ds:(hash(i*3.1)-0.5)*3,d:(hash(i*7.7)-0.5)*4.4,y:0,vy:0,peck:hash(i)*6,yaw:hash(i*5.3)*6.28,x:0,z:0}); this.placePigeons(); }
   this.bridge=leg.bridge?[path.sAt(leg.bridge[0]),path.sAt(leg.bridge[1])]:null; this.train=ob.train?{t:-1,pos:-90,on:false,seen:false}:null; if(this.bridge){ var bm=(this.bridge[0]+this.bridge[1])/2, ba=path.at(bm); this.trainAt={s:bm,x:ba.x,z:ba.z,tx:ba.tx,tz:ba.tz}; }
   // where she walks rather than runs: the landmarks, the crossing, the patch of sun, the pigeons, the bridge, the start and the end
-  var Z=this.zones=[[L-10,L+20]]; (leg.marks||[]).forEach(function(mk){ var ms=path.sAt(mk.m); Z.push([ms-6,ms+5]); }); if(ob.crossers) Z.push([this.geese.s-10,this.geese.s+5]); if(ob.distract) Z.push([this.box.s-8,this.box.s+3]); if(this.pigeons) Z.push([this.pigeons.s-8,this.pigeons.s+12]); if(this.bridge) Z.push([this.bridge[0]-3,this.bridge[1]+1]);
+  var Z=this.zones=[[L-10,L+20]]; (leg.marks||[]).forEach(function(mk){ var ms=path.sAt(mk.m); Z.push([ms-6,ms+5]); }); if(ob.crossers) Z.push([this.geese.s-10,this.geese.s+5]); if(ob.distract) Z.push([this.box.s-8,this.box.s+3]); if(this.pigeons) Z.push([this.pigeons.s-8,this.pigeons.s+12]); if(this.bridge) Z.push([this.bridge[0]-3,this.bridge[1]+1]); (leg.walk||[]).forEach(function(z){ Z.push(z); });
   // the places where she stops a moment and turns to you, with the place behind her
-  this.poses=[]; (leg.stops||[]).forEach(function(st){ if(st.m<=0||st.m>=leg.metres-5||/(Street|Road|Lane|St|Rd|Ln)$/.test(st.name)) return; var ps=path.sAt(st.m), side=1, best=1e9; (leg.marks||[]).forEach(function(mk){ var e=Math.abs(mk.m-st.m); if(e<best&&e<60){ best=e; side=mk.side==='R'?-1:1; } }); self.poses.push({s:ps+1.5,name:st.name,side:side,done:ps+1.5<s+2}); });
-  this.poseT=0; this.posing=null; this.poseW=0; this.zoneW=0; this.glance=0; this.glanceAt=9+hash(which+1)*6; this.runW=0; this.cap=WALK; this.dodge=null; this.skyOff=hash(which*7.3+0.5)*Sky.LOOP; this.sky=Sky.at(which,s/L,0,this.skyOff); this.flips=0;
+  this.poses=[]; (leg.stops||[]).forEach(function(st){ if(st.m<=0||st.quiet||st.m>=leg.metres-5||/(Street|Road|Lane|St|Rd|Ln)$/.test(st.name)) return; var ps=path.sAt(st.m), side=1, best=1e9; (leg.marks||[]).forEach(function(mk){ var e=Math.abs(mk.m-st.m); if(e<best&&e<60){ best=e; side=mk.side==='R'?-1:1; } }); self.poses.push({s:ps+1.5,name:st.name,side:side,done:ps+1.5<s+2}); });
+  this.poseT=0; this.posing=null; this.poseW=0; this.zoneW=0; this.glance=0; this.glanceAt=9+hash(which+1)*6; this.runW=0; this.cap=WALK; this.dodge=null; this.skyOff=hash(which*7.3+0.5)*Sky.LOOP; this.sky=leg.inside?Sky.inside(leg.room):Sky.at(leg.id-1,s/L,0,this.skyOff); this.flips=0;
   this.hx=p.tx; this.hz=p.tz; this.focus=[xz[0]+p.tx*2.4,FLOOR+0.45,xz[1]+p.tz*2.4]; this.wide=1; this.closeW=0; this.cam={eye:[0,6,10],target:[0,0,0],zoom:3,near:1,far:160};
   this.setupTrouble(); this.setupFriends(save);
   this.world={collide:function(x,z,r,h,cat){ return self.collide(x,z,r,h,cat); }}; this.moveGeese(0.016); this.cat.place(); this.camera(0.016,0.75); this.wide=1; }
@@ -94,7 +94,8 @@ Dash.prototype.step=function(dt,inp){ inp=inp||{}; this.t+=dt; var C=this.cat, p
     if(awake&&!C.air&&!C.flip) this.poses.forEach(function(ps){ if(!ps.done&&C.s>ps.s&&self.state==='play'){ ps.done=true; self.state='pose'; self.posing=ps; self.poseT=0; } });
     if(!B.done&&awake&&!C.air&&Math.hypot(B.x-C.pos[0],B.z-C.pos[2])<3.5&&C.s<B.s+0.5){ this.state=B.kind==='sun'?'sun':'box'; B.phase='go'; B.t=0; }       // a box, or a patch of sun. She has to.
     var TR=this.train; if(TR&&TR.on&&!TR.seen&&Math.abs(C.s-this.trainAt.s)<9&&TR.pos>-30&&TR.pos<8&&!C.air){ this.state='watch'; }
-    if(C.s>L-3.4&&!C.air){ this.state='arrive'; this.arriveT=0; this.sat=false; } }
+    if(C.s>L-3.4&&!C.air&&!this.leg.stairs){ this.state='arrive'; this.arriveT=0; this.sat=false; }
+    if(this.leg.stairs&&C.s>L-1.2){ this.atStairs=true; w.to=path.xz(L+4,clamp(C.d,-1,1)); w.speed=Math.max(w.speed||0,2.4); w.sit=false; } }   // part D: at a stair door she goes on through, and the next room follows
   if(this.state==='box'){ B.t+=dt; this.idle=0;
     if(B.phase==='go'){ var side=path.xz(B.s,B.d+1.05), at=Math.hypot(side[0]-C.pos[0],side[1]-C.pos[2])<0.3||B.t>3.5, fy=Math.atan2(B.x-C.pos[0],B.z-C.pos[2]);
       if(!at){ w.to=side; w.speed=1.6; } else { w={to:null,sit:false,face:fy,look:[B.x,FLOOR+0.3,B.z]}; if(Math.abs(wrapA(fy-C.yaw))<0.03&&C.v<0.08&&!C.air&&!C.leap) this.hop([B.x,FLOOR+0.05,B.z],0.42,0,'in'); } }
@@ -132,7 +133,7 @@ Dash.prototype.step=function(dt,inp){ inp=inp||{}; this.t+=dt; var C=this.cat, p
   if(!C.air&&!C.leap){ this.walked+=Math.hypot(C.pos[0]-px,C.pos[2]-pz); if(this.walked>0.34){ this.walked=0; this.side=-this.side; var cy=Math.cos(C.yaw), sy=Math.sin(C.yaw); this.prints.push({x:C.pos[0]+cy*0.1*this.side-sy*0.25,z:C.pos[2]-sy*0.1*this.side-cy*0.25,yaw:C.yaw,t:this.t}); if(this.prints.length>44) this.prints.shift(); } }
   ease(this,'hintW',this.state==='play'&&this.idle>8?1:0,2.5,dt); this.hintW=clamp(this.hintW,0,1);
   this.friendsStep(dt);   // the friends who tag along (friends.js); their bodies are placed before hers, so she is the last one the rig holds
-  this.lid=Math.max(C.lid,sstep(0.25,0.8,C.napW)); this.sky=Sky.at(this.which,clamp(C.s/L,0,1),this.t,this.skyOff); C.place(); };
+  this.lid=Math.max(C.lid,sstep(0.25,0.8,C.napW)); this.sky=this.leg.inside?Sky.inside(this.leg.room):Sky.at(this.leg.id-1,clamp(C.s/L,0,1),this.t,this.skyOff); C.place(); };
 /* where the camera stands when she poses: across the road from the landmark, a little ahead, so the place is behind her */
 Dash.prototype.poseEye=function(){ var C=this.cat, ps=this.posing||{side:1}, a=this.path.at(C.s), lx=a.tz, lz=-a.tx; return [C.pos[0]-lx*ps.side*3.4+a.tx*1.6,FLOOR+1.55,C.pos[2]-lz*ps.side*3.4+a.tz*1.6]; };
 /* the pigeons in town: they peck, and when she comes close they flutter a few strides up the road; the third time they fly off */
@@ -149,7 +150,7 @@ Dash.prototype.moveTrain=function(dt){ var TR=this.train, C=this.cat; if(!TR) re
 Dash.prototype.hop=function(to,T,keep,phase){ var C=this.cat, y=C.yaw; C.free=true; if(C.leapTo(to,T,keep)){ C.yaw=y; this.box.phase=phase; this.box.t=0; } };
 /* the paw prints that show the way: [x,z,yaw] */
 Dash.prototype.hints=function(){ var out=[], C=this.cat, path=this.path; for(var i=0;i<8;i++){ var s=C.s+1.3+i*0.72, d=C.d*Math.max(0,1-i/5)+(i%2?0.11:-0.11), p=path.at(s), xz=path.xz(s,d); out.push([xz[0],xz[1],Math.atan2(p.tx,p.tz)]); } return out; };
-Dash.prototype.snapshot=function(){ var C=this.cat; return {v:2,leg:this.which+1,s:Math.round(C.s*100)/100,d:Math.round(clamp(C.d,-HALF+0.6,HALF-0.6)*100)/100,best:Math.round(this.best*100)/100,box:this.box.done,done:this.done,L:this.L,friends:this.partyList()}; };
+Dash.prototype.snapshot=function(){ var C=this.cat; return {v:2,leg:this.leg.id,s:Math.round(C.s*100)/100,d:Math.round(clamp(C.d,-HALF+0.6,HALF-0.6)*100)/100,best:Math.round(this.best*100)/100,box:this.box.done,done:this.done,L:this.L,friends:this.partyList()}; };
 /* the camera rides behind and above her, low enough to see the road ahead to the horizon, and turns with the road, so up the screen is always the way home.
    It pulls back when she runs, comes in where there is something to see, and swings round to her face when she poses. */
 Dash.prototype.camera=function(dt,asp){ var C=this.cat, path=this.path, land=asp>1, a0=path.at(C.s), vs=C.air?0:C.v*(Math.sin(C.yaw)*a0.tx+Math.cos(C.yaw)*a0.tz);
@@ -166,11 +167,12 @@ Dash.prototype.camera=function(dt,asp){ var C=this.cat, path=this.path, land=asp
   ease(this,'poseW',this.state==='pose'&&this.poseT>0.25?1:0,1.6,dt); var pw=sstep(0,1,clamp(this.poseW,0,1));
   if(pw>0.001){ var pe=this.poseEye(), ps=this.posing||this.lastPose||{side:1}, pa=path.at(C.s), pt=[C.pos[0]+pa.tz*ps.side*0.9,FLOOR+0.55,C.pos[2]-pa.tx*ps.side*0.9]; if(this.posing) this.lastPose=this.posing;
     for(i=0;i<3;i++){ eye[i]=lerp(eye[i],pe[i],pw); tg[i]=lerp(tg[i],pt[i],pw); } hh=lerp(hh,Math.max(2.2,2.0/asp),pw); }
+  var bx=path.box; if(bx){ eye[0]=clamp(eye[0],bx.x0+0.7,bx.x1-0.7); eye[2]=clamp(eye[2],bx.z0+0.7,bx.z1-0.7); eye[1]=Math.min(eye[1],FLOOR+bx.h-0.45); }   // inside, the camera stays in the room
   if(this.shake>0.001){ var sk=this.shake*this.shake, tt=this.t; eye[0]+=sk*0.09*Math.sin(tt*43); eye[1]+=sk*0.07*Math.sin(tt*37+1.3); eye[2]+=sk*0.09*Math.sin(tt*51+2.1); }
   this.cam={eye:eye,target:tg,near:0.6,far:160,h:[hx,hz]};
   var dc=Math.hypot(eye[0]-tg[0],eye[1]-tg[1],eye[2]-tg[2]); this.cam.zoom=dc/hh; return this.cam; };
 Dash.FLOOR=FLOOR;
 Trouble(Dash,{clamp:clamp,lerp:lerp,sstep:sstep,wrapA:wrapA,ease:ease,hash:hash,FLOOR:FLOOR,HALF:HALF});
-Friends(Dash,{clamp:clamp,lerp:lerp,sstep:sstep,wrapA:wrapA,ease:ease,hash:hash,FLOOR:FLOOR,HALF:HALF,Cat:Cat,Mitzy:Mitzy});
+Friends(Dash,{tripOf:Route.tripOf,clamp:clamp,lerp:lerp,sstep:sstep,wrapA:wrapA,ease:ease,hash:hash,FLOOR:FLOOR,HALF:HALF,Cat:Cat,Mitzy:Mitzy});
 if(CJS) module.exports=Dash; else root.Dash=Dash;
 })(this);

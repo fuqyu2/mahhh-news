@@ -45,6 +45,10 @@ function paintSigns(signs){ var cv=document.createElement('canvas'), S=Street.SH
     else if(e.style==='park'){ g.fillStyle='#55331b'; g.fillRect(x,y,w,h); g.strokeStyle='#f1e2bd'; g.lineWidth=6; g.strokeRect(x+10,y+10,w-20,h-20); g.fillStyle='#f6e9c8'; fit(e.text,'700 %px Georgia, serif',72,w-56); g.fillText(e.text,cx,cy-(e.sub?24:0)); if(e.sub){ g.font='italic 34px Georgia, serif'; g.fillText(e.sub,cx,cy+48); } }
     else if(e.style==='gate'){ g.fillStyle='#16171b'; g.fillRect(x,y,w,h); g.fillStyle='#efe6cf'; fit(e.text,'700 %px Georgia, serif',74,w-60); g.fillText(e.text,cx,cy+2); }
     else if(e.style==='stop'){ var r=w/2-6; g.beginPath(); for(var i=0;i<8;i++){ var a=Math.PI/8+i*Math.PI/4; g[i?'lineTo':'moveTo'](cx+r*Math.cos(a),cy+r*Math.sin(a)); } g.closePath(); g.fillStyle='#fff'; g.fill(); g.beginPath(); r-=10; for(i=0;i<8;i++){ a=Math.PI/8+i*Math.PI/4; g[i?'lineTo':'moveTo'](cx+r*Math.cos(a),cy+r*Math.sin(a)); } g.closePath(); g.fillStyle='#c5261c'; g.fill(); g.fillStyle='#fff'; g.font='700 72px Arial, Helvetica, sans-serif'; g.fillText('STOP',cx,cy+4); }
+    else if(e.style==='marble'){ g.fillStyle='#e8e5df'; g.fillRect(x,y,w,h); g.fillStyle='#3c3a37'; fit(e.text,'600 %px Georgia, serif',60,w-50); g.fillText(e.text,cx,cy+2); }
+    else if(e.style==='lib'){ g.fillStyle='#173a2a'; g.fillRect(x,y,w,h); g.fillStyle='#f3ecd8'; fit(e.text,'700 %px Georgia, serif',64,w-40); g.fillText(e.text,cx,cy+3); }
+    else if(e.style==='art'){ var b2=e.text==='banner2'; g.fillStyle=b2?'#d9cdb0':'#ddd2b6'; g.fillRect(x,y,w,h); g.strokeStyle=b2?'#7b2a22':'#2b3d6b'; g.lineWidth=12; g.strokeRect(x+12,y+12,w-24,h-24); g.lineWidth=4; g.strokeRect(x+30,y+30,w-60,h-60);
+      g.fillStyle=b2?'#2b3d6b':'#7b2a22'; g.beginPath(); g.arc(cx,cy-18,46,0,7); g.fill(); g.fillStyle='#ddd2b6'; g.beginPath(); g.arc(cx,cy-18,30,0,7); g.fill(); g.fillStyle=b2?'#7b2a22':'#2b3d6b'; g.fillRect(cx-60,cy+50,120,10); g.fillRect(cx-44,cy+70,88,8); g.fillRect(cx-52,cy+88,104,8); }
     else if(e.style==='mcd'){ g.fillStyle='#d81f1f'; g.fillRect(x,y,w,h); g.fillStyle='#ffc72c'; g.font='700 150px Arial, Helvetica, sans-serif'; g.fillText('M',cx,cy-28); fit(e.text,'700 %px Arial, Helvetica, sans-serif',58,w-40); g.fillStyle='#fff'; g.fillText(e.text,cx,cy+78); } });
   return cv; }
 /* a: {meta, bin, noise, coat} */
@@ -61,12 +65,13 @@ View.prototype.setCoat=function(name,img){ this.coats[name]=Fur.texture(this.gl,
 /* a new leg: a new street, its signs, and the cut under its bridge if it has one */
 View.prototype.setGame=function(game){ var gl=this.gl, self=this; if(this.street&&this.street.path===game.path) return; Object.keys(this.chunks).forEach(function(k){ self.drop(k); });
   if(this.sheet) gl.deleteTexture(this.sheet); if(this.cut){ this.cut.a.forEach(function(x){ if(x) gl.deleteBuffer(x[0]); }); gl.deleteBuffer(this.cut.idx); this.cut=null; } if(this.holeB){ gl.deleteBuffer(this.holeB); this.holeB=null; }
-  this.street=new Street(game.path); this.sheet=Fur.texture(gl,paintSigns(this.street.signs),false,true); this.started=false;
+  this.street=game.path.leg.inside?new root.DashLibrary(game.path):new Street(game.path);   // part D: a room of the library is built whole (library.js)
+  this.sheet=Fur.texture(gl,paintSigns(this.street.signs),false,true); this.started=false;
   var h=this.street.hole(); if(h){ var o=this.street.trenchGeo(); this.cut=Fur.buffers(gl,[[o.pos,3],[o.nor,3],[o.col,3],[o.gl,1]],o.idx); var v=[]; h.forEach(function(q){ [0,1,2,0,2,3].forEach(function(i){ v.push(q[i][0],FLOOR+0.2,q[i][1]); }); }); this.holeN=v.length/3; this.holeB=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,this.holeB); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW); } };
 View.prototype.drop=function(k){ var gl=this.gl, b=this.chunks[k]; b.a.forEach(function(x){ if(x) gl.deleteBuffer(x[0]); }); gl.deleteBuffer(b.idx); delete this.chunks[k]; };
 View.prototype.chunk=function(c){ var gl=this.gl, o=this.street.build(c); this.chunks[c]=Fur.buffers(gl,[[o.pos,3],[o.nor,3],[o.col,3],[o.gl,1]],o.idx); };
 /* keep the pieces of street near her built, one new piece a frame at most, and let go of the ones far behind */
-View.prototype.stream=function(s,all){ var gl=this.gl, st=this.street, cur=Math.floor((s-st.path.s0)/CH), lo=Math.max(0,cur-1), hi=Math.min(st.nCh-1,cur+6), c, self=this;
+View.prototype.stream=function(s,all){ var gl=this.gl, st=this.street; if(st.whole){ if(!this.chunks[0]) this.chunk(0); return [0,0]; } st=this.street; var cur=Math.floor((s-st.path.s0)/CH), lo=Math.max(0,cur-1), hi=Math.min(st.nCh-1,cur+6), c, self=this;
   for(c=lo;c<=hi;c++) if(!this.chunks[c]){ this.chunk(c); if(!all) break; }
   Object.keys(this.chunks).forEach(function(k){ if(+k<lo-1||+k>hi+1) self.drop(k); }); return [lo,hi]; };
 View.prototype.draw=function(G,width,height,t,shells){ var gl=this.gl, ex=this.ex, fur=this.fur, cam=G.cam, C=G.cat, self=this, path=G.path, K=G.sky;
@@ -79,16 +84,17 @@ View.prototype.draw=function(G,width,height,t,shells){ var gl=this.gl, ex=this.e
   gl.uniform3fv(SL.uX,mc.x); gl.uniform3fv(SL.uY,mc.y); gl.uniform3fv(SL.uZ,mc.z); gl.uniform1f(SL.uF,mc.f); gl.uniform1f(SL.uAsp,mc.asp); gl.uniform3fv(SL.uFog,K.fog); gl.uniform3fv(SL.uZen,K.zen); gl.uniform3fv(SL.uSun,K.sun); gl.uniform3fv(SL.uGlow,K.glow);
   gl.uniform1f(SL.uSunny,K.sunny); gl.uniform1f(SL.uCloud,K.cloud); gl.uniform2f(SL.uCloudOff,co[0],co[1]); gl.drawArrays(gl.TRIANGLES,0,3); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
   gl.useProgram(p); gl.disable(gl.CULL_FACE); gl.uniformMatrix4fv(L.uVP,false,M.VP); gl.uniformMatrix3fv(L.uModel,false,M.model); gl.uniform3fv(L.uEye,M.eyeObj); gl.uniform3fv(L.uSun,K.sun); gl.uniform3fv(L.uSunC,K.sunC); gl.uniform3fv(L.uSky,K.sky); gl.uniform3fv(L.uGnd,K.gnd);
-  gl.uniform3fv(L.uFog,K.fog); gl.uniform2fv(L.uFogR,K.fogR); gl.uniform2f(L.uCloudOff,co[0],co[1]); gl.uniform1f(L.uPatch,0.35+0.65*Math.min(1,K.cloud*2.5)*(1-Math.max(0,(K.cloud-0.7)/0.25))); gl.uniform1f(L.uSunny,K.sunny); gl.uniform1f(L.uTime,t); gl.uniform3f(L.uTint,1,1,1); gl.uniform1f(L.uAlpha,1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,this.sheet); gl.uniform1i(L.uTex,0);
+  gl.uniform3fv(L.uFog,K.fog); gl.uniform2fv(L.uFogR,K.fogR); gl.uniform2f(L.uCloudOff,co[0],co[1]); gl.uniform1f(L.uPatch,K.inside?0:0.35+0.65*Math.min(1,K.cloud*2.5)*(1-Math.max(0,(K.cloud-0.7)/0.25))); gl.uniform1f(L.uSunny,K.sunny); gl.uniform1f(L.uTime,t); gl.uniform3f(L.uTint,1,1,1); gl.uniform1f(L.uAlpha,1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,this.sheet); gl.uniform1i(L.uTex,0);
   var pb=this.props, R=this.R; function prop(k,m){ gl.uniformMatrix4fv(L.uBone,false,m); gl.drawElements(gl.TRIANGLES,R[k][1],pb.type,R[k][0]*pb.ib); }
   var cut=this.cut&&this.holeB&&Math.abs(this.street.trench[0]-C.s)<90;
   if(cut){ gl.clearStencil(0); gl.clear(gl.STENCIL_BUFFER_BIT); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.ALWAYS,1,0xff); gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE); gl.colorMask(false,false,false,false); gl.depthMask(false);
     for(var ai=0;ai<8;ai++) gl.disableVertexAttribArray(ai); gl.bindBuffer(gl.ARRAY_BUFFER,this.holeB); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0); gl.vertexAttrib3f(1,0,1,0); gl.vertexAttrib3f(2,1,1,1); gl.vertexAttrib1f(3,0);
     gl.uniformMatrix4fv(L.uBone,false,I4); gl.disable(gl.DEPTH_TEST); gl.drawArrays(gl.TRIANGLES,0,this.holeN); gl.enable(gl.DEPTH_TEST); gl.colorMask(true,true,true,true); gl.depthMask(true); gl.stencilFunc(gl.NOTEQUAL,1,0xff); gl.stencilOp(gl.KEEP,gl.KEEP,gl.KEEP); }
-  Fur.bind(gl,pb); prop('ground',mat(Math.round(C.pos[0]/8)*8,FLOOR-0.002,Math.round(C.pos[2]/8)*8,0));
+  Fur.bind(gl,pb); if(!path.leg.inside) prop('ground',mat(Math.round(C.pos[0]/8)*8,FLOOR-0.002,Math.round(C.pos[2]/8)*8,0));
   gl.uniformMatrix4fv(L.uBone,false,I4); for(var c=range[0];c<=range[1];c++){ var b=this.chunks[c]; if(b){ Fur.bind(gl,b); gl.drawElements(gl.TRIANGLES,b.n,b.type,0); } }
   if(cut){ gl.disable(gl.STENCIL_TEST); Fur.bind(gl,this.cut); gl.drawElements(gl.TRIANGLES,this.cut.n,this.cut.type,0); }
   Fur.bind(gl,pb);
+  (this.street.doors||[]).forEach(function(d){ var op=1-Math.min(1,Math.max(0,(Math.hypot(C.pos[0]-d.x,C.pos[2]-d.z)-2.6)/3.4)); op=op*op*(3-2*op); [-1,1].forEach(function(sd){ prop('gdoor',mat(d.x+sd*(0.86+op*1.75)*Math.cos(d.yaw),FLOOR,d.z-sd*(0.86+op*1.75)*Math.sin(d.yaw),d.yaw)); }); });   // part D: the back doors slide open as she comes
   G.ridges.forEach(function(rs){ if(Math.abs(rs-C.s)>70) return; var a=path.at(rs); prop('ridge',mat(a.x,FLOOR,a.z,Math.atan2(a.tx,a.tz))); });
   var kids=G.geese.kind==='kids';
   if(kids){ G.geese.list.forEach(function(g){ var wad=Math.sin(g.walk*9+g.i)*0.09*Math.min(1,G.geese.v*2), y=FLOOR+Math.abs(Math.sin(g.walk*9+g.i))*0.04+Math.max(0,Math.sin((0.6-g.honk)/0.6*Math.PI))*(g.honk>0?0.12:0); gl.uniform3fv(L.uTint,g.tint); prop('kid',mat(g.x,y,g.z,g.yaw,wad)); }); gl.uniform3f(L.uTint,1,1,1);
@@ -136,7 +142,7 @@ View.prototype.draw=function(G,width,height,t,shells){ var gl=this.gl, ex=this.e
     gl.disable(gl.CULL_FACE); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA); Fur.bind(gl,ex.hairs); gl.uniform4fv(pp.L.uB,C.rows); gl.drawElements(gl.TRIANGLES,ex.hairs.n,ex.hairs.type,0); gl.depthMask(true); gl.enable(gl.CULL_FACE); }
   var fsh=Math.max(6,Math.round(shells*0.6));
   var LP=Fur.LIGHT.pos.slice(), LT=Fur.LIGHT.target.slice();
-  FR.forEach(function(f){ var c=f.cat; if(!c||!c.headM) return; Fur.aim([c.pos[0],c.pos[1]+0.25,c.pos[2]],[c.pos[0]+LP[0]-LT[0],c.pos[1]+0.25+LP[1]-LT[1],c.pos[2]+LP[2]-LT[2]]); var q=ex.pp;   // each one lit the way she is ex.common(q,M); Fur.light(gl,q); gl.uniform3fv(q.L.uEye,M.eyeObj); Fur.bind(gl,ex.plain); gl.uniform1f(q.L.uAlpha,1); gl.uniform1f(q.L.uPink,f.pink||0);
+  FR.forEach(function(f){ var c=f.cat; if(!c||!c.headM) return; Fur.aim([c.pos[0],c.pos[1]+0.25,c.pos[2]],[c.pos[0]+LP[0]-LT[0],c.pos[1]+0.25+LP[1]-LT[1],c.pos[2]+LP[2]-LT[2]]); var q=ex.pp; /* each one lit the way she is */ ex.common(q,M); Fur.light(gl,q); gl.uniform3fv(q.L.uEye,M.eyeObj); Fur.bind(gl,ex.plain); gl.uniform1f(q.L.uAlpha,1); gl.uniform1f(q.L.uPink,f.pink||0);
     gl.uniformMatrix4fv(q.L.uBone,false,c.headM); gl.drawElements(gl.TRIANGLES,Rx.nose-Rx.crown,ex.plain.type,Rx.crown*ib); gl.uniform1f(q.L.uPink,0);
     q=ex.ep; ex.common(q,M); Fur.bind(gl,ex.eyes); gl.uniform1f(q.L.uLit,1); gl.uniformMatrix4fv(q.L.uBone,false,c.headM); gl.uniform1f(q.L.uLid,f.lid||0);
     for(var k2=0;k2<ex.eyeRanges.length;k2++){ var r2=ex.eyeRanges[k2]; gl.uniform1f(q.L.uSide,r2[2]); gl.uniform2f(q.L.uGaze,0,0); gl.drawElements(gl.TRIANGLES,r2[1],ex.eyes.type,r2[0]*2); }
