@@ -1,0 +1,20 @@
+{
+  "name": "mitzys-dash-next",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node tools/sync-engine.mjs && vite build",
+    "preview": "vite preview",
+    "assets": "node tools/build-assets.mjs"
+  },
+  "dependencies": {
+    "@needle-tools/gltf-progressive": "^4.0.0-alpha.8",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@needle-tools/gltf-build-pipeline": "^3.0.2",
+    "vite": "^8.4.1"
+  }
+}

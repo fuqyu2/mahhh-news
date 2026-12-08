@@ -1,0 +1,90 @@
+// Mitzy's Dash Home: the order things happen in.
+//   0. (index.html) lit snow in the air, drawn by an inline shader before anything else has loaded.
+//   1. The least that is needed to walk: the renderer, Mitzy (one mesh, two small textures), and the first street,
+//      which is built on the spot from the map data in the bundle. Then the snow clears and she is there. Nothing waits for more.
+//   2. While she walks: the heavier finishing (contact shading, lens blur) fades in if the device keeps 60,
+//      the next pieces of street are built ahead inside the haze, the next street is made ready, and richer detail streams in.
+//   3. Everything is kept by the service worker, so the second visit opens almost at once.
+import { createStage } from './core/stage.js';
+import { TIERS, suggestTier, Governor } from './core/quality.js';
+import { Sky, Route } from './game/engine.js';
+import { Session } from './game/session.js';
+import { setAtmosphere } from './world/atmosphere.js';
+import { makeSky, Snowfall } from './world/sky.js';
+import { StreetView } from './world/street.js';
+import { Mitzy, loadMitzy } from './cat/mitzy.js';
+import { Pipeline } from './post/pipeline.js';
+import { Words } from './ui/words.js';
+
+const BASE = import.meta.env.BASE_URL + 'assets/', V = '?v=11';
+const canvas = document.getElementById('c'), words = new Words(), DBG = new URLSearchParams(location.search);
+
+async function boot() {
+  const t0 = performance.now();
+  const [stage, parts] = await Promise.all([createStage(canvas), loadMitzy(BASE, V)]);
+  const { renderer, scene, camera } = stage;
+  let tier = TIERS[suggestTier(stage.isWebGPU)];
+  const governor = new Governor(TIERS.indexOf(tier), (t) => { tier = t; applyTier(); });
+  const session = new Session(parts.meta, canvas, camera), street = new StreetView(scene), mitzy = new Mitzy(scene, parts); if (DBG.has('nocat')) mitzy.group.visible = false; if (DBG.has('noshadow')) renderer.shadowMap.enabled = false;
+  const dome = makeSky(scene), snow = new Snowfall(scene, TIERS[TIERS.length - 1].flakes), post = new Pipeline(renderer, scene, camera);
+  let shells = Math.min(tier.shells, 10), veil = 1, veilTo = 0, veilRate = 0.45, busy = false;
+
+  function applyTier() { stage.resize(tier.dpr); stage.setShadows(tier.shadow, tier.shadowRange); post.setTier(tier); }
+  stage.resize(tier.dpr); stage.setShadows(tier.shadow, tier.shadowRange);
+  addEventListener('resize', () => stage.resize(tier.dpr));
+  street.setGame(session.game);
+
+  session.on.place = (big, small, secs) => words.showPlace(big, small, secs);
+  session.on.tip = (text) => words.showTip(busy ? '' : text);
+  session.on.arrive = (name, next) => {
+    words.showPlace(name, next ? 'Next: ' + next : 'The next streets are on their way', 999);
+    setTimeout(() => words.offer(next ? 'Keep going' : 'Walk this street again', () => crossTo(() => session.nextLeg())), 4200);
+  };
+  /* from one street to the next: a squall blows in, the street changes behind it, and it clears on the new one */
+  function crossTo(change) {
+    busy = true; veilTo = 1; veilRate = 0.9; words.showPlace('');
+    const wait = () => { if (veil < 0.985) return requestAnimationFrame(wait); change(); street.setGame(session.game); opening(); veilTo = 0; veilRate = 0.5; busy = false; };
+    wait();
+  }
+  function opening() { const G = session.game, leg = G.path.leg; if (G.cat.s < 3) words.showPlace(leg.stops[0].name, leg.title, 6); }
+
+  const dash = window.__dash = { session, stage, post, street, mitzy, governor, tiers: TIERS };
+  let last = 0, clock = 0;
+  function frame(ms) {
+    const t = ms / 1000, dt = Math.min(0.05, Math.max(0.001, t - last || 0.016)); last = t; clock += dt;
+    const G = session.game, cam = session.step(dt, camera.aspect), K = G.sky, C = G.cat;
+    setAtmosphere(K, G.t, clock); stage.aim(cam, tier.far);
+    dome.position.copy(camera.position); dome.scale.setScalar(tier.far * 0.9); dome.updateMatrixWorld();
+    street.update(G, t, 6);
+    if (shells < tier.shells && governor.fps > 50) shells++; else if (shells > tier.shells) shells--;        // her coat thickens a layer at a time
+    mitzy.update(C, G.lid, shells); snow.update(G, cam, K, tier.flakes); if (DBG.has('nosnow')) snow.sprite.visible = false;
+    stage.follow([C.pos[0] + (cam.h ? cam.h[0] * 6 : 0), 0, C.pos[2] + (cam.h ? cam.h[1] * 6 : 0)]);
+    veil += (veilTo - veil) * Math.min(1, dt * veilRate * 3) + Math.sign(veilTo - veil) * dt * veilRate * 0.25; veil = Math.max(0, Math.min(1, veil));
+    post.u.veil.value = veil; post.u.veilWarm.value = K.sunny * 0.6;
+    const fd = Math.hypot(cam.eye[0] - C.pos[0], cam.eye[1] - C.pos[1], cam.eye[2] - C.pos[2]);
+    post.update(dt, clock, fd, camera.aspect); if (DBG.has('nopost')) renderer.render(scene, camera); else post.render();
+    if (dash.detail) dash.detail.frame(dt, tier, camera);
+    words.frame(dt); governor.frame(dt);
+    if (governor.fps) words.version('next 1 · ' + (stage.isWebGPU ? 'webgpu' : 'webgl2') + ' · ' + tier.name + ' · ' + Math.round(governor.fps));
+  }
+
+  // one frame behind the snow, so every shader is built before the curtain lifts
+  session.step(0.016, camera.aspect); frame(performance.now());
+  renderer.setAnimationLoop(frame);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (window.__veil) window.__veil.lift(); opening(); post.setTier(tier);
+    console.log('[dash] walking after ' + Math.round(performance.now() - t0) + ' ms on ' + (stage.isWebGPU ? 'WebGPU' : 'WebGL2') + ', tier ' + tier.name);
+    later();
+  }));
+}
+
+/* after she is walking */
+function later() {
+  const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 1200 }) : (f) => setTimeout(f, 200);
+  idle(() => {
+    import('./assets/progressive.js').then((m) => m.startStreaming(window.__dash)).catch((e) => console.warn('[dash] detail stream off:', e));
+    if ('serviceWorker' in navigator && location.protocol === 'https:' && !/[?&]nosw/.test(location.search)) navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js').catch(() => { });
+  });
+}
+
+boot().catch((e) => { console.error(e); const p = document.querySelector('#title p'); if (p) p.textContent = 'This browser could not start the walk'; });
