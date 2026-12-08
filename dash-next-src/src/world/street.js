@@ -5,7 +5,7 @@ import * as THREE from 'three/webgpu';
 import { Street, FLOOR, CH } from '../game/engine.js';
 import { toGeometry, place } from './geo.js';
 import { paintSigns } from './signs.js';
-import { makeWorldMaterial, makeDecalMaterial, makeSunPatchMaterial } from './materials.js';
+import { makeWorldMaterial, makeDecalMaterial, makeSunPatchMaterial, makeGlowMaterial } from './materials.js';
 
 const WHITE = new THREE.Color(1, 1, 1);
 
@@ -13,7 +13,7 @@ export class StreetView {
   constructor(scene) {
     this.scene = scene; this.group = new THREE.Group(); scene.add(this.group);
     this.sheet = new THREE.CanvasTexture(document.createElement('canvas')); this.sheet.flipY = false; this.sheet.colorSpace = THREE.SRGBColorSpace; this.sheet.generateMipmaps = true; this.sheet.minFilter = THREE.LinearMipmapLinearFilter; this.sheet.anisotropy = 4;
-    this.mat = makeWorldMaterial(this.sheet); this.decal = makeDecalMaterial(); this.sunMat = makeSunPatchMaterial();
+    this.mat = makeWorldMaterial(this.sheet); this.decal = makeDecalMaterial(); this.sunMat = makeSunPatchMaterial(); this.glowMat = makeGlowMaterial();
     this.chunks = new Map(); this.street = null; this.pending = [];
     // the small moving things, as shapes ready to be placed
     const P = Street.props(); this.geo = {}; for (const k of Object.keys(P)) this.geo[k] = toGeometry(P[k]);
@@ -60,7 +60,7 @@ export class StreetView {
   /* one of a kind of thing, placed for this frame */
   put(kind, x, y, z, yaw, roll, sc, tint, mat, alpha) {
     const list = this.pool[kind] || (this.pool[kind] = []), n = this.used[kind] || 0; let m = list[n];
-    if (!m) { const decal = mat === this.decal || mat === this.sunMat; m = this.mesh(this.geo[kind], mat || this.mat, !decal, !decal); if (decal) m.renderOrder = 2; m.frustumCulled = false; list.push(m); this.group.add(m); }
+    if (!m) { const decal = mat === this.decal || mat === this.sunMat || mat === this.glowMat; m = this.mesh(this.geo[kind], mat || this.mat, !decal, !decal); if (decal) m.renderOrder = 2; m.frustumCulled = false; list.push(m); this.group.add(m); }
     this.used[kind] = n + 1; m.visible = true; place(m.matrix, x, y, z, yaw, roll, sc); m.matrixWorldNeedsUpdate = true;
     m.userData.tint = tint || WHITE; m.userData.alpha = alpha === undefined ? 1 : alpha; return m;
   }
@@ -88,6 +88,12 @@ export class StreetView {
       const fl = b.flap && b.y > 0.01, yaw = fl ? fy : b.yaw, y = FLOOR + b.y + (fl ? 0 : Math.max(0, Math.sin(b.peck * 2.6 + b.i)) * 0.025); self.put('pigeon', b.x, y, b.z, yaw, fl ? 0 : Math.sin(b.peck * 1.3 + b.i) * 0.08, 1.4);
       if (fl) { const w = 0.9 * Math.sin(t * 34 + b.i * 1.7); self.put('pwing', b.x, y + 0.24, b.z, yaw, w, 1.4); self.put('pwing', b.x, y + 0.24, b.z, yaw + Math.PI, w, 1.4); } }); }
     const TR = G.train; if (TR && TR.on && G.trainAt) { const ta = G.trainAt, ty = Math.atan2(ta.tz, -ta.tx); for (let ci = 0; ci < 4; ci++) { const u = TR.pos - ci * 6.15; if (u < -75 || u > 75) continue; this.put('train', ta.x + ta.tz * u, FLOOR - 2.95 + 0.01 * Math.sin(t * 23 + ci), ta.z - ta.tx * u, ty); } }
+    // trouble and rides: the kids who chase her, giant snowballs and the lumps they burst into, the pickup and the bus
+    const CHS = G.chase; if (CHS) CHS.kids.forEach(function (k) { const wad = Math.sin(k.walk * 9 + k.i) * 0.09 * Math.min(1, k.v / 2), y = FLOOR + Math.abs(Math.sin(k.walk * 9 + k.i)) * 0.05 * Math.min(1, k.v / 2) - 0.2 * (k.crouch || 0); self.put('kid', k.x, y, k.z, k.yaw, wad, 1, tintOf(k.tint)); });
+    (G.balls || []).forEach(function (b) { const a = path.at(b.s); self.put('snowball', b.x, FLOOR + b.r * 0.96, b.z, Math.atan2(a.tx, a.tz), -b.dir * b.a, b.held ? Math.min(0.62, b.r * 0.8) : b.r); });
+    (G.puffs || []).forEach(function (q) { const k = 1 - q.t / q.T; if (k > 0.02) self.put('snowball', q.x, q.y, q.z, q.t * 3, q.t * 2, q.r * k); });
+    const CR = G.car; if (CR) { this.put(CR.kind, CR.x, FLOOR + 0.012 * Math.sin(t * 27) * Math.min(1, CR.v), CR.z, CR.yaw);
+      if (CR.phase === 'wait') { const sp = G.seat(CR), pul = 0.5 + 0.5 * Math.sin(t * 5); this.put('glow', sp[0], sp[1] + 0.02, sp[2], CR.yaw, 0, 1.2 + 0.35 * pul, WHITE, this.glowMat, 0.55 + 0.4 * pul); } }   // where she hops on
     // marks on the snow
     G.prints.forEach(function (pr) { const a = Math.max(0, 1 - (G.t - pr.t) / 16) * 0.55; if (a < 0.02) return; self.put('paw', pr.x, FLOOR + 0.006, pr.z, pr.yaw, 0, 1.25, PRINT, self.decal, a); });
     if (G.hintW > 0.01) G.hints().forEach(function (q, i) { const a = G.hintW * (0.45 + 0.45 * Math.sin(t * 3.2 - i * 0.75)); if (a < 0.02) return; self.put('paw', q[0], FLOOR + 0.007, q[1], q[2], 0, 2.3, HINT, self.decal, Math.min(1, a)); });

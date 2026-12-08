@@ -9,7 +9,7 @@ const now = () => performance.now() / 1000;
 export class Session {
   constructor(meta, canvas, camera) {
     this.rig = new Rig(meta.rig); this.canvas = canvas; this.camera = camera; this.touches = {}; this.order = []; this.down = false; this.gest = { flick: null, tapCat: false };
-    this.firstTouch = false; this.saveT = 0; this.seen = {}; this.lesson = null; this.on = { place() { }, tip() { }, arrive() { } };
+    this.firstTouch = false; this.saveT = 0; this.seen = {}; this.lesson = null; this.slowT = 0; this.tsK = 1; this.ghost = null; this.on = { place() { }, tip() { }, arrive() { } };
     try { this.taught = JSON.parse(localStorage.getItem(TAUGHT) || '{}') || {}; } catch (e) { this.taught = {}; }
     const sv = this.load(); this.newGame(sv, this.legOf(sv));
     addEventListener('pagehide', () => this.save()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.save(); });
@@ -50,8 +50,12 @@ export class Session {
       const p = this.touches[this.order[this.order.length - 1]], unit = Math.min(innerWidth, innerHeight);
       if (!p.quick && now() - p.t0 > 0.13) { f = G.steer(p, this.floorAt(p.x / innerWidth, p.y / innerHeight), unit); const cq = this.project([G.cat.pos[0], G.cat.pos[1] + 0.3, G.cat.pos[2]]); if (cq) reach = Math.hypot((cq[0] - p.x / innerWidth) * innerWidth, (cq[1] - p.y / innerHeight) * innerHeight) / unit; }
     }
-    G.step(dt, { finger: f, reach, down: this.down, flick: gest.flick, tapCat: gest.tapCat }); this.down = false; gest.flick = null; gest.tapCat = false;
-    const cam = G.camera(dt, aspect); this.aimed = true;
+    if (this.slowT > 0) this.slowT -= dt; this.tsK += ((this.slowT > 0 ? 0.3 : 1) - this.tsK) * Math.min(1, dt * 7); const gdt = dt * this.tsK;   // a lesson slows time for a moment
+    G.step(gdt, { finger: f, reach, down: this.down, flick: gest.flick, tapCat: gest.tapCat }); this.down = false; gest.flick = null; gest.tapCat = false;
+    const cam = G.camera(gdt, aspect); this.aimed = true;
+    // the first time something new happens: time slows, a line says what to do, and a ghost finger shows it
+    if (G.cue) { const cu = G.cue; G.cue = null; if (!this.taught[cu.key] && !this.lesson) { this.teach(cu.key, cu.text); this.slowT = 1.5; this.ghost = { kind: cu.ghost, left: 3.2 }; } }
+    if (this.ghost) { this.ghost.left -= dt; if (this.ghost.left <= 0) this.ghost = null; }
     const C = G.cat, st = G.state, leg = G.path.leg;
     leg.stops.forEach((sp) => { if (!this.seen[sp.name] && sp.m > 0 && sp.m < leg.metres && C.s >= G.path.sAt(sp.m) - 1.5) { this.seen[sp.name] = 1; this.on.place(sp.name, '', 4); } });
     if (st === 'arrive' && G.sat && !this.seen.__end) { this.seen.__end = 1; this.save(); this.on.arrive(leg.end.name, this.hasNext ? leg.end.next : null); }

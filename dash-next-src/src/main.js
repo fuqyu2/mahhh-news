@@ -48,7 +48,7 @@ async function boot() {
   }
   function opening() { const G = session.game, leg = G.path.leg; if (G.cat.s < 3) words.showPlace(leg.stops[0].name, leg.title, 6); }
 
-  const dash = window.__dash = { session, stage, post, street, mitzy, governor, tiers: TIERS };
+  const dash = window.__dash = { session, stage, post, street, mitzy, governor, tiers: TIERS, crossTo };
   let last = 0, clock = 0;
   function frame(ms) {
     const t = ms / 1000, dt = Math.min(0.05, Math.max(0.001, t - last || 0.016)); last = t; clock += dt;
@@ -64,6 +64,7 @@ async function boot() {
     const fd = Math.hypot(cam.eye[0] - C.pos[0], cam.eye[1] - C.pos[1], cam.eye[2] - C.pos[2]);
     post.update(dt, clock, fd, camera.aspect); if (DBG.has('nopost')) renderer.render(scene, camera); else post.render();
     if (dash.detail) dash.detail.frame(dt, tier, camera);
+    if (busy) words.hush(); else { words.bubbles(G, (p) => session.project(p)); words.ghost(session.ghost, session.ghost && session.project([C.pos[0], C.pos[1] + 0.3, C.pos[2]])); }
     words.frame(dt); governor.frame(dt);
     if (governor.fps) words.version('next 1 · ' + (stage.isWebGPU ? 'webgpu' : 'webgl2') + ' · ' + tier.name + ' · ' + Math.round(governor.fps));
   }
@@ -83,7 +84,10 @@ function later() {
   const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 1200 }) : (f) => setTimeout(f, 200);
   idle(() => {
     import('./assets/progressive.js').then((m) => m.startStreaming(window.__dash)).catch((e) => console.warn('[dash] detail stream off:', e));
-    if ('serviceWorker' in navigator && location.protocol === 'https:' && !/[?&]nosw/.test(location.search)) navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js').catch(() => { });
+    if ('serviceWorker' in navigator && location.protocol === 'https:' && !/[?&]nosw/.test(location.search)) navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js').then(() => navigator.serviceWorker.ready).then((reg) => {
+      const warm = [location.pathname].concat(performance.getEntriesByType('resource').map((r) => r.name).filter((u) => u.startsWith(location.origin + location.pathname.replace(/[^/]*$/, ''))));
+      if (reg.active) reg.active.postMessage({ warm: [...new Set(warm)] });
+    }).catch(() => { });
   });
 }
 

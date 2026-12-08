@@ -63,3 +63,12 @@ export function makeSunPatchMaterial() {
   m.fog = false;
   return m;
 }
+
+/* the glow where she can hop onto a ride: light, added to what is under it, bright enough to bloom */
+export function makeGlowMaterial() {
+  const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  const vc = attribute('acol', 'vec3'), a = userData('alpha', 'float');
+  m.colorNode = vec4(pow(vc, vec3(2.2)).mul(vec3(1.0, 0.78, 0.36)).mul(a).mul(3.2), 1);
+  m.fog = false;
+  return m;
+}
