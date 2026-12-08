@@ -5,7 +5,7 @@
    Nothing here draws; view.js does that. The same file runs in the motion check (tools/audit.js). */
 (function(root){
 var CJS=typeof module!=='undefined'&&module.exports;
-var Cat=CJS?require('../chase/cat.js'):root.Cat, Route=CJS?require('./route.js'):root.Route, Poses=CJS?require('../fur/poses.js'):root.Poses, Sky=CJS?require('./sky.js'):root.Sky, Rig=CJS?require('../fur/rig.js'):root.Rig;
+var Trouble=CJS?require('./trouble.js'):root.DashTrouble, Cat=CJS?require('../chase/cat.js'):root.Cat, Route=CJS?require('./route.js'):root.Route, Poses=CJS?require('../fur/poses.js'):root.Poses, Sky=CJS?require('./sky.js'):root.Sky, Rig=CJS?require('../fur/rig.js'):root.Rig;
 var PP=Poses.P, PI=Math.PI, TAU=2*PI, FLOOR=Cat.FLOOR, HALF=Route.HALF, BACK=0.42, FRONT=0.60, BODY_R=0.25, LIM=HALF-BODY_R-0.12, HOPH=0.24, RUN=5.6, WALK=2.8, FLIPV=6.4, HOPV=4.6;
 function clamp(x,a,b){ return x<a?a:x>b?b:x; }
 function lerp(a,b,t){ return a+(b-a)*t; }
@@ -18,7 +18,8 @@ function Mitzy(rig,o){ Cat.call(this,rig,o); this.napW=o.nap?1:0; this.napT=this
 Mitzy.prototype=Object.create(Cat.prototype);
 /* her whole body turned about her middle, for the backflip: nose up and over, eased in and out so nothing snaps */
 Mitzy.prototype.place=function(){ var rig=this.rig, P=this.pose(), F=this.flip, place={pos:this.pos,yaw:this.yaw};
-  if(F){ var u=clamp(F.t/F.T,0,1), a=-TAU*sstep(0.06,0.94,u); if(Math.abs(a)>1e-4&&Math.abs(a+TAU)>1e-4){ place.tilt=Rig.q.axis([1,0,0],a); place.pivot=[0,0.32,0]; } }
+  var SP=this.spin; if(SP){ if(Math.abs(SP.a)>1e-4){ place.tilt=Rig.q.axis(SP.axis,SP.a); place.pivot=SP.pivot||[0,0.32,0]; } }   // tumbles, rolls and shakes from trouble.js
+  else if(F){ var u=clamp(F.t/F.T,0,1), a=-TAU*sstep(0.06,0.94,u); if(Math.abs(a)>1e-4&&Math.abs(a+TAU)>1e-4){ place.tilt=Rig.q.axis([1,0,0],a); place.pivot=[0,0.32,0]; } }
   rig.update(P,place); this.rows.set(rig.rows); this.headM=rig.mat4('head'); this.headP=rig.gp[rig.I.head].slice(); this.headC=rig.carry('head',[0,0.78,0.70]); };
 Mitzy.prototype.pose=function(){ var P=Cat.prototype.pose.call(this); if(this.napW>0.002){ P=this.rig.blend(P,this.rig.solve(PP.sleep({})),sstep(0,1,this.napW)); this.P=P; } return P; };
 
@@ -40,6 +41,7 @@ function Dash(rig,save,which){ save=save||{}; which=which||0; var leg=Route.LEGS
   this.poses=[]; (leg.stops||[]).forEach(function(st){ if(st.m<=0||st.m>=leg.metres-5||/(Street|Road|Lane|St|Rd|Ln)$/.test(st.name)) return; var ps=path.sAt(st.m), side=1, best=1e9; (leg.marks||[]).forEach(function(mk){ var e=Math.abs(mk.m-st.m); if(e<best&&e<60){ best=e; side=mk.side==='R'?-1:1; } }); self.poses.push({s:ps+1.5,name:st.name,side:side,done:ps+1.5<s+2}); });
   this.poseT=0; this.posing=null; this.poseW=0; this.zoneW=0; this.glance=0; this.glanceAt=9+hash(which+1)*6; this.runW=0; this.cap=WALK; this.dodge=null; this.skyOff=hash(which*7.3+0.5)*Sky.LOOP; this.sky=Sky.at(which,s/L,0,this.skyOff); this.flips=0;
   this.hx=p.tx; this.hz=p.tz; this.focus=[xz[0]+p.tx*2.4,FLOOR+0.45,xz[1]+p.tz*2.4]; this.wide=1; this.closeW=0; this.cam={eye:[0,6,10],target:[0,0,0],zoom:3,near:1,far:160};
+  this.setupTrouble();
   this.world={collide:function(x,z,r,h,cat){ return self.collide(x,z,r,h,cat); }}; this.moveGeese(0.016); this.cat.place(); this.camera(0.016,0.75); this.wide=1; }
 /* The camera swings round when she turns back. A finger held still keeps her going the way she was going, not the way the swung screen now points;
    moving the finger a good way (unit = the short side of the screen, in the same units as touch.x and touch.y) takes the new view. */
@@ -66,9 +68,10 @@ Dash.prototype.moveGeese=function(dt,wants){ var G=this.geese, C=this.cat, path=
     var near=Math.hypot(C.pos[0]-g.x,C.pos[2]-g.z); g.block=(wants&&near<1.0&&C.vg<0.5&&!C.air)?g.block+dt:Math.max(0,g.block-dt*2); if(g.block>0.8){ if(G.kind==='geese') g.up=2.2; g.block=0; g.honk=0.6; }
     if(near<0.85&&g.honk<=-1.5) g.honk=0.6; g.honk-=dt; if(g.up>0) g.up-=dt; ease(g,'y',g.up>0?1.75:0,g.up>0?6:3.5,dt); if(g.y<0.001) g.y=Math.max(0,g.y); }); };
 /* the town plow: comes down Abbot Street toward her on its own side, and stops for her if she is in front of it */
+/* the plow does not stop for her any more (a hit is in trouble.js); the fire truck still does */
 Dash.prototype.movePlow=function(dt){ var C=this.cat, path=this.path, P=this.plow;
   var V=this.vehicle; if(!V) return; if(!P){ if(!this.plowSeen&&this.state==='play'&&C.s>path.sAt(V.from)&&C.s<path.sAt(V.to)){ this.plowSeen=true; this.plow={kind:V.kind,s:Math.min(C.s+40,this.L+4),d:1.75,v:1.6,x:0,z:0,yaw:0}; } P=this.plow; if(!P) return; }
-  var ahead=P.s-C.s, stop=ahead>0&&ahead<6.6&&C.d>-0.2; ease(P,'v',stop?0:1.6,2.5,dt); P.v=Math.max(0,P.v); P.s-=P.v*dt; var p=path.at(P.s), xz=path.xz(P.s,P.d); P.x=xz[0]; P.z=xz[1]; P.yaw=Math.atan2(-p.tx,-p.tz); P.waiting=stop;
+  var plow=P.kind==='plow', ahead=P.s-C.s, stop=!plow&&ahead>0&&ahead<6.6&&C.d>-0.2; ease(P,'v',stop?0:plow?2.6:1.6,2.5,dt); P.v=Math.max(0,P.v); P.s-=P.v*dt; var p=path.at(P.s), xz=path.xz(P.s,P.d); P.x=xz[0]; P.z=xz[1]; P.yaw=Math.atan2(-p.tx,-p.tz); P.waiting=stop;
   if(P.s<C.s-22||P.s<path.sAt(V.from)-7) this.plow=null; };
 /* inp: {finger:[x,z] on the ground or null, down: true on the frame a finger lands} */
 Dash.prototype.step=function(dt,inp){ inp=inp||{}; this.t+=dt; var C=this.cat, path=this.path, L=this.L, self=this, B=this.box, finger=inp.finger||null, cam=this.cam; this.finger=null;
@@ -79,7 +82,7 @@ Dash.prototype.step=function(dt,inp){ inp=inp||{}; this.t+=dt; var C=this.cat, p
     if(finger&&awake){ var f=path.locate(finger[0],finger[1],C.s,30), to=path.xz(clamp(f.s,-1.2,L+0.6),clamp(f.d,-3.0,3.0)), dist=Math.hypot(to[0]-C.pos[0],to[1]-C.pos[2]); w.to=to; var far=inp.reach!=null?Math.min(sstep(0.05,0.34,inp.reach),sstep(0.3,2.4,dist)):sstep(0.5,7.5,dist); w.speed=Math.min(lerp(1.15,RUN,far),this.cap);   // reach: how far the finger is from her on the screen, a share of its short side, so a finger far below her counts as much as one far up the road
     this.finger=to; this.fs=f.s; this.fd=f.d; this.idle=0; }
     else this.idle+=dt;
-    var PL=this.plow; if(w.to&&PL&&PL.s-C.s>-2.8&&PL.s-C.s<7.5&&this.fs>C.s+0.5&&(C.d>-1.3||this.fd>-1.3)){ w.to=path.xz(Math.min(Math.max(this.fs,C.s+1.5),C.s+2.6),-1.9); w.speed=Math.max(w.speed,2.0); }   // the plow is in the way: she walks round it on the open side
+    var PL=this.plow; if(w.to&&PL&&PL.kind!=='plow'&&PL.s-C.s>-2.8&&PL.s-C.s<7.5&&this.fs>C.s+0.5&&(C.d>-1.3||this.fd>-1.3)){ w.to=path.xz(Math.min(Math.max(this.fs,C.s+1.5),C.s+2.6),-1.9); w.speed=Math.max(w.speed,2.0); }   // the plow is in the way: she walks round it on the open side
     // the gestures: tap her for a backflip, flick up to jump, flick sideways to dodge
     if(awake&&inp.tapCat&&!C.air&&!C.leap){ if(C.jump(FLIPV,0)){ C.flip={t:0,T:2*FLIPV/Cat.GRAV}; this.flips++; } }
     else if(awake&&inp.flick==='up'&&!C.air&&!C.leap) C.jump(HOPV,Math.max(1.4,C.v));
@@ -105,16 +108,18 @@ Dash.prototype.step=function(dt,inp){ inp=inp||{}; this.t+=dt; var C=this.cat, p
   if(this.state==='pose'){ this.poseT+=dt; this.idle=0; var pe=this.poseEye(); w={to:null,sit:true,face:Math.atan2(pe[0]-C.pos[0],pe[2]-C.pos[2]),look:[pe[0],pe[1]-0.6,pe[2]]}; if(this.poseT>3.6||(inp.down&&this.poseT>1.2)){ this.state='play'; this.posing=null; } }
   if(this.state==='watch'){ var TT=this.train, ta=this.trainAt, tp=[ta.x+ta.tz*TT.pos,FLOOR-1.6,ta.z-ta.tx*TT.pos]; w={to:null,sit:true,face:Math.atan2(tp[0]-C.pos[0],tp[2]-C.pos[2]),look:tp}; this.idle=0; if(TT.pos>14||!TT.on){ TT.seen=true; this.state='play'; } }
   if(this.state==='arrive'){ this.arriveT+=dt; this.idle=0; var spot=path.xz(L-1.3,this.leg.finish==='mcd'?-2.6:-0.9); if(!this.sat&&Math.hypot(spot[0]-C.pos[0],spot[1]-C.pos[2])>0.3&&this.arriveT<5){ w.to=spot; w.speed=1.5; } else { this.sat=true; w={to:null,sit:true,face:Math.atan2(-this.hx,-this.hz),look:cam.eye}; this.done=true; } }
+  w=this.troubleStep(dt,inp,w);   // the plow, snowballs, the kids and the rides (trouble.js)
   // what she looks at: a goose in her way, the plow, the road ahead; the person holding the iPad when she has nothing to do
   var G=this.geese, P=this.plow, near=null, nd=3.6; G.list.forEach(function(g){ var e=Math.hypot(g.x-C.pos[0],g.z-C.pos[2]); if(e<nd){ nd=e; near=g; } });
   var PG=this.pigeons, pn=null; if(PG&&!PG.gone) PG.list.forEach(function(b){ var e=Math.hypot(b.x-C.pos[0],b.z-C.pos[2]); if(e<5&&(!pn||e<pn[0])) pn=[e,b]; });
   if(!w.look){ if(near) w.look=[near.x,FLOOR+0.9+near.y,near.z]; else if(pn) w.look=[pn[1].x,FLOOR+0.15+pn[1].y,pn[1].z]; else if(P&&Math.abs(P.s-C.s)<10) w.look=[P.x,FLOOR+1.2,P.z]; else if(w.to){ var a=path.at(C.s+5); w.look=[a.x,FLOOR+0.55,a.z]; } else if(this.idle>1.5) w.look=cam.eye; }
-  C.lookMax=this.glance>0?100:75; ease(this,'cap',this.inZone(C.s)?WALK:RUN,1.6,dt);
+  C.lookMax=this.glance>0?100:75; ease(this,'cap',this.inZone(C.s)&&!this.chasing?WALK:RUN,1.6,dt);
   // she hops a plow ridge by herself
   if(!C.air&&!C.leap&&awake){ var vs=C.v*(Math.sin(C.yaw)*here.tx+Math.cos(C.yaw)*here.tz); this.ridges.forEach(function(rs){ var e=(rs-C.s)*(vs>0?1:-1); if(Math.abs(vs)>0.55&&e>0&&e<1.0+0.12*Math.abs(vs)) C.jump(4.3,2.6); }); }
   var px=C.pos[0], pz=C.pos[2]; C.step(dt,w,this.world);
   if(this.dodge){ var DG=this.dodge; DG.t+=dt; var du=clamp(DG.t/DG.T,0,1), dl=path.locate(C.pos[0],C.pos[2],C.s), da=path.at(dl.s), dd=lerp(DG.from,DG.to,sstep(0,1,du))-dl.d; C.pos[0]+=da.tz*dd; C.pos[2]-=da.tx*dd; if(du>=1) this.dodge=null; }
   if(C.flip){ C.flip.t+=dt; if(!C.air&&C.flip.t>0.1) C.flip=null; }
+  this.troubleAfter(dt);
   var loc=path.locate(C.pos[0],C.pos[2],C.s); C.s=loc.s; C.d=loc.d; this.best=Math.max(this.best,C.s);
   // nobody gets stuck: pressed against a ridge and still wanting to go, she hops it
   var nearRidge=this.ridges.some(function(rs){ return Math.abs(rs-C.s)<1.1; }); C.stuck=(w.to&&!C.air&&C.v>0.6&&C.vg<0.5*C.v&&nearRidge)?(C.stuck||0)+dt:0; if(C.stuck>0.3){ C.stuck=0; C.jump(4.3,2.6); }
@@ -122,7 +127,7 @@ Dash.prototype.step=function(dt,inp){ inp=inp||{}; this.t+=dt; var C=this.cat, p
   // what is solid this moment
   var S=this.solids=[]; G.list.forEach(function(g){ if(g.y<0.55) S.push({x:g.x,z:g.z,r:G.kind==='kids'?0.3:0.36,top:0.9}); });
   if(P){ var pt=path.at(P.s), bx=-pt.tz, bz=pt.tx; [-0.9,0.9,2.35].forEach(function(lz){ S.push({x:P.x-pt.tx*lz,z:P.z-pt.tz*lz,r:1.35,top:9,bx:bx,bz:bz}); }); }
-  if(this.state!=='box'&&B.kind==='box') S.push({x:B.x,z:B.z,r:0.62,top:0.5});
+  if(this.state!=='box'&&B.kind==='box') S.push({x:B.x,z:B.z,r:0.62,top:0.5}); this.troubleSolids(S);
   // her prints in the snow
   if(!C.air&&!C.leap){ this.walked+=Math.hypot(C.pos[0]-px,C.pos[2]-pz); if(this.walked>0.34){ this.walked=0; this.side=-this.side; var cy=Math.cos(C.yaw), sy=Math.sin(C.yaw); this.prints.push({x:C.pos[0]+cy*0.1*this.side-sy*0.25,z:C.pos[2]-sy*0.1*this.side-cy*0.25,yaw:C.yaw,t:this.t}); if(this.prints.length>44) this.prints.shift(); } }
   ease(this,'hintW',this.state==='play'&&this.idle>8?1:0,2.5,dt); this.hintW=clamp(this.hintW,0,1);
@@ -143,7 +148,7 @@ Dash.prototype.moveTrain=function(dt){ var TR=this.train, C=this.cat; if(!TR) re
 Dash.prototype.hop=function(to,T,keep,phase){ var C=this.cat, y=C.yaw; C.free=true; if(C.leapTo(to,T,keep)){ C.yaw=y; this.box.phase=phase; this.box.t=0; } };
 /* the paw prints that show the way: [x,z,yaw] */
 Dash.prototype.hints=function(){ var out=[], C=this.cat, path=this.path; for(var i=0;i<8;i++){ var s=C.s+1.3+i*0.72, d=C.d*Math.max(0,1-i/5)+(i%2?0.11:-0.11), p=path.at(s), xz=path.xz(s,d); out.push([xz[0],xz[1],Math.atan2(p.tx,p.tz)]); } return out; };
-Dash.prototype.snapshot=function(){ var C=this.cat; return {v:2,leg:this.which+1,s:Math.round(C.s*100)/100,d:Math.round(C.d*100)/100,best:Math.round(this.best*100)/100,box:this.box.done,done:this.done,L:this.L}; };
+Dash.prototype.snapshot=function(){ var C=this.cat; return {v:2,leg:this.which+1,s:Math.round(C.s*100)/100,d:Math.round(clamp(C.d,-HALF+0.6,HALF-0.6)*100)/100,best:Math.round(this.best*100)/100,box:this.box.done,done:this.done,L:this.L}; };
 /* the camera rides behind and above her, low enough to see the road ahead to the horizon, and turns with the road, so up the screen is always the way home.
    It pulls back when she runs, comes in where there is something to see, and swings round to her face when she poses. */
 Dash.prototype.camera=function(dt,asp){ var C=this.cat, path=this.path, land=asp>1, a0=path.at(C.s), vs=C.air?0:C.v*(Math.sin(C.yaw)*a0.tx+Math.cos(C.yaw)*a0.tz);
@@ -151,8 +156,8 @@ Dash.prototype.camera=function(dt,asp){ var C=this.cat, path=this.path, land=asp
   if(this.dir===undefined){ this.dir=1; this.backT=0; } if(this.state==='play'){ if(vs<-0.8) this.backT=Math.min(0.5,this.backT+dt); else if(vs>0.8) this.backT=Math.max(0,this.backT-dt); if(this.dir>0&&this.backT>=0.4) this.dir=-1; else if(this.dir<0&&this.backT<=0.1) this.dir=1; }
   var p=path.at(C.s+5*this.dir), want=Math.atan2(this.dir*p.tx,this.dir*p.tz); if(this.cy===undefined){ this.cy=want; this.cyV=0; } ease(this,'cy',this.cy+wrapA(want-this.cy),2.4,dt); var hx=Math.sin(this.cy), hz=Math.cos(this.cy); this.hx=hx; this.hz=hz;
   ease(this,'runW',sstep(2.6,4.0,C.v),1.2,dt); ease(this,'zoneW',this.inZone(C.s)?1:0,0.9,dt); var rw=clamp(this.runW,0,1), zw=clamp(this.zoneW,0,1);
-  var ahead=(land?3.4:4.6)+1.6*rw-0.8*zw, ft=[C.pos[0]+hx*ahead,FLOOR+0.45,C.pos[2]+hz*ahead], a=Math.min(1,dt*3.2); for(var i=0;i<3;i++) this.focus[i]+=(ft[i]-this.focus[i])*a;
-  ease(this,'wide',this.state==='nap'?1:0,1.1,dt); var wd=clamp(this.wide,0,1.2), el=(land?0.34:0.40)+0.16*wd+0.05*zw, dd=10.5+3.5*wd+2.5*rw-1.6*zw, half=Math.max(4.9,5.3/asp)*(1+0.2*wd+0.12*rw-0.10*zw);
+  var ahead=(land?3.4:4.6)+1.6*rw-0.8*zw+2.2*clamp(this.rideC||0,0,1), ft=[C.pos[0]+hx*ahead,FLOOR+0.45,C.pos[2]+hz*ahead], a=Math.min(1,dt*3.2); for(var i=0;i<3;i++) this.focus[i]+=(ft[i]-this.focus[i])*a;
+  ease(this,'wide',this.state==='nap'?1:0,1.1,dt); ease(this,'rideC',this.state==='ride'&&this.car&&this.car.on?1:0,1.1,dt); var rc=clamp(this.rideC,0,1); var wd=clamp(this.wide,0,1.2), el=(land?0.34:0.40)+0.16*wd+0.05*zw+0.16*rc, dd=10.5+3.5*wd+2.5*rw-1.6*zw+4.0*rc, half=Math.max(4.9,5.3/asp)*(1+0.2*wd+0.12*rw-0.10*zw);
   var eyeG=[this.focus[0]-hx*dd*Math.cos(el),this.focus[1]+dd*Math.sin(el),this.focus[2]-hz*dd*Math.cos(el)];
   var close=(this.state==='arrive'&&this.sat)||(this.state==='box'&&this.box.phase==='in'&&this.box.t>0.5)||(this.state==='sun'&&this.box.phase==='in'&&this.box.t>1)?1:0; ease(this,'closeW',close,1.4,dt); var e=sstep(0,1,clamp(this.closeW,0,1));
   var tC=[C.pos[0],C.pos[1]+0.5,C.pos[2]], eyeC=[tC[0]-hx*4.4,tC[1]+2.7,tC[2]-hz*4.4], hC=Math.max(1.5,1.25/asp);
@@ -160,8 +165,10 @@ Dash.prototype.camera=function(dt,asp){ var C=this.cat, path=this.path, land=asp
   ease(this,'poseW',this.state==='pose'&&this.poseT>0.25?1:0,1.6,dt); var pw=sstep(0,1,clamp(this.poseW,0,1));
   if(pw>0.001){ var pe=this.poseEye(), ps=this.posing||this.lastPose||{side:1}, pa=path.at(C.s), pt=[C.pos[0]+pa.tz*ps.side*0.9,FLOOR+0.55,C.pos[2]-pa.tx*ps.side*0.9]; if(this.posing) this.lastPose=this.posing;
     for(i=0;i<3;i++){ eye[i]=lerp(eye[i],pe[i],pw); tg[i]=lerp(tg[i],pt[i],pw); } hh=lerp(hh,Math.max(2.2,2.0/asp),pw); }
+  if(this.shake>0.001){ var sk=this.shake*this.shake, tt=this.t; eye[0]+=sk*0.09*Math.sin(tt*43); eye[1]+=sk*0.07*Math.sin(tt*37+1.3); eye[2]+=sk*0.09*Math.sin(tt*51+2.1); }
   this.cam={eye:eye,target:tg,near:0.6,far:160,h:[hx,hz]};
   var dc=Math.hypot(eye[0]-tg[0],eye[1]-tg[1],eye[2]-tg[2]); this.cam.zoom=dc/hh; return this.cam; };
 Dash.FLOOR=FLOOR;
+Trouble(Dash,{clamp:clamp,lerp:lerp,sstep:sstep,wrapA:wrapA,ease:ease,hash:hash,FLOOR:FLOOR,HALF:HALF});
 if(CJS) module.exports=Dash; else root.Dash=Dash;
 })(this);

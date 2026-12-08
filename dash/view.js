@@ -96,19 +96,26 @@ View.prototype.draw=function(G,width,height,t,shells){ var gl=this.gl, ex=this.e
   if(G.box.kind==='box') prop('box',mat(G.box.x,FLOOR,G.box.z,G.box.yaw));
   var PG=G.pigeons; if(PG&&!PG.gone){ var pa=path.at(PG.s), fy=Math.atan2(pa.tx,pa.tz); PG.list.forEach(function(b){ var fl=b.flap&&b.y>0.01, yaw=fl?fy:b.yaw, y=FLOOR+b.y+(fl?0:Math.max(0,Math.sin(b.peck*2.6+b.i))*0.025); prop('pigeon',mat(b.x,y,b.z,yaw,fl?0:Math.sin(b.peck*1.3+b.i)*0.08,1.4));
     if(fl){ var w=0.9*Math.sin(t*34+b.i*1.7); prop('pwing',mat(b.x,y+0.24,b.z,yaw,w,1.4)); prop('pwing',mat(b.x,y+0.24,b.z,yaw+Math.PI,w,1.4)); } }); }
+  // part B: the kids who chase her, the snowballs (and the lumps they burst into), the pickup and the bus
+  var CH=G.chase; if(CH) CH.kids.forEach(function(k){ var wad=Math.sin(k.walk*9+k.i)*0.09*Math.min(1,k.v/2), y=FLOOR+Math.abs(Math.sin(k.walk*9+k.i))*0.05*Math.min(1,k.v/2)-0.2*(k.crouch||0); gl.uniform3fv(L.uTint,k.tint); prop('kid',mat(k.x,y,k.z,k.yaw,wad)); }); gl.uniform3f(L.uTint,1,1,1);
+  (G.balls||[]).forEach(function(b){ var a=path.at(b.s); prop('snowball',mat(b.x,FLOOR+b.r*0.96,b.z,Math.atan2(a.tx,a.tz),-b.dir*b.a,b.held?Math.min(0.62,b.r*0.8):b.r)); });
+  (G.puffs||[]).forEach(function(q){ var k=1-q.t/q.T; if(k>0.02) prop('snowball',mat(q.x,q.y,q.z,q.t*3,q.t*2,q.r*k)); });
+  var CR=G.car; if(CR) prop(CR.kind,mat(CR.x,FLOOR+0.012*Math.sin(t*27)*Math.min(1,CR.v),CR.z,CR.yaw));
   var TR=G.train; if(TR&&TR.on){ var ta=G.trainAt, ty=Math.atan2(ta.tz,-ta.tx); for(var ci=0;ci<4;ci++){ var u=TR.pos-ci*6.15; if(u<-75||u>75) continue; prop('train',mat(ta.x+ta.tz*u,FLOOR-2.95+0.01*Math.sin(t*23+ci),ta.z-ta.tx*u,ty)); } }
   // on the snow: her prints, the prints that show the way, the ring under the finger, and soft shadows
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2,-2);
   gl.uniform3f(L.uTint,0.36,0.44,0.60); G.prints.forEach(function(pr){ var a=Math.max(0,1-(G.t-pr.t)/16)*0.55; if(a<0.02) return; gl.uniform1f(L.uAlpha,a); prop('paw',mat(pr.x,FLOOR+0.006,pr.z,pr.yaw,0,1.25)); });
   if(G.hintW>0.01){ gl.uniform3f(L.uTint,0.86,0.52,0.10); G.hints().forEach(function(q,i){ var a=G.hintW*(0.45+0.45*Math.sin(t*3.2-i*0.75)); if(a<0.02) return; gl.uniform1f(L.uAlpha,Math.min(1,a)); prop('paw',mat(q[0],FLOOR+0.007,q[1],q[2],0,2.3)); }); }
   if(G.box.kind==='sun'&&!G.box.done&&Math.abs(G.box.s-C.s)<60){ gl.blendFunc(gl.DST_COLOR,gl.ZERO); gl.uniform3f(L.uTint,1,1,1); gl.uniform1f(L.uAlpha,1); prop('sun',mat(G.box.x,FLOOR+0.009,G.box.z,0.3)); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); }
+  if(CR&&CR.phase==='wait'){ var sp=G.seat(CR), pul=0.5+0.5*Math.sin(t*5); gl.blendFunc(gl.ONE,gl.ONE); gl.uniform3f(L.uTint,1,1,1); gl.uniform1f(L.uAlpha,0.55+0.4*pul); prop('glow',mat(sp[0],sp[1]+0.02,sp[2],CR.yaw,0,1.2+0.35*pul)); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); }   // where she hops on
   gl.uniform3f(L.uTint,1,1,1); if(G.finger&&G.state==='play'){ gl.uniform1f(L.uAlpha,0.9); prop('ring',mat(G.finger[0],FLOOR+0.008,G.finger[1],0,0,1.25+0.14*Math.sin(t*7))); }
   gl.uniform1f(L.uAlpha,1);
   var pp=ex.pp, Rx=ex.R, ib=ex.plain.ib; ex.common(pp,M); Fur.light(gl,pp); gl.uniform3fv(pp.L.uEye,M.eyeObj); Fur.bind(gl,ex.plain); gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   function shadow(m,a){ gl.uniform1f(pp.L.uAlpha,a); gl.uniformMatrix4fv(pp.L.uBone,false,m); gl.drawElements(gl.TRIANGLES,Rx.blob-Rx.nose,ex.plain.type,Rx.nose*ib); }
   var ca=Math.max(0,1-(C.pos[1]-C.ground)/0.9)*0.75; if(ca>0.02&&!C.free) shadow(blobM(C.pos[0],C.pos[2],C.yaw,0.40,0.62,C.ground),ca);
   G.geese.list.forEach(function(g){ shadow(blobM(g.x,g.z,g.yaw,0.3,0.44),0.6*Math.max(0.25,1-g.y/2)); }); if(G.plow) shadow(blobM(G.plow.x,G.plow.z,G.plow.yaw,1.75,3.3),0.7); if(G.box.kind==='box') shadow(blobM(G.box.x,G.box.z,G.box.yaw,0.9,0.9),0.6);
-  if(PG&&!PG.gone) PG.list.forEach(function(b){ shadow(blobM(b.x,b.z,0,0.14,0.2),0.5*Math.max(0.2,1-b.y/1.5)); }); if(kids){ var gd2=G.geese, gx2=path.xz(gd2.s+1.6,(gd2.dir>0?-1:1)*3.65); shadow(blobM(gx2[0],gx2[1],0,0.5,0.5),0.55); }
+  if(PG&&!PG.gone) PG.list.forEach(function(b){ shadow(blobM(b.x,b.z,0,0.14,0.2),0.5*Math.max(0.2,1-b.y/1.5)); });
+  if(CH) CH.kids.forEach(function(k){ shadow(blobM(k.x,k.z,0,0.3,0.3),0.55); }); (G.balls||[]).forEach(function(b){ shadow(blobM(b.x,b.z,0,b.r*1.15,b.r*1.15),0.6); }); if(CR) shadow(blobM(CR.x,CR.z,CR.yaw,CR.k.half*1.15,(CR.k.front-CR.k.tail)*0.55),0.65); if(kids){ var gd2=G.geese, gx2=path.xz(gd2.s+1.6,(gd2.dir>0?-1:1)*3.65); shadow(blobM(gx2[0],gx2[1],0,0.5,0.5),0.55); }
   gl.disable(gl.POLYGON_OFFSET_FILL); gl.uniform1f(pp.L.uAlpha,1); gl.disable(gl.BLEND); gl.depthMask(true);
   // Mitzy: her crown and nose, her eyes, her coat, her whiskers
   var crown=new Float32Array(C.headM); gl.uniformMatrix4fv(pp.L.uBone,false,crown); gl.drawElements(gl.TRIANGLES,Rx.crown-Rx.shadow,ex.plain.type,Rx.shadow*ib);
