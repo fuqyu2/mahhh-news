@@ -9,7 +9,7 @@ const now = () => performance.now() / 1000;
 export class Session {
   constructor(meta, canvas, camera) {
     this.rig = new Rig(meta.rig); this.canvas = canvas; this.camera = camera; this.touches = {}; this.order = []; this.down = false; this.gest = { flick: null, tapCat: false };
-    this.firstTouch = false; this.saveT = 0; this.seen = {}; this.lesson = null; this.slowT = 0; this.tsK = 1; this.ghost = null; this.on = { place() { }, tip() { }, arrive() { } };
+    this.firstTouch = false; this.saveT = 0; this.seen = {}; this.lesson = null; this.slowT = 0; this.tsK = 1; this.ghost = null; this.on = { place() { }, tip() { }, arrive() { }, stairs() { } };
     try { this.taught = JSON.parse(localStorage.getItem(TAUGHT) || '{}') || {}; } catch (e) { this.taught = {}; }
     const sv = this.load(); this.newGame(sv, this.legOf(sv));
     addEventListener('pagehide', () => this.save()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.save(); });
@@ -17,12 +17,14 @@ export class Session {
   }
   load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s) return null; if (s.v === 1) { s.v = 2; s.leg = 1; } return s.v === 2 ? s : null; } catch (e) { return null; } }
   save() { if (!this.game) return; try { localStorage.setItem(KEY, JSON.stringify(this.game.snapshot())); } catch (e) { } }
-  legOf(s) { return Math.max(0, Math.min(Route.LEGS.length - 1, ((s && s.leg) || 1) - 1)); }
-  newGame(sv, which) { this.game = new Dash(this.rig, sv, which); this.seen = {}; const G = this.game; G.path.leg.stops.forEach((st) => { if (G.path.sAt(st.m) <= G.cat.s + 2) this.seen[st.name] = 1; }); this.firstTouch = false; this.order = []; this.touches = {}; }
-  get hasNext() { return this.game.which + 1 < Route.LEGS.length; }
+  legOf(s) { const i = Route.tripOf((s && s.leg) || 1); return i < 0 ? 0 : i; }   /* the save names the street or room by its id */
+  newGame(sv, which) { this.game = new Dash(this.rig, sv, which); this.seen = {}; const G = this.game; G.path.leg.stops.forEach((st) => { if (G.path.sAt(st.m) <= G.cat.s + 2) this.seen[st.name] = 1; }); this.firstTouch = false; this.order = []; this.touches = {}; this.stairsT = 0; }
+  get hasNext() { return this.game.which + 1 < Route.TRIP.length; }
   nextLeg() { const G = this.game; this.newGame(G.partyList ? { friends: G.partyList() } : null, this.hasNext ? G.which + 1 : G.which); /* her friends walk on with her */ this.save(); }
   /* how far along she is, for the map */
-  progress() { const s = this.game.snapshot(), L = s.L || 317, leg = this.legOf(s); return { leg, frac: Math.min(1, (s.best || 0) / L), at: Math.min(1, (s.s || 0) / L), done: !!s.done, last: leg === Route.LEGS.length - 1, started: leg > 0 || (s.best || 0) > 3 }; }
+  progress() { const s = this.game.snapshot(), L = s.L || 317, tr = this.legOf(s), inside = !!Route.TRIP[tr].inside; return { leg: Route.roadOf(tr), trip: tr, inside, frac: inside ? 1 : Math.min(1, (s.best || 0) / L), at: inside ? 1 : Math.min(1, (s.s || 0) / L), done: !!s.done, last: tr === Route.TRIP.length - 1, started: tr > 0 || (s.best || 0) > 3 }; }
+  /* through a stair door: the next room, and she comes in awake at the foot of the stairs */
+  downStairs() { const G = this.game; this.newGame({ friends: G.partyList(), enter: true }, G.which + 1); this.save(); }
   restart() { try { localStorage.removeItem(KEY); } catch (e) { } this.newGame(null, 0); }
   teach(key, text) { if (this.taught[key] || this.lesson) return; this.taught[key] = 1; try { localStorage.setItem(TAUGHT, JSON.stringify(this.taught)); } catch (e) { } this.lesson = { text, left: 5 }; }
 
@@ -60,6 +62,7 @@ export class Session {
     if (this.ghost) { this.ghost.left -= dt; if (this.ghost.left <= 0) this.ghost = null; }
     const C = G.cat, st = G.state, leg = G.path.leg;
     leg.stops.forEach((sp) => { if (!this.seen[sp.name] && sp.m > 0 && sp.m < leg.metres && C.s >= G.path.sAt(sp.m) - 1.5) { this.seen[sp.name] = 1; this.on.place(sp.name, '', 4); } });
+    if (G.atStairs && !this.stairsT) { this.stairsT = 1; this.on.stairs(); }
     if (st === 'arrive' && G.sat && !this.seen.__end) { this.seen.__end = 1; this.save(); this.on.arrive(leg.end.name, this.hasNext ? leg.end.next : null); }
     let tip = '';
     if (st === 'box' && G.box.phase === 'in' && G.box.t > 2.2) tip = 'Touch anywhere to call Mitzy out of the box';

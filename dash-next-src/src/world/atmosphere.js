@@ -70,6 +70,14 @@ const mixA = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a
 
 /* K: what Sky.at gives for this moment of the walk. */
 export function setAtmosphere(K, gameT, clock) {
+  if (K.inside) {   // a room of the library: lamplight and window light, no weather, the dark past the walls
+    atm.sunDir.value.set(K.sun[0], K.sun[1], K.sun[2]).normalize();
+    atm.sunColor.value.setRGB(K.sunC[0] * 2.6, K.sunC[1] * 2.3, K.sunC[2] * 1.9);
+    atm.skyAmb.value.setRGB(K.sky[0] * 0.80, K.sky[1] * 0.74, K.sky[2] * 0.66); atm.gndAmb.value.setRGB(K.gnd[0] * 0.8, K.gnd[1] * 0.72, K.gnd[2] * 0.62);
+    const f = lin(K.fog), z = lin(K.zen); atm.horizon.value.setRGB(f[0], f[1], f[2]); atm.zenith.value.setRGB(z[0], z[1], z[2]); atm.glow.value.setRGB(K.glow[0], K.glow[1], K.glow[2]);
+    atm.fogRange.value.set(K.fogR[0] * 1.3, K.fogR[1] * 1.5); atm.sunny.value = 0; atm.cloud.value = 0; atm.squall.value = 0; atm.snow.value = 0; atm.dusk.value = 0; atm.patch.value = 0; atm.time.value = clock;
+    return;
+  }
   const sunny = K.sunny, dusk = Math.min(1, Math.max(0, (10 - K.el) / 14)), low = Math.min(1, Math.max(0, (22 - K.el) / 18));
   atm.sunDir.value.set(K.sun[0], K.sun[1], K.sun[2]).normalize();
   // the sun: cream at midday, amber when low; strong enough that sunlit snow is the brightest thing in the frame

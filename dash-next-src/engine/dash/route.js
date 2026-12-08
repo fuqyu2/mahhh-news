@@ -28,9 +28,8 @@ var LEG2={ id:2, title:'Phillips Street to Memorial Hall Library', metres:1106,
   houses:{ L:[4,4,4,2,4,2,2,0,4,3,0,0], R:[2,2,4,4,5,1,4,1,0,2,0,0] },
   marks:[{m:665,side:'L',kind:'church',name:'SOUTH CHURCH'},{m:705,side:'R',kind:'memorial'},{m:812,side:'L',kind:'stonechurch',name:'CHRIST CHURCH'},{m:832,side:'R',kind:'school',name:'ST. AUGUSTINE SCHOOL'},{m:1032,side:'L',kind:'church',name:'ANDOVER BAPTIST CHURCH',small:true},{m:1100,side:'L',kind:'library',name:'MEMORIAL HALL LIBRARY'}],
   stops:[{m:0,name:'Phillips Street'},{m:219,name:'Central Street'},{m:665,name:'South Church'},{m:742,name:'School Street'},{m:812,name:'Christ Church'},{m:1000,name:'Downtown Andover'},{m:1106,name:'Memorial Hall Library'}],
-  end:{name:'Memorial Hall Library',next:'North Main Street'}, start:'tee', finish:'main', blades:['Phillips St','Central St'],
-  ob:{ ridges:[160,470,930], crossers:{m:735,kind:'kids'}, distract:{kind:'sun',m:640,d:0.9}, pigeons:{m:1015}, ride:{kind:'bus',from:125,to:385}, chase:{m:440,side:'L'}, snow:[{m:588,side:'R'}],
-    friends:[{who:'tux',m:1074,side:'L',what:'nap'}] } };
+  end:{name:'Memorial Hall Library',next:'inside the library'}, start:'tee', finish:'main', blades:['Phillips St','Central St'],
+  ob:{ ridges:[160,470,930], crossers:{m:735,kind:'kids'}, distract:{kind:'sun',m:640,d:0.9}, pigeons:{m:1015}, ride:{kind:'bus',from:125,to:385}, chase:{m:440,side:'L'}, snow:[{m:588,side:'R'}] } };   // Tux waits inside the library now (LEVEL1)
 /* leg 3: North Main Street, past the fire station and over the railroad, to the McDonald's. 795 m. */
 var LEG3={ id:3, title:"North Main Street to McDonald's", metres:795,
   line:dec('6712,22775 -89,117 -127,165 -105,137 -49,66 -50,66 -103,131 -108,142 -104,158 -89,156 -62,106 -69,117 -123,227 -77,140 -53,99 -393,714 -127,237 -89,178 -95,206 -69,176 -324,859 -22,58 -74,200 -278,762 -55,150 -40,103 -169,432 -204,443 -52,112 -45,99 -73,157 -42,91 -14,30 -118,261',10),
@@ -44,6 +43,23 @@ var LEG3={ id:3, title:"North Main Street to McDonald's", metres:795,
   end:{name:"McDonald's",next:'North Main Street to Balmoral Street'}, start:'main', finish:'mcd', blades:['N Main St'],
   ob:{ ridges:[95,340,690], vehicle:{kind:'fire',from:120,to:380}, train:true, snow:[{m:420,side:'R'}], chase:{m:610,side:'L'},
     friends:[{who:'spidey',m:528,side:'L',face:'out',what:'train'},{who:'floofy',m:760,side:'R',face:'road',what:'fry'}] } };
+/* Part D: inside Memorial Hall Library, three rooms played between leg 2 and leg 3. From the library's own pages: the front doors on Main St
+   open into the Hall on Level 2 (the marble tablets, the G.A.R. flag, the cases of Civil War things); Level 1 has the circulation desk;
+   the Children's Room is on the Lower Level just inside the rear door. No floor plan is published, so the shapes of the rooms are made up.
+   A room is laid out in its own units (K 1, about half a metre each): x to the right as she comes in, y ahead. line: the way she walks.
+   box: the walls [x0,y0,x1,y1]; h: how tall they stand. stairs: the room ends at a stair door and the next room follows with no map. */
+var HALL={ id:21, inside:true, room:'hall', K:1, minr:6, title:'Memorial Hall Library, Level 2', metres:36,
+  line:[[0,-1],[0,27],[11.4,27]], box:[-12,-3.2,12,31], h:6.2, stairs:true,
+  stops:[{m:0,name:'Memorial Hall'},{m:21,name:'The marble tablets'}], walk:[[15,30]],
+  end:{name:'the stairs',next:'Level 1'}, ob:{} };
+var LEVEL1={ id:22, inside:true, room:'level1', K:1, minr:6, title:'Memorial Hall Library, Level 1', metres:44,
+  line:[[0,-1],[0,34],[-14.2,34]], box:[-15,-3.2,15,38], h:5.2, stairs:true,
+  stops:[{m:0,name:'Level 1'},{m:6,name:'The circulation desk',quiet:true},{m:14,name:'The stacks'}], walk:[[3,9],[17,22]],
+  end:{name:'the stairs',next:"the Children's Room"}, ob:{ distract:{kind:'sun',m:27,d:-1.0}, friends:[{who:'tux',m:19,side:'L',what:'nap',book:true}] } };
+var KIDS={ id:23, inside:true, room:'kids', K:1, minr:6, title:'Memorial Hall Library, Lower Level', metres:30,
+  line:[[0,-1],[0,29.5]], box:[-12,-3.2,12,31], h:4.6, exit:true,
+  stops:[{m:0,name:"The Children's Room"}],
+  end:{name:"the library's back door",next:'North Main Street'}, ob:{ chase:{m:9,side:'L'} } };
 /* Pomps Pond's shore */
 var POND=dec('-828,7 -379,456 -298,189 -432,164 -1443,-176 -191,-93 -157,-213 -174,-542 -156,-89 -56,-187 -20,-712 425,-299 202,-320 380,-72 539,-622 61,-330 -91,-358 -115,-751 -253,-73 -369,-221 -65,-256 -269,-152 -94,225 -426,402 -320,-71 -363,-205 -369,-509 32,-180 -113,-143 -415,-223 -629,-845 281,-210 -86,-435 351,-439 692,-483 384,630 310,311 131,325 -95,533 289,457 448,166 351,-219 105,-211 -219,-816 456,-237 509,35 216,160 98,393 -147,641 316,210 272,422 246,605 377,527 -35,571 702,412 299,360 87,272 44,597 -540,944 -57,322 -227,363',10);
 /* the whole way, for the map (metres, same origin), from the router on OpenStreetMap. Legs 2 to 7 are not built yet. Balmoral St is a street on the way, not an address.
@@ -58,7 +74,7 @@ var PLACES=[{x:-150,y:-60,name:'Pomps Pond'},{x:670,y:2279,name:'Memorial Hall L
 
 /* turn a leg's real line into the road she walks: squeezed, bends rounded so the road never folds over itself, and
    sampled every unit. x,z: the middle of the road; tx,tz: the way it runs; k: how sharply it bends to the left. */
-function Path(leg){ var P=leg.line.map(function(p){ return [p[0]*K,-p[1]*K]; }), i, j;
+function Path(leg){ var KK=leg.K||K, MR=leg.minr||MINR, P=leg.line.map(function(p){ return [p[0]*KK,-p[1]*KK]; }), i, j;
   function resample(P,step){ var out=[P[0].slice()], need=step; for(var i=1;i<P.length;i++){ var a=P[i-1], b=P[i], l=Math.hypot(b[0]-a[0],b[1]-a[1]), u=0; while(l-u>=need){ u+=need; out.push([a[0]+(b[0]-a[0])*u/l,a[1]+(b[1]-a[1])*u/l]); need=step; } need-=l-u; } out.push(P[P.length-1].slice()); return out; }
   var a=P[0], b=P[1], l=Math.hypot(b[0]-a[0],b[1]-a[1]); P.unshift([a[0]-(b[0]-a[0])/l*EXT0,a[1]-(b[1]-a[1])/l*EXT0]);          // a little road before the start and past the end
   a=P[P.length-2]; b=P[P.length-1]; l=Math.hypot(b[0]-a[0],b[1]-a[1]); P.push([b[0]+(b[0]-a[0])/l*EXT1,b[1]+(b[1]-a[1])/l*EXT1]);
@@ -67,14 +83,17 @@ function Path(leg){ var P=leg.line.map(function(p){ return [p[0]*K,-p[1]*K]; }),
   for(var it=0;it<24;it++) relax(true);
   for(it=0;it<1500;it++){ var tight=false; soft.fill(0);                                           // a bend tighter than the road is wide gets eased open, and only that bend
     for(i=1;i<m-1;i++){ var ux=P[i][0]-P[i-1][0], uz=P[i][1]-P[i-1][1], vx=P[i+1][0]-P[i][0], vz=P[i+1][1]-P[i][1], lu=Math.hypot(ux,uz), lv=Math.hypot(vx,vz), kk=Math.abs(ux*vz-uz*vx)/(lu*lv)/((lu+lv)/2);
-      if(kk>1/MINR){ tight=true; for(j=Math.max(1,i-8);j<=Math.min(m-2,i+8);j++) soft[j]=1; } }
+      if(kk>1/MR){ tight=true; for(j=Math.max(1,i-8);j<=Math.min(m-2,i+8);j++) soft[j]=1; } }
     if(!tight) break; for(j=0;j<8;j++) relax(false); }
   P=resample(P,1); var n=P.length-1; P.length=n;                                               // the last piece is shorter than a unit: drop it
   var ox=P[EXT0][0], oz=P[EXT0][1]; this.n=n; this.s0=-EXT0; this.L=n-1-EXT0-EXT1; this.x=new Float32Array(n); this.z=new Float32Array(n); this.tx=new Float32Array(n); this.tz=new Float32Array(n); this.k=new Float32Array(n);
   for(i=0;i<n;i++){ this.x[i]=P[i][0]-ox; this.z[i]=P[i][1]-oz; }
   for(i=0;i<n;i++){ a=Math.max(0,i-1); b=Math.min(n-1,i+1); var dx=this.x[b]-this.x[a], dz=this.z[b]-this.z[a]; l=Math.hypot(dx,dz)||1; this.tx[i]=dx/l; this.tz[i]=dz/l; }
   for(i=0;i<n;i++){ a=Math.max(0,i-1); b=Math.min(n-1,i+1); this.k[i]=-(this.tx[a]*this.tz[b]-this.tz[a]*this.tx[b])/Math.max(1,b-a); }   // + bends left
-  this.leg=leg; this.perM=this.L/leg.metres; this.ox=ox; this.oz=oz; }
+  this.leg=leg; this.perM=this.L/leg.metres; this.ox=ox; this.oz=oz; this.kk=KK;
+  if(leg.inside){ this.perM=1; leg.metres=this.L; var a0=this.w(leg.box[0],leg.box[1]), a1=this.w(leg.box[2],leg.box[3]); this.box={x0:Math.min(a0[0],a1[0]),x1:Math.max(a0[0],a1[0]),z0:Math.min(a0[1],a1[1]),z1:Math.max(a0[1],a1[1]),h:leg.h}; } }
+/* a point given in the leg's own layout (a room's units, or metres east and north) -> [x,z] in the game */
+Path.prototype.w=function(X,Y){ return [X*this.kk-this.ox,-Y*this.kk-this.oz]; };
 /* metres along the real road -> s */
 Path.prototype.sAt=function(m){ return m*this.perM; };
 /* the road at s: {x,z,tx,tz,k}; the left of the road is (tz,-tx) */
@@ -87,6 +106,11 @@ Path.prototype.locate=function(x,z,hint,span){ span=span||8; var c=Math.round((h
   for(var i=lo;i<=hi;i++){ var ax=this.x[i], az=this.z[i], dx=this.x[i+1]-ax, dz=this.z[i+1]-az, l2=dx*dx+dz*dz, u=((x-ax)*dx+(z-az)*dz)/l2; if(i>0&&u<0) u=0; if(i<this.n-2&&u>1) u=1; var px=ax+dx*u, pz=az+dz*u, e=(x-px)*(x-px)+(z-pz)*(z-pz);
     if(e<best){ best=e; bs=i+u+this.s0; var l=Math.sqrt(l2); bd=((x-ax)*dz-(z-az)*dx)/l; } }
   return {s:bs,d:bd}; };
-var Route={K:K,HALF:HALF,EXT0:EXT0,EXT1:EXT1,LEGS:[LEG1,LEG2,LEG3],POND:POND,WAY:WAY,PLACES:PLACES,Path:Path};
+/* the trip in the order she plays it: the streets, with the library's rooms between leg 2 and leg 3. LEGS are the streets alone (the map). */
+var TRIP=[LEG1,LEG2,HALL,LEVEL1,KIDS,LEG3];
+function tripOf(id){ for(var i=0;i<TRIP.length;i++) if(TRIP[i].id===id) return i; return -1; }
+/* the street a place in the trip belongs to, for the map: the rooms are where leg 2 ends */
+function roadOf(i){ var lg=TRIP[i]; return lg.inside?1:[LEG1,LEG2,LEG3].indexOf(lg); }
+var Route={K:K,HALF:HALF,EXT0:EXT0,EXT1:EXT1,LEGS:[LEG1,LEG2,LEG3],TRIP:TRIP,tripOf:tripOf,roadOf:roadOf,POND:POND,WAY:WAY,PLACES:PLACES,Path:Path};
 if(CJS) module.exports=Route; else root.Route=Route;
 })(this);

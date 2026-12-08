@@ -83,6 +83,6 @@ function convert(scene) {
 export async function startStreaming(dash) {
   const detail = new Detail(dash); dash.detail = detail; await detail.start();
   // the street after this one: its map is already in memory; build its signs and first pieces' numbers now so the crossing is instant
-  const G = dash.session.game; if (G.which + 1 < Route.LEGS.length) { try { dash.nextStreet = new Street(new Route.Path(Route.LEGS[G.which + 1])); } catch (e) { } }
+  const G = dash.session.game; const nx = Route.TRIP[G.which + 1]; if (nx && !nx.inside) { try { dash.nextStreet = new Street(new Route.Path(nx)); } catch (e) { } }
   return detail;
 }

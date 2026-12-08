@@ -5,6 +5,7 @@
 //   2. While she walks: the heavier finishing (contact shading, lens blur) fades in if the device keeps 60,
 //      the next pieces of street are built ahead inside the haze, the next street is made ready, and richer detail streams in.
 //   3. Everything is kept by the service worker, so the second visit opens almost at once.
+import * as THREE from 'three/webgpu';
 import { createStage } from './core/stage.js';
 import { TIERS, suggestTier, Governor } from './core/quality.js';
 import { Sky, Route } from './game/engine.js';
@@ -37,6 +38,14 @@ async function boot() {
 
   session.on.place = (big, small, secs) => words.showPlace(big, small, secs);
   session.on.tip = (text) => words.showTip(busy ? '' : text);
+  /* a stair door in the library: the light goes down, the next room is set, the light comes up */
+  let dim = null; const dimEl = document.getElementById('dim'), VOID = new THREE.Color(0.012, 0.008, 0.006);
+  session.on.stairs = () => { if (!dim) dim = { t: 0, swapped: false }; };
+  function stairs(dt) {
+    if (!dim) return; dim.t += dt; const op = dim.swapped ? 1 - Math.min(1, (dim.t - 0.75) / 0.6) : Math.min(1, dim.t / 0.55); dimEl.style.opacity = Math.max(0, op).toFixed(3);
+    if (!dim.swapped && dim.t > 0.75) { dim.swapped = true; session.downStairs(); street.setGame(session.game); opening(); }
+    if (dim.swapped && dim.t > 1.4) { dim = null; dimEl.style.opacity = '0'; }
+  }
   session.on.arrive = (name, next) => {
     words.showPlace(name, next ? 'Next: ' + next : 'The next streets are on their way', 999);
     setTimeout(() => words.offer(next ? 'Keep going' : 'Walk this street again', () => crossTo(() => session.nextLeg())), 4200);
@@ -79,6 +88,7 @@ async function boot() {
   function frame(ms) {
     const t = ms / 1000, dt = Math.min(0.05, Math.max(0.001, t - last || 0.016)); last = t; clock += dt;
     const G = session.game, cam = session.step(paused ? 1e-4 : dt, camera.aspect), K = G.sky, C = G.cat;
+    stairs(dt); dome.visible = !K.inside; scene.background = K.inside ? VOID : null;
     setAtmosphere(K, G.t, clock); stage.aim(cam, tier.far);
     dome.position.copy(camera.position); dome.scale.setScalar(tier.far * 0.9); dome.updateMatrixWorld();
     street.update(G, t, 6);
@@ -92,7 +102,7 @@ async function boot() {
     if (dash.detail) dash.detail.frame(dt, tier, camera);
     if (busy) words.hush(); else { words.bubbles(G, (p) => session.project(p)); words.ghost(session.ghost, session.ghost && session.project([C.pos[0], C.pos[1] + 0.3, C.pos[2]])); }
     words.frame(dt); governor.frame(dt);
-    if (governor.fps) words.version('next 3 · ' + (stage.isWebGPU ? 'webgpu' : 'webgl2') + ' · ' + tier.name + ' · ' + Math.round(governor.fps));
+    if (governor.fps) words.version('next 4 · ' + (stage.isWebGPU ? 'webgpu' : 'webgl2') + ' · ' + tier.name + ' · ' + Math.round(governor.fps));
   }
 
   // one frame behind the snow, so every shader is built before the curtain lifts

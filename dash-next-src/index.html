@@ -64,6 +64,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #keep{font-style:italic;font-size:clamp(20px,3.4vw,28px);padding:10px 24px}
 #keep::after{content:"";display:block;height:1px;margin-top:6px;background:linear-gradient(90deg,transparent,var(--amber),transparent)}
 #again{font-size:11px;letter-spacing:.28em;text-transform:uppercase;opacity:.7;padding:10px 16px}
+#dim{position:fixed;inset:0;z-index:2;background:#0d0a08;opacity:0;pointer-events:none}
 #ver{position:fixed;right:10px;bottom:8px;z-index:2;font:10px/1 ui-monospace,Menlo,monospace;color:rgba(255,255,255,.4);pointer-events:none}
 @media (prefers-reduced-motion:reduce){#title h1,#title p,#title i{animation:none}.line,#next{transition:opacity .4s}}
 </style>
@@ -78,6 +79,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div class="bub" id="bub0"></div><div class="bub" id="bub1"></div><div class="bub" id="bub2"></div><div id="ghost"></div>
 <canvas id="veil"></canvas>
 <div id="title"><h1>Mitzy&rsquo;s Dash Home</h1><p>Pomps Pond &middot; Andover, Massachusetts</p><i></i></div>
+<div id="dim"></div>
 <div id="ver"></div>
 <script>
 /* The first thing on screen, before any library has arrived: lit snow drifting through winter air, drawn by one small shader.

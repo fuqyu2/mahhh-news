@@ -2,7 +2,7 @@
 // so the first street is there the moment the page is: nothing to download. Pieces ahead are built one per frame while
 // she walks and are born inside the distance haze, so nothing is ever seen arriving. Pieces far behind are let go.
 import * as THREE from 'three/webgpu';
-import { Street, FLOOR, CH } from '../game/engine.js';
+import { Street, DashLibrary, FLOOR, CH } from '../game/engine.js';
 import { toGeometry, place } from './geo.js';
 import { paintSigns } from './signs.js';
 import { makeWorldMaterial, makeDecalMaterial, makeSunPatchMaterial, makeGlowMaterial, look } from './materials.js';
@@ -24,7 +24,7 @@ export class StreetView {
   setGame(game) {
     if (this.street && this.street.path === game.path) return;
     for (const k of [...this.chunks.keys()]) this.drop(k);
-    this.street = new Street(game.path);
+    this.inside = !!game.path.leg.inside; this.street = this.inside ? new DashLibrary(game.path) : new Street(game.path);   // a room of the library is built whole
     this.pending.length = 0;
     this.sheet.image = paintSigns(this.street.signs, Street.SHEET); this.sheet.needsUpdate = true;
     this.started = false;
@@ -54,6 +54,7 @@ export class StreetView {
   }
   /* keep the pieces near her built: all of them at the start, then at most one new piece a frame */
   stream(s, ahead) {
+    if (this.street.whole) { if (!this.chunks.has(0)) this.build(0); while (this.pending.length) this.pending.shift()(); this.started = true; return; }
     const st = this.street, cur = Math.floor((s - st.path.s0) / CH), lo = Math.max(0, cur - 2), hi = Math.min(st.nCh - 1, cur + ahead);
     const first = !this.started; let built = false;
     for (let c = Math.max(0, cur - 1); c <= hi; c++) if (!this.chunks.has(c)) { this.build(c); built = true; if (this.started) break; }
@@ -73,6 +74,8 @@ export class StreetView {
   update(G, t, ahead) {
     const C = G.cat, path = G.path, self = this; this.stream(C.s, ahead);
     for (const k of Object.keys(this.pool)) { const list = this.pool[k]; for (let i = 0; i < list.length; i++) list[i].visible = false; this.used[k] = 0; }
+    this.ground.visible = !this.inside;
+    (this.street.doors || []).forEach(function (d) { let op = 1 - Math.min(1, Math.max(0, (Math.hypot(C.pos[0] - d.x, C.pos[2] - d.z) - 2.6) / 3.4)); op = op * op * (3 - 2 * op); [-1, 1].forEach(function (sd) { self.put('gdoor', d.x + sd * (0.86 + op * 1.75) * Math.cos(d.yaw), FLOOR, d.z - sd * (0.86 + op * 1.75) * Math.sin(d.yaw), d.yaw); }); });   // the back doors slide open as she comes
     place(this.ground.matrix, Math.round(C.pos[0] / 8) * 8, FLOOR - 0.002, Math.round(C.pos[2] / 8) * 8, 0); this.ground.matrixWorldNeedsUpdate = true;
     G.ridges.forEach(function (rs) { if (Math.abs(rs - C.s) > 70) return; const a = path.at(rs); self.put('ridge', a.x, FLOOR, a.z, Math.atan2(a.tx, a.tz)); });
     const kids = G.geese.kind === 'kids';

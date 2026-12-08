@@ -32,6 +32,11 @@ function at(leg,f,t,off){ var h=hour(leg,f), S=sun(h), W=weather(t+(off||0)), el
   return {hour:h,sun:S.dir,el:el,sunC:[sunC[0]*sunK,sunC[1]*sunK,sunC[2]*sunK],sky:[sky[0]*dim,sky[1]*dim,sky[2]*dim],gnd:gnd,fog:fog,zen:zen,glow:glow,
     fogR:[lerp(lerp(48,30,W.cloud*0.4),10,W.squall),lerp(lerp(125,90,W.cloud*0.5),34,W.squall)],cloud:W.cloud,snow:W.snow,squall:W.squall,kind:W.kind,
     wind:[lerp(0.6,4.5,W.squall)+0.8*Math.sin(t*0.13),0,lerp(0.3,1.6,W.squall)],sunny:(1-W.cloud)*(1-dusk),furK:lerp(1,0.62,W.cloud)*lerp(1,0.7,dusk)}; }
-var Sky={at:at,hour:hour,sun:sun,weather:weather,LOOP:LOOP};
+/* inside the library (part D): no weather, warm lamplight, daylight coming in at the windows, and the dark beyond the walls */
+var IN={hall:{sun:[0.62,0.66,-0.42],sunC:[0.50,0.44,0.34],sky:[0.66,0.60,0.51],gnd:[0.40,0.33,0.27]},level1:{sun:[0.70,0.60,-0.38],sunC:[0.46,0.42,0.34],sky:[0.64,0.60,0.54],gnd:[0.38,0.33,0.29]},kids:{sun:[0.25,0.80,-0.55],sunC:[0.44,0.42,0.36],sky:[0.72,0.68,0.58],gnd:[0.44,0.38,0.30]}};
+function inside(room){ var R=IN[room]||IN.hall, l=Math.hypot(R.sun[0],R.sun[1],R.sun[2]);
+  return {inside:true,hour:12,sun:[R.sun[0]/l,R.sun[1]/l,R.sun[2]/l],el:40,sunC:R.sunC,sky:R.sky,gnd:R.gnd,fog:[0.13,0.10,0.08],zen:[0.07,0.055,0.045],glow:[1.0,0.86,0.66],
+    fogR:[24,70],cloud:0,snow:0,squall:0,kind:'inside',wind:[0,0,0],sunny:0,furK:0.9}; }
+var Sky={at:at,inside:inside,hour:hour,sun:sun,weather:weather,LOOP:LOOP};
 if(typeof module!=='undefined'&&module.exports) module.exports=Sky; else root.Sky=Sky;
 })(this);

@@ -142,12 +142,12 @@ export class Mitzy {
       const r = (k) => bones.element(int(aB.add(0.5)).mul(3).add(k)), P4 = vec4(attribute('position', 'vec3'), 1);
       const p = vec3(dot(r(0), P4), dot(r(1), P4), dot(r(2), P4)), tg = normalize(vec3(dot(r(0).xyz, aTan), dot(r(1).xyz, aTan), dot(r(2).xyz, aTan)));
       const toEye = cameraPosition.sub(p), dist = length(toEye), across = normalize(cross(tg, toEye));
-      const half = max(aCol.w.mul(0.0011).mul(mix(float(1), float(0.35), aSide.y.mul(aSide.y))), dist.mul(0.00055));
+      const thin = aCol.w.mul(0.0009).mul(mix(float(1), float(0.35), aSide.y.mul(aSide.y))), half = max(thin, dist.mul(0.0004)), cover = clamp(thin.div(half), 0.18, 1);   // when a whisker is finer than a pixel it is drawn a pixel wide and fainter
       const wm = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
       wm.positionNode = p.add(across.mul(aSide.x).mul(half));
-      const vS = varying(aSide.x), vT = varying(aSide.y), vC = varying(aCol.xyz), vD = varying(dist);
+      const vS = varying(aSide.x), vT = varying(aSide.y), vC = varying(aCol.xyz), vD = varying(dist), vK = varying(cover);
       const wl = normalize(atm.skyAmb.add(0.001)).mul(1.732).mul(0.5).add(normalize(atm.sunColor.add(0.001)).mul(1.732).mul(0.6).mul(atm.sunny.mul(0.6).add(0.4)));
-      wm.colorNode = vec4(pow(vC, vec3(2.2)).mul(gain).mul(wl), float(1).sub(vS.mul(vS)).mul(float(1).sub(smoothstep(0.55, 1.0, vT))).mul(0.85).mul(float(1).sub(smoothstep(5, 11, vD))));
+      wm.colorNode = vec4(pow(vC, vec3(2.2)).mul(gain).mul(wl), float(1).sub(vS.mul(vS)).mul(float(1).sub(smoothstep(0.55, 1.0, vT))).mul(0.8).mul(vK).mul(float(1).sub(smoothstep(5, 11, vD))));
       this.whiskers = new THREE.Mesh(wg, wm); this.whiskers.frustumCulled = false; this.whiskers.renderOrder = 6; this.group.add(this.whiskers);
     }
   }

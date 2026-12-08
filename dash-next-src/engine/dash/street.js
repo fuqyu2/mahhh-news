@@ -35,7 +35,7 @@ function put(o,p,x,z,yaw,y){ var st=o.pos.length/3, c=Math.cos(yaw), s=Math.sin(
   for(i=0;i<p.col.length;i++) o.col.push(p.col[i]); for(i=0;i<p.gl.length;i++) o.gl.push(p.gl[i]); for(i=0;i<p.idx.length;i++) o.idx.push(p.idx[i]+st); }
 
 /* ---- the sign sheet: one picture holding every sign's words. Each entry: {text, style, x,y,w,h in pixels} ---- */
-var SHEET=2048, SLOT={blade:[512,112],park:[512,224],gate:[1024,128],stop:[224,224],mcd:[512,256]};
+var SHEET=2048, SLOT={blade:[512,112],park:[512,224],gate:[1024,128],stop:[224,224],mcd:[512,256],marble:[1024,96],lib:[512,112],art:[256,256]};
 function Signs(list){ var x=0, y=0, rowH=0, self=this; this.list=[]; this.by={};
   list.forEach(function(e){ var sz=SLOT[e.style]; if(x+sz[0]>SHEET){ x=0; y+=rowH; rowH=0; } var it={text:e.text,style:e.style,sub:e.sub,x:x,y:y,w:sz[0],h:sz[1]}; x+=sz[0]; rowH=Math.max(rowH,sz[1]); self.list.push(it); self.by[e.style+':'+e.text]=it; }); }
 /* a board showing one sign, in its own space: w wide, h tall, its foot at height y */
@@ -306,5 +306,7 @@ Street.prototype.trenchGeo=function(){
 /* the ground over the cut, either side of the bridge deck: two quads [x,z] x4, for the stencil */
 Street.prototype.hole=function(){ var T=this.trench; if(!T) return null; var path=this.path, tm=(T[0]+T[1])/2, ta=path.at(tm), U=(T[1]-T[0])/2, out=[]; [[4.05,70],[-70,-4.05]].forEach(function(v){ var q=[]; [[-U,v[0]],[U,v[0]],[U,v[1]],[-U,v[1]]].forEach(function(c){ q.push([ta.x+ta.tx*c[0]+ta.tz*c[1],ta.z+ta.tz*c[0]-ta.tx*c[1]]); }); out.push(q); }); return out; };
 Street.CH=CH; Street.FLOOR=FLOOR; Street.SHEET=SHEET; Street.geo=geo;
+/* the makings, for the library's rooms (library.js) */
+Street.kit={geo:geo,vert:vert,quad:quad,box:box,cyl:cyl,ball:ball,disc:disc,put:put,rng:rng,tint:tint,hash:hash,sstep:sstep,clamp:clamp,Signs:Signs,board:board,kid:kid,SNOW:SNOW};
 if(CJS) module.exports=Street; else root.Street=Street;
 })(this);
