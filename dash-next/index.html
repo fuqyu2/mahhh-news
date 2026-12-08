@@ -8,6 +8,6 @@
 <script>
 /* The preview that lived here is now the walk itself, at /dash/. Let go of this folder's old worker and cache, then go there. */
 (function(){ var go=function(){ location.replace('../dash/'+location.search); };
-  if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations) navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.filter(function(r){ return /\/dash-next\/$/.test(r.scope); }).map(function(r){ return r.unregister(); })); }).then(go,go); else go(); })();
+  if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations) navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.filter(function(r){ return /\/dash-next\/$/.test(r.scope); }).map(function(r){ return r.unregister(); })); }).then(function(){ return window.caches?caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k.indexOf('mitzy-dash-next-')===0; }).map(function(k){ return caches.delete(k); })); }):0; }).then(go,go); else go(); })();
 </script>
 </body></html>

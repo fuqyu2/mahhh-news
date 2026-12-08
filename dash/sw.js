@@ -10,7 +10,7 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('mitzy-dash-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('message', (e) => {                                        // the page hands over what it loaded before this worker was awake
   if (!e.data || !e.data.warm) return; const now = new Set(e.data.warm), built = /-[A-Za-z0-9_-]{8}\.(js|css|wasm)$/, stamped = /[?&]v=/;
-  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(e.data.warm.map((u) => c.match(u).then((hit) => hit || fetch(u).then((r) => (r.ok ? c.put(u, r) : null)).catch(() => null))))
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('mitzy-dash-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => caches.open(CACHE)).then((c) => Promise.all(e.data.warm.map((u) => c.match(u).then((hit) => hit || fetch(u).then((r) => (r.ok ? c.put(u, r) : null)).catch(() => null))))
     // what an older build left behind (its code, its stamped files) is let go, so the phone keeps one copy of the walk, not one per update
     .then(() => c.keys()).then((ks) => Promise.all(ks.filter((k) => !now.has(k.url) && (built.test(new URL(k.url).pathname) || (e.data.v && stamped.test(k.url) && new URL(k.url).searchParams.get('v') !== e.data.v))).map((k) => c.delete(k))))));
 });
