@@ -7,7 +7,7 @@ import { toGeometry, place } from './geo.js';
 import { paintSigns } from './signs.js';
 import { makeWorldMaterial, makeDecalMaterial, makeSunPatchMaterial, makeGlowMaterial, look } from './materials.js';
 
-const WHITE = new THREE.Color(1, 1, 1);
+const WHITE = new THREE.Color(1, 1, 1), HEAD = new THREE.Matrix4();
 
 export class StreetView {
   constructor(scene) {
@@ -92,6 +92,13 @@ export class StreetView {
     const PG = G.pigeons; if (PG && !PG.gone) { const pa = path.at(PG.s), fy = Math.atan2(pa.tx, pa.tz); PG.list.forEach(function (b) {
       const fl = b.flap && b.y > 0.01, yaw = fl ? fy : b.yaw, y = FLOOR + b.y + (fl ? 0 : Math.max(0, Math.sin(b.peck * 2.6 + b.i)) * 0.025); self.put('pigeon', b.x, y, b.z, yaw, fl ? 0 : Math.sin(b.peck * 1.3 + b.i) * 0.08, 1.4);
       if (fl) { const w = 0.9 * Math.sin(t * 34 + b.i * 1.7); self.put('pwing', b.x, y + 0.24, b.z, yaw, w, 1.4); self.put('pwing', b.x, y + 0.24, b.z, yaw + Math.PI, w, 1.4); } }); }
+    // the friends who tag along: the goose is drawn here, the cats are drawn like Mitzy (main.js); Floofy's fry rides on her head
+    (G.friends || []).forEach(function (f) {
+      if (f.far) return;
+      if (f.kind === 'goose') { const wad = Math.sin(f.walk * 9) * 0.13 * Math.min(1, (f.v || 0) * 0.8) * (1 - Math.min(1, f.flap || 0)), gy = FLOOR + f.y + Math.abs(Math.sin(f.walk * 9)) * 0.03 * Math.min(1, (f.v || 0)); self.put('goose', f.x, gy, f.z, f.yaw, wad);
+        const gf = (f.flap || 0) > 0.02 ? 0.9 * Math.sin(t * 22) * Math.max(f.flap, 0.5) : -1.2; if (gf > -1.1) { self.put('wing', f.x, gy + 0.44, f.z, f.yaw, gf); self.put('wing', f.x, gy + 0.44, f.z, f.yaw + Math.PI, gf); } }
+      else if (f.fry > 0.01 && f.cat && f.cat.headM && self.geo.fry) { const m = self.put('fry', 0.075, 0.69, 0.862, 0, -0.35, f.fry); m.matrix.premultiply(HEAD.fromArray(f.cat.headM)); }
+    });
     const TR = G.train; if (TR && TR.on && G.trainAt) { const ta = G.trainAt, ty = Math.atan2(ta.tz, -ta.tx); for (let ci = 0; ci < 4; ci++) { const u = TR.pos - ci * 6.15; if (u < -75 || u > 75) continue; this.put('train', ta.x + ta.tz * u, FLOOR - 2.95 + 0.01 * Math.sin(t * 23 + ci), ta.z - ta.tx * u, ty); } }
     // trouble and rides: the kids who chase her, giant snowballs and the lumps they burst into, the pickup and the bus
     const CHS = G.chase; if (CHS) CHS.kids.forEach(function (k) { const wad = Math.sin(k.walk * 9 + k.i) * 0.09 * Math.min(1, k.v / 2), y = FLOOR + Math.abs(Math.sin(k.walk * 9 + k.i)) * 0.05 * Math.min(1, k.v / 2) - 0.2 * (k.crouch || 0); self.put('kid', k.x, y, k.z, k.yaw, wad, 1, tintOf(k.tint)); });

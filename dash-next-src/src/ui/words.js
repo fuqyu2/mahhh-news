@@ -12,7 +12,7 @@ export class Words {
   bubbles(G, project) {
     for (let i = 0; i < 3; i++) {
       const bb = G.bubbles && G.bubbles[i], el = $('bub' + i); if (!bb) { el.classList.remove('on'); continue; } const q = project(G.bubbleAt(bb)); if (!q) { el.classList.remove('on'); continue; }
-      if (el.textContent !== bb.text) { el.textContent = bb.text; el.classList.toggle('kids', bb.who === 'kids'); el.__w = el.offsetWidth; }
+      if (el.textContent !== bb.text) { el.textContent = bb.text; el.className = 'bub' + (bb.who && bb.who !== 'mitzy' ? ' ' + bb.who : '') + (el.classList.contains('on') ? ' on' : ''); el.__w = el.offsetWidth; }
       const bw = (el.__w || 120) / 2 + 10; el.style.left = Math.max(bw, Math.min(innerWidth - bw, q[0] * innerWidth)) + 'px'; el.style.top = Math.max(70, q[1] * innerHeight) + 'px'; el.classList.toggle('on', bb.t < bb.T - 0.25);
     }
   }

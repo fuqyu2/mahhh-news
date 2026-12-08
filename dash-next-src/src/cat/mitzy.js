@@ -13,11 +13,12 @@ const NB = 26, HMAX = 0.05 * 2.75, MAX_AO = 0.7;
 
 export class Mitzy {
   /* a: {meta, bin, noise (Texture), coat (Texture)} */
-  constructor(scene, a) {
-    const mesh = MitzyParts.parse(a.bin, a.meta), meta = a.meta;
+  /* opt (for a friend drawn on her body): { coat: Texture, pink: 0..1 nose, crown: false } */
+  constructor(scene, a, opt = {}) {
+    const mesh = a.mesh || (a.mesh = MitzyParts.parse(a.bin, a.meta)), meta = a.meta; this.opt = opt;
     this.group = new THREE.Group(); scene.add(this.group);
     this.rows = Array.from({ length: NB * 3 }, () => new THREE.Vector4());
-    this.shellCount = uniform(16); this.fluff = uniform(1); this.gain = uniform(3.8); this.lid = uniform(0);
+    this.shellCount = uniform(16); this.fluff = uniform(1); this.gain = uniform(opt.gain || 3.8);   /* how much light a painted coat gives back: high for black fur, low for pale */ this.lid = uniform(0);
     const bones = uniformArray(this.rows, 'vec4'); this.bones = bones;
 
     /* where a point of her body is once the bones have moved it (the bones already hold her place in the world) */
@@ -33,7 +34,7 @@ export class Mitzy {
       return { pos: shell ? pos.add(dir.mul(rel.mul(HMAX).mul(aUv.z).mul(this.fluff))) : pos, nor, rel };
     };
 
-    const coat = a.coat, noise = a.noise;
+    const coat = opt.coat || a.coat, noise = a.noise;
     const shade = (shell) => {
       const s = skinned(shell);
       const vN = varying(s.nor), vRel = varying(s.rel), vUv = varying(aUv.xy), vLen = varying(aUv.z), vP = varying(s.pos);
@@ -96,11 +97,11 @@ export class Mitzy {
     };
     const vc = attribute('acol', 'vec3'), gl = attribute('gloss', 'float');
     const pm = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide });
-    const alb = pow(vc, vec3(2.2)), metal = step(1.5, gl).mul(step(gl, 3.5));
+    const alb = pow(mix(vc, vc.mul(vec3(16, 9, 9)), float(this.opt.pink || 0)), vec3(2.2)), metal = step(1.5, gl).mul(step(gl, 3.5));
     pm.colorNode = alb; pm.metalnessNode = metal; pm.roughnessNode = mix(float(0.55), float(0.26), metal);
     const v = normalize(positionWorld.sub(cameraPosition)), refl = reflect(v, normalWorld);
     pm.emissiveNode = alb.mul(ambient(normalWorld)).mul(metal.oneMinus()).add(alb.mul(airColor(normalize(vec3(refl.x, abs(refl.y).add(0.02), refl.z)))).mul(metal).mul(0.85));   // gold shows the sky
-    this.head = new THREE.Mesh(part(R.shadow, R.nose), pm); this.head.matrixAutoUpdate = false; this.head.frustumCulled = false; this.head.castShadow = true; this.group.add(this.head);
+    this.head = new THREE.Mesh(part(this.opt.crown === false ? R.crown : R.shadow, R.nose), pm); this.head.matrixAutoUpdate = false; this.head.frustumCulled = false; this.head.castShadow = true; this.group.add(this.head);
 
     const E = ex.eyes, eg = new THREE.BufferGeometry(), side = new Float32Array(E.list[0][0].length / 3);
     ex.eyeRanges.forEach((r) => { for (let i = r[0]; i < r[0] + r[1]; i++) side[E.idx[i]] = r[2]; });
@@ -159,6 +160,9 @@ export class Mitzy {
     this.head.matrix.fromArray(C.headM); this.head.matrixWorldNeedsUpdate = true; this.eyes.matrix.fromArray(C.headM); this.eyes.matrixWorldNeedsUpdate = true;
   }
 }
+
+/* a friend's coat: painted on Mitzy's own layout; comes after she is walking */
+export function loadCoat(url) { return new Promise((ok, no) => new THREE.TextureLoader().load(url, (t) => { t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; ok(t); }, undefined, no)); }
 
 export function loadMitzy(base, v = '') {
   const tex = (url, repeat) => new Promise((ok, no) => new THREE.TextureLoader().load(url, (t) => { t.flipY = false; t.colorSpace = THREE.NoColorSpace; if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; } t.generateMipmaps = !!repeat; t.minFilter = repeat ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; ok(t); }, undefined, no));

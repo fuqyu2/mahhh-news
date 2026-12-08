@@ -20,7 +20,7 @@ export class Session {
   legOf(s) { return Math.max(0, Math.min(Route.LEGS.length - 1, ((s && s.leg) || 1) - 1)); }
   newGame(sv, which) { this.game = new Dash(this.rig, sv, which); this.seen = {}; const G = this.game; G.path.leg.stops.forEach((st) => { if (G.path.sAt(st.m) <= G.cat.s + 2) this.seen[st.name] = 1; }); this.firstTouch = false; this.order = []; this.touches = {}; }
   get hasNext() { return this.game.which + 1 < Route.LEGS.length; }
-  nextLeg() { const G = this.game; this.newGame(null, this.hasNext ? G.which + 1 : G.which); this.save(); }
+  nextLeg() { const G = this.game; this.newGame(G.partyList ? { friends: G.partyList() } : null, this.hasNext ? G.which + 1 : G.which); /* her friends walk on with her */ this.save(); }
   /* how far along she is, for the map */
   progress() { const s = this.game.snapshot(), L = s.L || 317, leg = this.legOf(s); return { leg, frac: Math.min(1, (s.best || 0) / L), at: Math.min(1, (s.s || 0) / L), done: !!s.done, last: leg === Route.LEGS.length - 1, started: leg > 0 || (s.best || 0) > 3 }; }
   restart() { try { localStorage.removeItem(KEY); } catch (e) { } this.newGame(null, 0); }

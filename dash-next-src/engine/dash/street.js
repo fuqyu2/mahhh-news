@@ -163,6 +163,8 @@ function bus(){ var p=geo(), W=[0.93,0.92,0.88], B=[0.16,0.36,0.62], GL=[0.30,0.
   for(var z=-4.2;z<=3.6;z+=1.2) [-1,1].forEach(function(sd){ box(p,[sd*1.21,1.85,z],[0.01,0.45,0.5],GL,0); });
   box(p,[0,1.9,5.01],[1.05,0.6,0.01],GL,0); box(p,[0,2.62,5.02],[0.8,0.15,0.01],[1.0,0.72,0.15],2); [-0.8,0.8].forEach(function(x){ box(p,[x,0.75,5.03],[0.15,0.1,0.02],[1.0,0.95,0.75],2); box(p,[x,0.85,-5.03],[0.12,0.12,0.02],[0.9,0.12,0.1],2); });
   wheels(p,[[-1.1,3.4],[1.1,3.4],[-1.1,-3.2],[1.1,-3.2]],0.5,0.32); return p; }
+/* one McDonald's fry, for Floofy to hold in her mouth: along x, centred */
+function fry(){ var p=geo(); box(p,[0,0,0],[0.08,0.012,0.012],[0.98,0.78,0.30],0); box(p,[0.081,0,0],[0.002,0.0125,0.0125],[0.85,0.62,0.22],0); return p; }
 /* where she can hop on: a soft glow laid on a vehicle, 1 x 1 */
 function glowq(){ var p=geo(); disc(p,[0,0,0],0.5,0.5,[1.0,0.85,0.4],2,20,[0,0,0]); return p; }
 function sunpatch(){ var p=geo(), c=[1.0,0.88,0.62]; disc(p,[0,0,0],0.75,0.95,c,2,28,c); disc(p,[0,-0.0005,0],1.15,1.4,c,2,28,[1,1,1]); return p; }
@@ -287,7 +289,7 @@ function paw(){ var p=geo(), c=[1,1,1]; disc(p,[0,0,-0.012],0.034,0.03,c,0,8); [
 function ring(){ var p=geo(), seg=40, st=0, c=[1.0,0.79,0.35]; for(var i=0;i<=seg;i++){ var t=TAU*i/seg; vert(p,Math.cos(t)*0.2,0,Math.sin(t)*0.2,[0,1,0],c,2); vert(p,Math.cos(t)*0.26,0,Math.sin(t)*0.26,[0,1,0],c,2); } for(i=0;i<seg;i++){ var a=st+i*2; p.idx.push(a,a+2,a+1,a+1,a+2,a+3); } return p; }
 function ridge(){ var p=geo(), n=14; for(var i=0;i<n;i++){ var x=-HALF-0.2+(i+0.5)*(2*HALF+0.4)/n; ball(p,[x,0.02,(hash(i*3.3)-0.5)*0.12],[0.34,0.2+0.07*hash(i*7.7),0.26],SNOW,1,8,5); } return p; }
 function ground(){ var p=geo(), e=140; quad(p,[-e,0,-e],[-e,0,e],[e,0,e],[e,0,-e],[0,1,0],SNOW,1); return p; }
-Street.props=function(){ return {goose:goose(),wing:wing(),plow:plow(),box:carton(),paw:paw(),ring:ring(),ridge:ridge(),ground:ground(),fire:firetruck(),beacon:beacon(),kid:kid(),guard:guard(),pigeon:pigeon(),pwing:pwing(),train:traincar(),sun:sunpatch(),vhs:vhs(),snowball:snowball(),pickup:pickup(),bus:bus(),glow:glowq()}; };
+Street.props=function(){ return {goose:goose(),wing:wing(),plow:plow(),box:carton(),paw:paw(),ring:ring(),ridge:ridge(),ground:ground(),fire:firetruck(),beacon:beacon(),kid:kid(),guard:guard(),pigeon:pigeon(),pwing:pwing(),train:traincar(),sun:sunpatch(),vhs:vhs(),snowball:snowball(),pickup:pickup(),bus:bus(),glow:glowq(),fry:fry()}; };
 /* the ground that has to be cut away for the railroad: a quad, as four [x,z] corners */
 /* the cut the trains run in, under the bridge. It is drawn on its own, after the ground above it has been cut away. */
 Street.prototype.trenchGeo=function(){

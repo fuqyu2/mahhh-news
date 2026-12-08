@@ -12,7 +12,7 @@ import { Session } from './game/session.js';
 import { setAtmosphere } from './world/atmosphere.js';
 import { makeSky, Snowfall } from './world/sky.js';
 import { StreetView } from './world/street.js';
-import { Mitzy, loadMitzy } from './cat/mitzy.js';
+import { Mitzy, loadMitzy, loadCoat } from './cat/mitzy.js';
 import { Pipeline } from './post/pipeline.js';
 import { Words } from './ui/words.js';
 import { Atlas } from './ui/atlas.js';
@@ -56,7 +56,25 @@ async function boot() {
   });
   function opening() { const G = session.game, leg = G.path.leg; if (G.cat.s < 3) words.showPlace(leg.stops[0].name, leg.title, 6); }
 
-  const dash = window.__dash = { session, stage, post, street, mitzy, governor, tiers: TIERS, crossTo };
+  /* her friends: each cat friend is Mitzy's own body in another coat. Their coats arrive after she is walking,
+     and each is made ready out of sight before it is first shown, so meeting one never costs a frame. */
+  const pals = {};
+  function pal(f) {
+    let p = pals[f.who]; if (p) return p.ready ? p : null;
+    p = pals[f.who] = { ready: false, cat: null };
+    loadCoat(BASE + 'coat_' + f.coat + '.jpg?v=1').then((coat) => {
+      p.cat = new Mitzy(scene, parts, { coat, pink: f.pink || 0, crown: false, gain: { spidey: 1.5, floofy: 1.15 }[f.who] }); p.cat.group.visible = false;
+      const done = () => { p.ready = true; }; if (renderer.compileAsync) renderer.compileAsync(p.cat.group, camera, scene).then(done, done); else done();
+    }).catch((e) => { console.warn('[dash] friend coat missing:', f.who, e); });
+    return null;
+  }
+  function drawPals(G, C, n) {
+    for (const k in pals) if (pals[k].cat) pals[k].cat.group.visible = false;
+    (G.friends || []).forEach((f) => { if (f.kind !== 'cat' || !f.cat || !f.cat.headM) return; const p = pal(f); if (!p || f.far) return;
+      p.cat.group.visible = true; p.cat.update({ rows: f.cat.rows, headM: f.cat.headM, fluff: (f.fluff || 1) * (f.cat.fluff || 1) }, f.lid, n); });
+  }
+
+  const dash = window.__dash = { session, stage, post, street, mitzy, pals, governor, tiers: TIERS, crossTo };
   let last = 0, clock = 0;
   function frame(ms) {
     const t = ms / 1000, dt = Math.min(0.05, Math.max(0.001, t - last || 0.016)); last = t; clock += dt;
@@ -65,7 +83,7 @@ async function boot() {
     dome.position.copy(camera.position); dome.scale.setScalar(tier.far * 0.9); dome.updateMatrixWorld();
     street.update(G, t, 6);
     if (shells < tier.shells && governor.fps > 50) shells++; else if (shells > tier.shells) shells--;        // her coat thickens a layer at a time
-    mitzy.update(C, G.lid, shells); snow.update(G, cam, K, tier.flakes); if (DBG.has('nosnow')) snow.sprite.visible = false;
+    mitzy.update(C, G.lid, shells); drawPals(G, C, Math.max(6, Math.round(shells * 0.6))); snow.update(G, cam, K, tier.flakes); if (DBG.has('nosnow')) snow.sprite.visible = false;
     stage.follow([C.pos[0] + (cam.h ? cam.h[0] * 6 : 0), 0, C.pos[2] + (cam.h ? cam.h[1] * 6 : 0)]);
     veil += (veilTo - veil) * Math.min(1, dt * veilRate * 3) + Math.sign(veilTo - veil) * dt * veilRate * 0.25; veil = Math.max(0, Math.min(1, veil));
     post.u.veil.value = veil; post.u.veilWarm.value = K.sunny * 0.6;
@@ -74,7 +92,7 @@ async function boot() {
     if (dash.detail) dash.detail.frame(dt, tier, camera);
     if (busy) words.hush(); else { words.bubbles(G, (p) => session.project(p)); words.ghost(session.ghost, session.ghost && session.project([C.pos[0], C.pos[1] + 0.3, C.pos[2]])); }
     words.frame(dt); governor.frame(dt);
-    if (governor.fps) words.version('next 2 · ' + (stage.isWebGPU ? 'webgpu' : 'webgl2') + ' · ' + tier.name + ' · ' + Math.round(governor.fps));
+    if (governor.fps) words.version('next 3 · ' + (stage.isWebGPU ? 'webgpu' : 'webgl2') + ' · ' + tier.name + ' · ' + Math.round(governor.fps));
   }
 
   // one frame behind the snow, so every shader is built before the curtain lifts
