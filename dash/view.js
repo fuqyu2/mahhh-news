@@ -6,15 +6,34 @@ var FLOOR=Street.FLOOR, CH=Street.CH, NOPAW=new Float32Array(16), I4=new Float32
 var FOG=[0.80,0.86,0.93], SUN=(function(){ var d=[-0.42,0.74,-0.30], l=Math.hypot(d[0],d[1],d[2]); return [d[0]/l,d[1]/l,d[2]/l]; })();
 var VS=['attribute vec3 aPos; attribute vec3 aNor; attribute vec3 aCol; attribute float aGloss;','uniform mat4 uVP, uBone; uniform mat3 uModel;','varying vec3 vP, vN, vCol; varying float vGloss;',
 'void main(){ vec3 p=(uBone*vec4(aPos,1.)).xyz; vP=p; vN=(uBone*vec4(aNor,0.)).xyz; vCol=aCol; vGloss=aGloss; gl_Position=uVP*vec4(uModel*p,1.); }'].join('\n');
-var FS=['precision highp float;','uniform vec3 uEye, uSun, uSunC, uSky, uGnd, uFog, uTint; uniform vec2 uFogR; uniform float uAlpha; uniform sampler2D uTex;','varying vec3 vP, vN, vCol; varying float vGloss;',
+var NOISE=['float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }',
+'float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y); }'].join('\n');
+var FS=['precision highp float;','uniform vec3 uEye, uSun, uSunC, uSky, uGnd, uFog, uTint; uniform vec2 uFogR, uCloudOff; uniform float uAlpha, uPatch, uSunny, uTime; uniform sampler2D uTex;','varying vec3 vP, vN, vCol; varying float vGloss;',NOISE,
 'void main(){',
 '  vec3 base=vCol*mix(vec3(1.),uTint,step(2.97,vCol.r+vCol.g+vCol.b)); vec3 N=normalize(vN), V=normalize(uEye-vP); if(dot(N,V)<0.) N=-N;',
-'  float ndl=max(dot(N,uSun),0.); vec3 col;',
+'  vec2 cp=vP.xz*0.035+uCloudOff; float cs=1.-0.72*uPatch*smoothstep(0.42,0.68,0.65*vn(cp)+0.35*vn(cp*2.3+7.1));',   // the shadows of clouds passing over
+'  float ndl=max(dot(N,uSun),0.)*cs; vec3 col;',
 '  if(vGloss>9.5){ vec4 t=texture2D(uTex,vCol.xy); if(t.a<0.5) discard; col=t.rgb*(0.80+0.20*ndl); }',
 '  else if(vGloss>1.5){ col=base; }',                                                                   // glowing: a lit window, a headlamp
-'  else { vec3 amb=mix(uGnd,uSky,N.y*0.5+0.5); col=base*(amb+uSunC*ndl); if(vGloss>0.5) col+=vec3(0.03,0.035,0.05)*pow(1.-max(dot(N,V),0.),2.); }',
+'  else { vec3 amb=mix(uGnd,uSky,N.y*0.5+0.5); col=base*(amb+uSunC*ndl); if(vGloss>0.5){ col+=vec3(0.03,0.035,0.05)*pow(1.-max(dot(N,V),0.),2.);',
+'    vec3 g=floor(vP*26.); float r=h2(g.xz+g.y*7.3); if(r>0.988){ float tw=pow(max(0.,sin(r*90.+dot(uEye,vec3(1.3,0.7,1.1))*3.+uTime*0.8)),12.); col+=vec3(1.,0.97,0.9)*tw*uSunny*cs*N.y*0.9; } } }',   // sun glinting on the snow
 '  float f=smoothstep(uFogR.x,uFogR.y,length(uEye-vP)); col=mix(col,uFog,f);',
 '  gl_FragColor=vec4(col*uAlpha,uAlpha); }'].join('\n');
+/* the sky: a fullscreen pass that works out where each pixel looks */
+var SKY_VS='attribute vec2 aP; varying vec2 vS; void main(){ vS=aP; gl_Position=vec4(aP,0.99999,1.); }';
+var SKY_FS=['precision highp float;','uniform vec3 uX, uY, uZ, uFog, uZen, uSun, uGlow; uniform float uF, uAsp, uSunny, uCloud, uTime; uniform vec2 uCloudOff; varying vec2 vS;',NOISE,
+'void main(){ vec3 d=normalize(uX*vS.x*uAsp/uF+uY*vS.y/uF-uZ); float e=d.y;',
+'  vec3 col=mix(uFog,uZen,smoothstep(-0.02,0.5,e));',
+'  vec2 q=d.xz/(max(e,0.02)+0.25)*1.4+uCloudOff*3.; float c=smoothstep(0.35,0.85,0.6*vn(q)+0.4*vn(q*2.7+3.1))*smoothstep(0.0,0.12,e);',      // soft clouds
+'  col=mix(col,mix(vec3(0.96,0.97,0.99),uFog,0.35+0.4*uCloud),c*(0.35+0.55*uCloud));',
+'  float sd=max(dot(d,uSun),0.); col+=uGlow*(pow(sd,900.)*1.6+pow(sd,40.)*0.25+pow(sd,5.)*0.08)*uSunny*(1.-c*0.7);',
+'  gl_FragColor=vec4(col,1.); }'].join('\n');
+/* falling snow: points that wrap round a box that travels with the camera */
+var SNOW_VS=['attribute vec4 aSeed; uniform mat4 uVP; uniform mat3 uModel; uniform vec3 uCenter, uWind, uEye; uniform float uBox, uT, uDens, uPx; uniform vec2 uFogR; varying float vA;',
+'void main(){ vec3 b=vec3(uBox,uBox*0.55,uBox); vec3 p=aSeed.xyz*b+uWind*uT+vec3(0.35*sin(uT*1.3+aSeed.w*61.),-(0.9+0.6*aSeed.w)*uT,0.35*cos(uT*1.1+aSeed.w*37.));',
+'  p=mod(p-uCenter+b*0.5,b)-b*0.5+uCenter; vec4 cp=uVP*vec4(uModel*p,1.); gl_Position=cp; float dist=length(p-uEye);',
+'  vA=step(aSeed.w,uDens)*(1.-smoothstep(uFogR.x*0.4,uFogR.y*0.6,dist)); gl_PointSize=clamp(0.06*uPx/cp.w,1.,10.); }'].join('\n');
+var SNOW_FS='precision mediump float; varying float vA; void main(){ vec2 c=gl_PointCoord-0.5; float r=dot(c,c); if(r>0.25||vA<0.01) discard; float a=vA*smoothstep(0.25,0.05,r)*0.9; gl_FragColor=vec4(vec3(1.,1.,1.)*a,a); }';
 function mat(x,y,z,yaw,roll,sc){ var c=Math.cos(yaw), n=Math.sin(yaw), cr=Math.cos(roll||0), sr=Math.sin(roll||0); sc=sc||1; return new Float32Array([c*cr*sc,sr*sc,-n*cr*sc,0, -c*sr*sc,cr*sc,n*sr*sc,0, n*sc,0,c*sc,0, x,y,z,1]); }
 function blobM(x,z,yaw,sx,sz,y){ var cy=Math.cos(yaw), sy=Math.sin(yaw); return new Float32Array([cy*sx,0,-sy*sx,0, 0,1,0,0, sy*sz,0,cy*sz,0, x,(y===undefined?FLOOR:y)+0.008,z,1]); }
 /* the sheet of sign faces, painted once */
@@ -30,6 +49,8 @@ function paintSigns(signs){ var cv=document.createElement('canvas'), S=Street.SH
 /* a: {meta, bin, noise, coat} */
 function View(gl,a,game){ this.gl=gl; this.fur=new Fur(gl,MitzyParts.parse(a.bin,a.meta),a.noise,a.coat,{noiseScale:a.meta.noiseScale}); var ex=this.ex=new MitzyParts.Extras(gl,a.meta); ex.room=null;
   this.prog=Fur.program(gl,VS,FS,['aPos','aNor','aCol','aGloss']); this.chunks={}; this.setGame(game);
+  this.skyP=Fur.program(gl,SKY_VS,SKY_FS,['aP']); this.tri=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,this.tri); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  this.snowP=Fur.program(gl,SNOW_VS,SNOW_FS,['aSeed']); var NS=this.nSnow=3000, sd=new Float32Array(NS*4); for(var i=0;i<NS*4;i++) sd[i]=Math.random(); this.flakes=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,this.flakes); gl.bufferData(gl.ARRAY_BUFFER,sd,gl.STATIC_DRAW);
   var P=Street.props(), o=Street.geo(), R=this.R={}, self=this; Object.keys(P).forEach(function(k){ var p=P[k], st=o.pos.length/3, i0=o.idx.length; o.pos=o.pos.concat(p.pos); o.nor=o.nor.concat(p.nor); o.col=o.col.concat(p.col); o.gl=o.gl.concat(p.gl); p.idx.forEach(function(j){ o.idx.push(j+st); }); R[k]=[i0,p.idx.length]; });
   this.props=Fur.buffers(gl,[[o.pos,3],[o.nor,3],[o.col,3],[o.gl,1]],o.idx);
   Fur.LIGHT.cone=[Math.cos(52*Math.PI/180),Math.cos(28*Math.PI/180)]; Fur.LIGHT.color=[1.0,0.97,0.92]; }
@@ -41,15 +62,20 @@ View.prototype.setGame=function(game){ var gl=this.gl, self=this; if(this.street
 View.prototype.drop=function(k){ var gl=this.gl, b=this.chunks[k]; b.a.forEach(function(x){ if(x) gl.deleteBuffer(x[0]); }); gl.deleteBuffer(b.idx); delete this.chunks[k]; };
 View.prototype.chunk=function(c){ var gl=this.gl, o=this.street.build(c); this.chunks[c]=Fur.buffers(gl,[[o.pos,3],[o.nor,3],[o.col,3],[o.gl,1]],o.idx); };
 /* keep the pieces of street near her built, one new piece a frame at most, and let go of the ones far behind */
-View.prototype.stream=function(s,all){ var gl=this.gl, st=this.street, cur=Math.floor((s-st.path.s0)/CH), lo=Math.max(0,cur-1), hi=Math.min(st.nCh-1,cur+3), c, self=this;
+View.prototype.stream=function(s,all){ var gl=this.gl, st=this.street, cur=Math.floor((s-st.path.s0)/CH), lo=Math.max(0,cur-1), hi=Math.min(st.nCh-1,cur+6), c, self=this;
   for(c=lo;c<=hi;c++) if(!this.chunks[c]){ this.chunk(c); if(!all) break; }
   Object.keys(this.chunks).forEach(function(k){ if(+k<lo-1||+k>hi+1) self.drop(k); }); return [lo,hi]; };
-View.prototype.draw=function(G,width,height,t,shells){ var gl=this.gl, ex=this.ex, fur=this.fur, cam=G.cam, C=G.cat, self=this, path=G.path, h=cam.h||[0,-1];
-  Fur.aim([C.pos[0],C.pos[1]+0.25,C.pos[2]],[C.pos[0]-h[0]*1.8-h[1]*1.2,C.pos[1]+8.2,C.pos[2]-h[1]*1.8+h[0]*1.2]);
+View.prototype.draw=function(G,width,height,t,shells){ var gl=this.gl, ex=this.ex, fur=this.fur, cam=G.cam, C=G.cat, self=this, path=G.path, K=G.sky;
+  var hx=cam.eye[0]-C.pos[0], hz=cam.eye[2]-C.pos[2], hl=Math.hypot(hx,hz)||1; hx/=hl; hz/=hl;                                        // her key light comes from over the camera's shoulder
+  Fur.aim([C.pos[0],C.pos[1]+0.25,C.pos[2]],[C.pos[0]+hx*1.8-hz*1.2,C.pos[1]+8.2,C.pos[2]+hz*1.8+hx*1.2]); var fk=K.furK, gw=K.glow; Fur.LIGHT.color=[fk*(0.82+0.18*gw[0]),fk*(0.80+0.17*gw[1]),fk*(0.78+0.14*gw[2])];
   var M=fur.frame({eye:cam.eye,target:cam.target,fov:90,zoom:cam.zoom,near:cam.near,far:cam.far,width:width,height:height,time:t});
-  var p=this.prog, L=p.L, range=this.stream(C.s,!this.started); this.started=true;
-  gl.useProgram(p); gl.disable(gl.CULL_FACE); gl.uniformMatrix4fv(L.uVP,false,M.VP); gl.uniformMatrix3fv(L.uModel,false,M.model); gl.uniform3fv(L.uEye,M.eyeObj); gl.uniform3fv(L.uSun,SUN); gl.uniform3f(L.uSunC,0.50,0.44,0.33); gl.uniform3f(L.uSky,0.60,0.67,0.80); gl.uniform3f(L.uGnd,0.50,0.53,0.62);
-  gl.uniform3fv(L.uFog,FOG); gl.uniform2f(L.uFogR,26,62); gl.uniform3f(L.uTint,1,1,1); gl.uniform1f(L.uAlpha,1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,this.sheet); gl.uniform1i(L.uTex,0);
+  var p=this.prog, L=p.L, range=this.stream(C.s,!this.started); this.started=true; var co=[K.wind[0]*G.t*0.006,K.wind[2]*G.t*0.006];
+  // the sky first, behind everything
+  var sp=this.skyP, SL=sp.L, mc=M.cam; gl.useProgram(sp); gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.CULL_FACE); for(var ai=1;ai<8;ai++) gl.disableVertexAttribArray(ai); gl.bindBuffer(gl.ARRAY_BUFFER,this.tri); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  gl.uniform3fv(SL.uX,mc.x); gl.uniform3fv(SL.uY,mc.y); gl.uniform3fv(SL.uZ,mc.z); gl.uniform1f(SL.uF,mc.f); gl.uniform1f(SL.uAsp,mc.asp); gl.uniform3fv(SL.uFog,K.fog); gl.uniform3fv(SL.uZen,K.zen); gl.uniform3fv(SL.uSun,K.sun); gl.uniform3fv(SL.uGlow,K.glow);
+  gl.uniform1f(SL.uSunny,K.sunny); gl.uniform1f(SL.uCloud,K.cloud); gl.uniform2f(SL.uCloudOff,co[0],co[1]); gl.drawArrays(gl.TRIANGLES,0,3); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+  gl.useProgram(p); gl.disable(gl.CULL_FACE); gl.uniformMatrix4fv(L.uVP,false,M.VP); gl.uniformMatrix3fv(L.uModel,false,M.model); gl.uniform3fv(L.uEye,M.eyeObj); gl.uniform3fv(L.uSun,K.sun); gl.uniform3fv(L.uSunC,K.sunC); gl.uniform3fv(L.uSky,K.sky); gl.uniform3fv(L.uGnd,K.gnd);
+  gl.uniform3fv(L.uFog,K.fog); gl.uniform2fv(L.uFogR,K.fogR); gl.uniform2f(L.uCloudOff,co[0],co[1]); gl.uniform1f(L.uPatch,0.35+0.65*Math.min(1,K.cloud*2.5)*(1-Math.max(0,(K.cloud-0.7)/0.25))); gl.uniform1f(L.uSunny,K.sunny); gl.uniform1f(L.uTime,t); gl.uniform3f(L.uTint,1,1,1); gl.uniform1f(L.uAlpha,1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,this.sheet); gl.uniform1i(L.uTex,0);
   var pb=this.props, R=this.R; function prop(k,m){ gl.uniformMatrix4fv(L.uBone,false,m); gl.drawElements(gl.TRIANGLES,R[k][1],pb.type,R[k][0]*pb.ib); }
   var cut=this.cut&&this.holeB&&Math.abs(this.street.trench[0]-C.s)<90;
   if(cut){ gl.clearStencil(0); gl.clear(gl.STENCIL_BUFFER_BIT); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.ALWAYS,1,0xff); gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE); gl.colorMask(false,false,false,false); gl.depthMask(false);
@@ -92,7 +118,15 @@ View.prototype.draw=function(G,width,height,t,shells){ var gl=this.gl, ex=this.e
   gl.enable(gl.CULL_FACE); fur.coat(M,{bones:C.rows,fluff:C.fluff,shells:shells});
   if(ex.hairs){ pp=ex.wp; ex.common(pp,M); gl.uniform2f(pp.L.uPx,2/M.width,2/M.height); gl.uniform1f(pp.L.uW,Math.max(1,height/900)); gl.uniform1f(pp.L.uLit,1); gl.uniform4fv(pp.L.uPaw,NOPAW);
     gl.disable(gl.CULL_FACE); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA); Fur.bind(gl,ex.hairs); gl.uniform4fv(pp.L.uB,C.rows); gl.drawElements(gl.TRIANGLES,ex.hairs.n,ex.hairs.type,0); gl.depthMask(true); gl.enable(gl.CULL_FACE); }
+  // falling snow, in front of everything, when the weather brings it
+  if(K.snow>0.01){ var np=this.snowP, NL=np.L, tg=cam.target, ey=cam.eye; gl.useProgram(np); for(ai=1;ai<8;ai++) gl.disableVertexAttribArray(ai); gl.bindBuffer(gl.ARRAY_BUFFER,this.flakes); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
+    gl.uniformMatrix4fv(NL.uVP,false,M.VP); gl.uniformMatrix3fv(NL.uModel,false,M.model); gl.uniform3f(NL.uCenter,tg[0]+(ey[0]-tg[0])*0.45,tg[1]+(ey[1]-tg[1])*0.45,tg[2]+(ey[2]-tg[2])*0.45); gl.uniform3fv(NL.uWind,K.wind); gl.uniform3fv(NL.uEye,ey);
+    gl.uniform1f(NL.uBox,34); gl.uniform1f(NL.uT,G.t); gl.uniform1f(NL.uDens,K.snow); gl.uniform1f(NL.uPx,M.f*height/2); gl.uniform2fv(NL.uFogR,K.fogR);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.drawArrays(gl.POINTS,0,this.nSnow); }
   gl.disable(gl.BLEND); gl.depthMask(true); return M; };
+/* where a point in the world lands on the screen, as fractions of its width and height (or null if behind the camera) */
+View.project=function(M,p){ var c=M.cam, d=[p[0]-c.eye[0],p[1]-c.eye[1],p[2]-c.eye[2]], zc=-(d[0]*c.z[0]+d[1]*c.z[1]+d[2]*c.z[2]); if(zc<0.05) return null;
+  var xs=(d[0]*c.x[0]+d[1]*c.x[1]+d[2]*c.x[2])/zc*c.f/c.asp, ys=(d[0]*c.y[0]+d[1]*c.y[1]+d[2]*c.y[2])/zc*c.f; return [(xs+1)/2,(1-ys)/2]; };
 /* the point on the ground under a place on the screen (fractions of its width and height), or null */
 View.floorAt=function(M,fx,fy){ var c=M.cam, nx=fx*2-1, ny=1-fy*2, x=c.x, y=c.y, z=c.z, d=[x[0]*nx*c.asp/c.f+y[0]*ny/c.f-z[0],x[1]*nx*c.asp/c.f+y[1]*ny/c.f-z[1],x[2]*nx*c.asp/c.f+y[2]*ny/c.f-z[2]];
   if(d[1]>-0.04) return null; var k=(FLOOR-c.eye[1])/d[1]; return [c.eye[0]+d[0]*k,c.eye[2]+d[2]*k]; };

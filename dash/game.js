@@ -5,8 +5,8 @@
    Nothing here draws; view.js does that. The same file runs in the motion check (tools/audit.js). */
 (function(root){
 var CJS=typeof module!=='undefined'&&module.exports;
-var Cat=CJS?require('../chase/cat.js'):root.Cat, Route=CJS?require('./route.js'):root.Route, Poses=CJS?require('../fur/poses.js'):root.Poses;
-var PP=Poses.P, PI=Math.PI, TAU=2*PI, FLOOR=Cat.FLOOR, HALF=Route.HALF, BACK=0.42, FRONT=0.60, BODY_R=0.25, LIM=HALF-BODY_R-0.12, HOPH=0.24;
+var Cat=CJS?require('../chase/cat.js'):root.Cat, Route=CJS?require('./route.js'):root.Route, Poses=CJS?require('../fur/poses.js'):root.Poses, Sky=CJS?require('./sky.js'):root.Sky, Rig=CJS?require('../fur/rig.js'):root.Rig;
+var PP=Poses.P, PI=Math.PI, TAU=2*PI, FLOOR=Cat.FLOOR, HALF=Route.HALF, BACK=0.42, FRONT=0.60, BODY_R=0.25, LIM=HALF-BODY_R-0.12, HOPH=0.24, RUN=4.2, WALK=1.8, FLIPV=6.4, HOPV=4.6;
 function clamp(x,a,b){ return x<a?a:x>b?b:x; }
 function lerp(a,b,t){ return a+(b-a)*t; }
 function sstep(a,b,x){ var t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); }
@@ -16,13 +16,17 @@ function ease(o,key,target,rate,dt){ var y=o[key]-target, v=o[key+'V']||0, e=Mat
 /* Mitzy: the cat from the chase, who can also curl up asleep. Like everything about her, sleep is something she eases into. */
 function Mitzy(rig,o){ Cat.call(this,rig,o); this.napW=o.nap?1:0; this.napT=this.napW; this.s=o.s||0; this.d=o.d||0; }
 Mitzy.prototype=Object.create(Cat.prototype);
+/* her whole body turned about her middle, for the backflip: nose up and over, eased in and out so nothing snaps */
+Mitzy.prototype.place=function(){ var rig=this.rig, P=this.pose(), F=this.flip, place={pos:this.pos,yaw:this.yaw};
+  if(F){ var u=clamp(F.t/F.T,0,1), a=-TAU*sstep(0.06,0.94,u); if(Math.abs(a)>1e-4&&Math.abs(a+TAU)>1e-4){ place.tilt=Rig.q.axis([1,0,0],a); place.pivot=[0,0.32,0]; } }
+  rig.update(P,place); this.rows.set(rig.rows); this.headM=rig.mat4('head'); this.headP=rig.gp[rig.I.head].slice(); this.headC=rig.carry('head',[0,0.78,0.70]); };
 Mitzy.prototype.pose=function(){ var P=Cat.prototype.pose.call(this); if(this.napW>0.002){ P=this.rig.blend(P,this.rig.solve(PP.sleep({})),sstep(0,1,this.napW)); this.P=P; } return P; };
 
 /* which: the leg (0 is the first). save: what was kept from last time on this leg ({s,d,best,seen,done}), or nothing */
 function Dash(rig,save,which){ save=save||{}; which=which||0; var leg=Route.LEGS[which], path=this.path=new Route.Path(leg), L=path.L, ob=leg.ob||{}, self=this; this.which=which; this.leg=leg; this.rig=rig; this.t=0; this.L=L;
   var s=clamp(save.s||0,0,L-5), d=clamp(save.d||0,-2.6,2.6), xz=path.xz(s,d), p=path.at(s);
   this.cat=new Mitzy(rig,{name:'mitzy',x:xz[0],z:xz[1],yaw:Math.atan2(p.tx,p.tz),nap:true,sit:true,s:s,d:d});
-  this.state='nap'; this.finger=null; this.best=Math.max(s,save.best||0); this.done=!!save.done; this.idle=0; this.hintW=0; this.arriveT=0; this.sat=false;
+  this.state='nap'; this.startS=s; this.finger=null; this.best=Math.max(s,save.best||0); this.done=!!save.done; this.idle=0; this.hintW=0; this.arriveT=0; this.sat=false;
   this.ridges=(ob.ridges||[]).map(function(m){ return path.sAt(m); });
   this.box={done:true,phase:'',t:0,kind:''}; if(ob.distract){ var D=ob.distract, bs=path.sAt(D.m)+(D.ds||0), bx=path.xz(bs,D.d), bp=path.at(bs); this.box={kind:D.kind,s:bs,d:D.d,x:bx[0],z:bx[1],yaw:Math.atan2(bp.tz,-bp.tx)+0.25,done:!!save.box,phase:'',t:0}; }
   this.geese={s:0,q:-7.4,dir:1,v:0,pause:1.5,list:[],kind:''}; if(ob.crossers){ var kids=ob.crossers.kind==='kids', n=kids?4:5, sp=kids?1.75:1.25; this.geese.kind=ob.crossers.kind; this.geese.s=path.sAt(ob.crossers.m); this.geese.speed=kids?0.7:0.85;
@@ -30,14 +34,20 @@ function Dash(rig,save,which){ save=save||{}; which=which||0; var leg=Route.LEGS
   this.vehicle=ob.vehicle||null; this.plow=null; this.plowSeen=false; this.solids=[]; this.prints=[]; this.walked=0; this.side=1;
   this.pigeons=null; if(ob.pigeons){ this.pigeons={s:path.sAt(ob.pigeons.m),hops:0,list:[]}; for(i=0;i<6;i++) this.pigeons.list.push({i:i,ds:(hash(i*3.1)-0.5)*3,d:(hash(i*7.7)-0.5)*4.4,y:0,vy:0,peck:hash(i)*6,yaw:hash(i*5.3)*6.28,x:0,z:0}); this.placePigeons(); }
   this.bridge=leg.bridge?[path.sAt(leg.bridge[0]),path.sAt(leg.bridge[1])]:null; this.train=ob.train?{t:-1,pos:-90,on:false,seen:false}:null; if(this.bridge){ var bm=(this.bridge[0]+this.bridge[1])/2, ba=path.at(bm); this.trainAt={s:bm,x:ba.x,z:ba.z,tx:ba.tx,tz:ba.tz}; }
-  this.hx=p.tx; this.hz=p.tz; this.focus=[xz[0]+p.tx*2.4,FLOOR+0.45,xz[1]+p.tz*2.4]; this.wide=1; this.closeW=0; this.cam={eye:[0,6,10],target:[0,0,0],zoom:3,near:1,far:70};
+  // where she walks rather than runs: the landmarks, the crossing, the patch of sun, the pigeons, the bridge, the start and the end
+  var Z=this.zones=[[-20,6],[L-14,L+20]]; (leg.marks||[]).forEach(function(mk){ var ms=path.sAt(mk.m); Z.push([ms-9,ms+7]); }); if(ob.crossers) Z.push([this.geese.s-10,this.geese.s+5]); if(ob.distract) Z.push([this.box.s-8,this.box.s+3]); if(this.pigeons) Z.push([this.pigeons.s-8,this.pigeons.s+12]); if(this.bridge) Z.push([this.bridge[0]-3,this.bridge[1]+1]);
+  // the places where she stops a moment and turns to you, with the place behind her
+  this.poses=[]; (leg.stops||[]).forEach(function(st){ if(st.m<=0||st.m>=leg.metres-5||/(Street|Road|Lane|St|Rd|Ln)$/.test(st.name)) return; var ps=path.sAt(st.m), side=1, best=1e9; (leg.marks||[]).forEach(function(mk){ var e=Math.abs(mk.m-st.m); if(e<best&&e<60){ best=e; side=mk.side==='R'?-1:1; } }); self.poses.push({s:ps+1.5,name:st.name,side:side,done:ps+1.5<s+2}); });
+  this.poseT=0; this.posing=null; this.poseW=0; this.zoneW=0; this.glance=0; this.glanceAt=9+hash(which+1)*6; this.runW=0; this.cap=WALK; this.dodge=null; this.skyOff=hash(which*7.3+0.5)*Sky.LOOP; this.sky=Sky.at(which,s/L,0,this.skyOff); this.flips=0;
+  this.hx=p.tx; this.hz=p.tz; this.focus=[xz[0]+p.tx*2.4,FLOOR+0.45,xz[1]+p.tz*2.4]; this.wide=1; this.closeW=0; this.cam={eye:[0,6,10],target:[0,0,0],zoom:3,near:1,far:160};
   this.world={collide:function(x,z,r,h,cat){ return self.collide(x,z,r,h,cat); }}; this.moveGeese(0.016); this.cat.place(); this.camera(0.016,0.75); this.wide=1; }
+Dash.prototype.inZone=function(s){ for(var i=0;i<this.zones.length;i++){ var z=this.zones[i]; if(s>z[0]&&s<z[1]) return true; } return false; };
 function hash(x){ var s=Math.sin(x*127.1+311.7)*43758.5453; return s-Math.floor(s); }
 /* keep her on the road and out of anything solid. She is eased out, never snapped out. */
 Dash.prototype.collide=function(x,z,r,h,cat){ if(!cat||cat.free) return [x,z]; var path=this.path, L=this.L, self=this, s=Math.sin(cat.yaw), k=Math.cos(cat.yaw), offs=[[-s*BACK,-k*BACK],[s*(FRONT-BACK)/2,k*(FRONT-BACK)/2],[s*FRONT,k*FRONT]], q=[x,z];
   for(var it=0;it<2;it++) offs.forEach(function(off,i){ var px=q[0]+off[0], pz=q[1]+off[1], loc=path.locate(px,pz,cat.s), ls=clamp(loc.s,-1.8,L+1.4), ld=clamp(loc.d,-LIM,LIM), nx=px, nz=pz;
     if(h<HOPH&&i!==2) self.ridges.forEach(function(rs){ var e=ls-rs, lim=0.2+BODY_R*0.8; if(Math.abs(e)<lim) ls=rs+(e<0?-lim:lim); });         // a plow ridge: solid unless she is in the air over it
-    if(ls!==loc.s||ld!==loc.d){ var xz=path.xz(ls,ld); nx=xz[0]; nz=xz[1]; }
+    if(ls!==loc.s||ld!==loc.d){ var ta=path.at(loc.s), es=ls-loc.s, ed=ld-loc.d; nx=px+ta.tx*es+ta.tz*ed; nz=pz+ta.tz*es-ta.tx*ed; }   // move only by the correction, so a point held at the edge never drags her back
     self.solids.forEach(function(o){ if(h>o.top) return; var dx=nx-o.x, dz=nz-o.z, l=Math.hypot(dx,dz), rr=o.r+BODY_R; if(l>=rr) return; if(l<1e-5){ dx=o.bx||1; dz=o.bz||0; l=1; } dx/=l; dz/=l;
       if(o.bx!==undefined){ dx+=o.bx*0.45; dz+=o.bz*0.45; var m=Math.hypot(dx,dz); dx/=m; dz/=m; } nx=o.x+dx*rr; nz=o.z+dz*rr; });
     q=[q[0]+nx-px,q[1]+nz-pz]; });
@@ -61,9 +71,18 @@ Dash.prototype.step=function(dt,inp){ inp=inp||{}; this.t+=dt; var C=this.cat, p
   C.napT=(this.state==='nap'||(this.state==='sun'&&B.phase==='in'))?1:0; ease(C,'napW',C.napT,2.4,dt); C.napW=clamp(C.napW,0,1); var awake=C.napW<0.02;
   var w={to:null,speed:2.3,sit:true,look:null}, here=path.at(C.s);
   if(this.state==='play'){
-    if(finger&&awake){ var f=path.locate(finger[0],finger[1],C.s,30), to=path.xz(clamp(f.s,-1.2,L+0.6),clamp(f.d,-3.0,3.0)), dist=Math.hypot(to[0]-C.pos[0],to[1]-C.pos[2]); w.to=to; w.speed=lerp(1.25,2.5,sstep(1.0,3.6,dist)); this.finger=to; this.fs=f.s; this.fd=f.d; this.idle=0; }
+    if(finger&&awake){ var f=path.locate(finger[0],finger[1],C.s,30), to=path.xz(clamp(f.s,-1.2,L+0.6),clamp(f.d,-3.0,3.0)), dist=Math.hypot(to[0]-C.pos[0],to[1]-C.pos[2]); w.to=to; w.speed=Math.min(dist<3.6?lerp(1.25,2.5,sstep(1.0,3.6,dist)):lerp(2.5,RUN,sstep(3.6,9,dist)),this.cap); this.finger=to; this.fs=f.s; this.fd=f.d; this.idle=0; }
     else this.idle+=dt;
     var PL=this.plow; if(w.to&&PL&&PL.s-C.s>-2.8&&PL.s-C.s<7.5&&this.fs>C.s+0.5&&(C.d>-1.3||this.fd>-1.3)){ w.to=path.xz(Math.min(Math.max(this.fs,C.s+1.5),C.s+2.6),-1.9); w.speed=Math.max(w.speed,2.0); }   // the plow is in the way: she walks round it on the open side
+    // the gestures: tap her for a backflip, flick up to jump, flick sideways to dodge
+    if(awake&&inp.tapCat&&!C.air&&!C.leap){ if(C.jump(FLIPV,0)){ C.flip={t:0,T:2*FLIPV/Cat.GRAV}; this.flips++; } }
+    else if(awake&&inp.flick==='up'&&!C.air&&!C.leap) C.jump(HOPV,Math.max(1.4,C.v));
+    else if(awake&&(inp.flick==='left'||inp.flick==='right')&&!this.dodge&&!C.leap&&!C.air){ var dside=inp.flick==='left'?1:-1, dto=clamp(C.d+dside*1.9,-LIM+0.1,LIM-0.1); if(Math.abs(dto-C.d)>0.3){ this.dodge={t:0,T:0.42,from:C.d,to:dto}; C.jump(2.6,C.v); } }
+    // now and then she glances back at you over her shoulder
+    if(this.glance>0) this.glance-=dt; else if(this.t>this.glanceAt&&C.v>0.8&&!C.air){ this.glance=1.5; this.glanceAt=this.t+13+hash(this.t)*10; }
+    if(this.glance>0&&w.to){ w.look=cam.eye; w.speed*=0.75; }
+    // at a landmark she stops a moment and turns to you
+    if(awake&&!C.air&&!C.flip) this.poses.forEach(function(ps){ if(!ps.done&&C.s>ps.s&&self.state==='play'){ ps.done=true; self.state='pose'; self.posing=ps; self.poseT=0; } });
     if(!B.done&&awake&&!C.air&&Math.hypot(B.x-C.pos[0],B.z-C.pos[2])<3.5&&C.s<B.s+0.5){ this.state=B.kind==='sun'?'sun':'box'; B.phase='go'; B.t=0; }       // a box, or a patch of sun. She has to.
     var TR=this.train; if(TR&&TR.on&&!TR.seen&&Math.abs(C.s-this.trainAt.s)<9&&TR.pos>-30&&TR.pos<8&&!C.air){ this.state='watch'; }
     if(C.s>L-3.4&&!C.air){ this.state='arrive'; this.arriveT=0; this.sat=false; } }
@@ -77,15 +96,20 @@ Dash.prototype.step=function(dt,inp){ inp=inp||{}; this.t+=dt; var C=this.cat, p
     if(B.phase==='go'){ var spt=[B.x,B.z]; if(Math.hypot(spt[0]-C.pos[0],spt[1]-C.pos[2])>0.25&&B.t<4){ w.to=spt; w.speed=1.3; } else { B.phase='in'; B.t=0; } }
     else if(B.phase==='in'){ w={to:null,sit:true,look:null}; if(inp.down&&B.t>1.2){ B.phase='out'; B.t=0; } }
     else { w={to:null,sit:true,look:cam.eye}; if(C.napW<0.02){ B.done=true; B.phase=''; this.state='play'; } } }
+  if(this.state==='pose'){ this.poseT+=dt; this.idle=0; var pe=this.poseEye(); w={to:null,sit:true,face:Math.atan2(pe[0]-C.pos[0],pe[2]-C.pos[2]),look:[pe[0],pe[1]-0.6,pe[2]]}; if(this.poseT>3.6||(inp.down&&this.poseT>1.2)){ this.state='play'; this.posing=null; } }
   if(this.state==='watch'){ var TT=this.train, ta=this.trainAt, tp=[ta.x+ta.tz*TT.pos,FLOOR-1.6,ta.z-ta.tx*TT.pos]; w={to:null,sit:true,face:Math.atan2(tp[0]-C.pos[0],tp[2]-C.pos[2]),look:tp}; this.idle=0; if(TT.pos>14||!TT.on){ TT.seen=true; this.state='play'; } }
   if(this.state==='arrive'){ this.arriveT+=dt; this.idle=0; var spot=path.xz(L-1.3,this.leg.finish==='mcd'?-2.6:-0.9); if(!this.sat&&Math.hypot(spot[0]-C.pos[0],spot[1]-C.pos[2])>0.3&&this.arriveT<5){ w.to=spot; w.speed=1.5; } else { this.sat=true; w={to:null,sit:true,face:Math.atan2(-this.hx,-this.hz),look:cam.eye}; this.done=true; } }
   // what she looks at: a goose in her way, the plow, the road ahead; the person holding the iPad when she has nothing to do
   var G=this.geese, P=this.plow, near=null, nd=3.6; G.list.forEach(function(g){ var e=Math.hypot(g.x-C.pos[0],g.z-C.pos[2]); if(e<nd){ nd=e; near=g; } });
   var PG=this.pigeons, pn=null; if(PG&&!PG.gone) PG.list.forEach(function(b){ var e=Math.hypot(b.x-C.pos[0],b.z-C.pos[2]); if(e<5&&(!pn||e<pn[0])) pn=[e,b]; });
   if(!w.look){ if(near) w.look=[near.x,FLOOR+0.9+near.y,near.z]; else if(pn) w.look=[pn[1].x,FLOOR+0.15+pn[1].y,pn[1].z]; else if(P&&Math.abs(P.s-C.s)<10) w.look=[P.x,FLOOR+1.2,P.z]; else if(w.to){ var a=path.at(C.s+5); w.look=[a.x,FLOOR+0.55,a.z]; } else if(this.idle>1.5) w.look=cam.eye; }
+  C.lookMax=this.glance>0?100:75; ease(this,'cap',this.inZone(C.s)?WALK:RUN,1.6,dt);
   // she hops a plow ridge by herself
   if(!C.air&&!C.leap&&awake){ var vs=C.v*(Math.sin(C.yaw)*here.tx+Math.cos(C.yaw)*here.tz); this.ridges.forEach(function(rs){ var e=(rs-C.s)*(vs>0?1:-1); if(Math.abs(vs)>0.55&&e>0&&e<1.0+0.12*Math.abs(vs)) C.jump(4.3,2.6); }); }
-  var px=C.pos[0], pz=C.pos[2]; C.step(dt,w,this.world); var loc=path.locate(C.pos[0],C.pos[2],C.s); C.s=loc.s; C.d=loc.d; this.best=Math.max(this.best,C.s);
+  var px=C.pos[0], pz=C.pos[2]; C.step(dt,w,this.world);
+  if(this.dodge){ var DG=this.dodge; DG.t+=dt; var du=clamp(DG.t/DG.T,0,1), dl=path.locate(C.pos[0],C.pos[2],C.s), da=path.at(dl.s), dd=lerp(DG.from,DG.to,sstep(0,1,du))-dl.d; C.pos[0]+=da.tz*dd; C.pos[2]-=da.tx*dd; if(du>=1) this.dodge=null; }
+  if(C.flip){ C.flip.t+=dt; if(!C.air&&C.flip.t>0.1) C.flip=null; }
+  var loc=path.locate(C.pos[0],C.pos[2],C.s); C.s=loc.s; C.d=loc.d; this.best=Math.max(this.best,C.s);
   // nobody gets stuck: pressed against a ridge and still wanting to go, she hops it
   var nearRidge=this.ridges.some(function(rs){ return Math.abs(rs-C.s)<1.1; }); C.stuck=(w.to&&!C.air&&C.v>0.6&&C.vg<0.5*C.v&&nearRidge)?(C.stuck||0)+dt:0; if(C.stuck>0.3){ C.stuck=0; C.jump(4.3,2.6); }
   this.moveGeese(dt,!!w.to); this.movePlow(dt); this.movePigeons(dt); this.moveTrain(dt); P=this.plow;
@@ -96,7 +120,9 @@ Dash.prototype.step=function(dt,inp){ inp=inp||{}; this.t+=dt; var C=this.cat, p
   // her prints in the snow
   if(!C.air&&!C.leap){ this.walked+=Math.hypot(C.pos[0]-px,C.pos[2]-pz); if(this.walked>0.34){ this.walked=0; this.side=-this.side; var cy=Math.cos(C.yaw), sy=Math.sin(C.yaw); this.prints.push({x:C.pos[0]+cy*0.1*this.side-sy*0.25,z:C.pos[2]-sy*0.1*this.side-cy*0.25,yaw:C.yaw,t:this.t}); if(this.prints.length>44) this.prints.shift(); } }
   ease(this,'hintW',this.state==='play'&&this.idle>8?1:0,2.5,dt); this.hintW=clamp(this.hintW,0,1);
-  this.lid=Math.max(C.lid,sstep(0.25,0.8,C.napW)); C.place(); };
+  this.lid=Math.max(C.lid,sstep(0.25,0.8,C.napW)); this.sky=Sky.at(this.which,clamp(C.s/L,0,1),this.t,this.skyOff); C.place(); };
+/* where the camera stands when she poses: across the road from the landmark, a little ahead, so the place is behind her */
+Dash.prototype.poseEye=function(){ var C=this.cat, ps=this.posing||{side:1}, a=this.path.at(C.s), lx=a.tz, lz=-a.tx; return [C.pos[0]-lx*ps.side*3.4+a.tx*1.6,FLOOR+1.55,C.pos[2]-lz*ps.side*3.4+a.tz*1.6]; };
 /* the pigeons in town: they peck, and when she comes close they flutter a few strides up the road; the third time they fly off */
 Dash.prototype.placePigeons=function(){ var PG=this.pigeons, path=this.path; PG.list.forEach(function(b){ var xz=path.xz(PG.s+b.ds,b.d); b.x=xz[0]; b.z=xz[1]; }); };
 Dash.prototype.movePigeons=function(dt){ var PG=this.pigeons, C=this.cat, path=this.path; if(!PG||PG.gone) return;
@@ -113,14 +139,21 @@ Dash.prototype.hop=function(to,T,keep,phase){ var C=this.cat, y=C.yaw; C.free=tr
 Dash.prototype.hints=function(){ var out=[], C=this.cat, path=this.path; for(var i=0;i<8;i++){ var s=C.s+1.3+i*0.72, d=C.d*Math.max(0,1-i/5)+(i%2?0.11:-0.11), p=path.at(s), xz=path.xz(s,d); out.push([xz[0],xz[1],Math.atan2(p.tx,p.tz)]); } return out; };
 Dash.prototype.snapshot=function(){ var C=this.cat; return {v:2,leg:this.which+1,s:Math.round(C.s*100)/100,d:Math.round(C.d*100)/100,best:Math.round(this.best*100)/100,box:this.box.done,done:this.done,L:this.L}; };
 /* the camera rides behind and above her and turns with the road, so up the screen is always the way home */
-Dash.prototype.camera=function(dt,asp){ var C=this.cat, p=this.path.at(C.s+3.5), a=Math.min(1,dt*1.5); this.hx+=(p.tx-this.hx)*a; this.hz+=(p.tz-this.hz)*a; var l=Math.hypot(this.hx,this.hz)||1, hx=this.hx/l, hz=this.hz/l;
-  var ft=[C.pos[0]+hx*3.4,FLOOR+0.45,C.pos[2]+hz*3.4]; a=Math.min(1,dt*3.2); for(var i=0;i<3;i++) this.focus[i]+=(ft[i]-this.focus[i])*a;
-  ease(this,'wide',this.state==='nap'?1:0,1.1,dt); var wd=clamp(this.wide,0,1.2), el=(asp>1?0.56:0.66)+0.10*wd, dd=11+3.5*wd, half=Math.max(5.0,5.5/asp)*(1+0.2*wd);
+/* the camera rides behind and above her, low enough to see the road ahead to the horizon, and turns with the road, so up the screen is always the way home.
+   It pulls back when she runs, comes in where there is something to see, and swings round to her face when she poses. */
+Dash.prototype.camera=function(dt,asp){ var C=this.cat, path=this.path, land=asp>1, p=path.at(C.s+5), a=Math.min(1,dt*1.5); this.hx+=(p.tx-this.hx)*a; this.hz+=(p.tz-this.hz)*a; var l=Math.hypot(this.hx,this.hz)||1, hx=this.hx/l, hz=this.hz/l;
+  ease(this,'runW',sstep(2.6,4.0,C.v),1.2,dt); ease(this,'zoneW',this.inZone(C.s)?1:0,0.9,dt); var rw=clamp(this.runW,0,1), zw=clamp(this.zoneW,0,1);
+  var ahead=(land?3.4:4.6)+1.6*rw-0.8*zw, ft=[C.pos[0]+hx*ahead,FLOOR+0.45,C.pos[2]+hz*ahead]; a=Math.min(1,dt*3.2); for(var i=0;i<3;i++) this.focus[i]+=(ft[i]-this.focus[i])*a;
+  ease(this,'wide',this.state==='nap'?1:0,1.1,dt); var wd=clamp(this.wide,0,1.2), el=(land?0.34:0.40)+0.16*wd+0.05*zw, dd=10.5+3.5*wd+2.5*rw-1.6*zw, half=Math.max(4.9,5.3/asp)*(1+0.2*wd+0.12*rw-0.10*zw);
   var eyeG=[this.focus[0]-hx*dd*Math.cos(el),this.focus[1]+dd*Math.sin(el),this.focus[2]-hz*dd*Math.cos(el)];
   var close=(this.state==='arrive'&&this.sat)||(this.state==='box'&&this.box.phase==='in'&&this.box.t>0.5)||(this.state==='sun'&&this.box.phase==='in'&&this.box.t>1)?1:0; ease(this,'closeW',close,1.4,dt); var e=sstep(0,1,clamp(this.closeW,0,1));
   var tC=[C.pos[0],C.pos[1]+0.5,C.pos[2]], eyeC=[tC[0]-hx*4.4,tC[1]+2.7,tC[2]-hz*4.4], hC=Math.max(1.5,1.25/asp);
-  this.cam={eye:[lerp(eyeG[0],eyeC[0],e),lerp(eyeG[1],eyeC[1],e),lerp(eyeG[2],eyeC[2],e)],target:[lerp(this.focus[0],tC[0],e),lerp(this.focus[1],tC[1],e),lerp(this.focus[2],tC[2],e)],near:1,far:70,h:[hx,hz]};
-  var dc=Math.hypot(this.cam.eye[0]-this.cam.target[0],this.cam.eye[1]-this.cam.target[1],this.cam.eye[2]-this.cam.target[2]); this.cam.zoom=dc/lerp(half,hC,e); return this.cam; };
+  var eye=[lerp(eyeG[0],eyeC[0],e),lerp(eyeG[1],eyeC[1],e),lerp(eyeG[2],eyeC[2],e)], tg=[lerp(this.focus[0],tC[0],e),lerp(this.focus[1],tC[1],e),lerp(this.focus[2],tC[2],e)], hh=lerp(half,hC,e);
+  ease(this,'poseW',this.state==='pose'&&this.poseT>0.25?1:0,1.6,dt); var pw=sstep(0,1,clamp(this.poseW,0,1));
+  if(pw>0.001){ var pe=this.poseEye(), ps=this.posing||this.lastPose||{side:1}, pa=path.at(C.s), pt=[C.pos[0]+pa.tz*ps.side*0.9,FLOOR+0.55,C.pos[2]-pa.tx*ps.side*0.9]; if(this.posing) this.lastPose=this.posing;
+    for(i=0;i<3;i++){ eye[i]=lerp(eye[i],pe[i],pw); tg[i]=lerp(tg[i],pt[i],pw); } hh=lerp(hh,Math.max(2.2,2.0/asp),pw); }
+  this.cam={eye:eye,target:tg,near:0.6,far:160,h:[hx,hz]};
+  var dc=Math.hypot(eye[0]-tg[0],eye[1]-tg[1],eye[2]-tg[2]); this.cam.zoom=dc/hh; return this.cam; };
 Dash.FLOOR=FLOOR;
 if(CJS) module.exports=Dash; else root.Dash=Dash;
 })(this);

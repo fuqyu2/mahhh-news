@@ -275,7 +275,7 @@ Street.prototype.trenchGeo=function(){
     tq(-U,-U+1.6,-70,70,-dep+0.01,-dep+0.01,[0,1,0],SNOW2); tq(U-1.6,U,-70,70,-dep+0.01,-dep+0.01,[0,1,0],SNOW2);           // snow along the foot of the walls
     for(var v=-70;v<70;v+=0.9) tq(-1.3,1.3,v,v+0.32,-dep+0.03,-dep+0.03,[0,1,0],[0.26,0.18,0.12]);                     // ties
     [-0.75,0.75].forEach(function(r){ tq(r-0.07,r+0.07,-70,70,-dep+0.09,-dep+0.09,[0,1,0],[0.62,0.60,0.58]); });         // rails
-    for(v=-70;v<70;v+=2.0){ var k=0.85+0.2*R(); wq(-U,v,v+2,[ta.tx,0,ta.tz],tint([0.48,0.45,0.42],k)); wq(U,v,v+2,[-ta.tx,0,-ta.tz],tint([0.48,0.45,0.42],k*0.9)); }   // stone walls
+    for(v=-70;v<70;v+=2.0){ var k=0.85+0.2*R(); wq(-U,v,v+2,[ta.tx,0,ta.tz],tint([0.60,0.57,0.53],k)); wq(U,v,v+2,[-ta.tx,0,-ta.tz],tint([0.60,0.57,0.53],k*0.9)); }   // stone walls
     tq(-U-0.4,-U,-70,70,0.02,0.02,[0,1,0],SNOW); tq(U,U+0.4,-70,70,0.02,0.02,[0,1,0],SNOW);
     tq(-U,U,-4.05,-4.05,-0.6,-0.02,[ta.tz,0,-ta.tx],[0.58,0.58,0.60]); tq(U,-U,4.05,4.05,-0.6,-0.02,[-ta.tz,0,ta.tx],[0.58,0.58,0.60]); tq(-U,U,-4.05,4.05,-0.6,-0.6,[0,-1,0],[0.4,0.4,0.42]); } return o; };
 /* the ground over the cut, either side of the bridge deck: two quads [x,z] x4, for the stencil */

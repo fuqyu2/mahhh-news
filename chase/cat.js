@@ -48,7 +48,7 @@ Cat.prototype.step=function(dt,w,world){ w=w||{}; this.t+=dt; this.dt=dt; var px
   this.hVel+=(-230*this.hOff-19*this.hVel)*dt; this.hOff=clamp(this.hOff+this.hVel*dt,-0.2,0.08);
   ease(this,'lean',clamp(-this.yawRate*this.v*2.3,-17,17),9,dt); ease(this,'bend',clamp(this.yawRate*5.5,-15,15),9,dt);
   this.tailVel+=(46*(-this.yawRate*0.9-this.tailSide)-7.5*this.tailVel)*dt; this.tailSide+=this.tailVel*dt;
-  var ly=0, lp=0; if(w.look){ var lx=w.look[0]-this.pos[0], lz=w.look[2]-this.pos[2]; ly=clamp(wrapA(Math.atan2(lx,lz)-this.yaw)*180/PI,-75,75); lp=clamp(Math.atan2(w.look[1]-(this.pos[1]+0.75),Math.hypot(lx,lz))*180/PI,-25,30); }
+  var ly=0, lp=0; if(w.look){ var lx=w.look[0]-this.pos[0], lz=w.look[2]-this.pos[2]; var lm=this.lookMax||75; ly=clamp(wrapA(Math.atan2(lx,lz)-this.yaw)*180/PI,-lm,lm); lp=clamp(Math.atan2(w.look[1]-(this.pos[1]+0.75),Math.hypot(lx,lz))*180/PI,-25,30); }
   ease(this,'tailAv',this.tailAvoid,6,dt); ease(this,'tailLf',this.tailLift,5,dt); ease(this,'lookYaw',ly,7,dt); ease(this,'lookPitch',lp,7,dt); ease(this,'earBack',this.air?0.8:sstep(1.6,3,this.v),9,dt);
   if(this.boost>0) this.boost-=dt; ease(this,'fluff',this.boost>0?1.3:1,this.boost>0?11:3,dt);
   var bl=(this.t-this.blinkAt)/0.2; this.lid=bl>0&&bl<1?Math.sin(bl*PI):0; if(bl>=1) this.blinkAt=this.t+2.5+Math.random()*4; };
@@ -65,7 +65,8 @@ Cat.prototype.pose=function(){ var rig=this.rig, g=this.gS, mv=this.mvS, gm=g*mv
   var off={BL:0,FL:lerp(0.25,0.5,g),BR:lerp(0.5,0.12,g),FR:lerp(0.75,0.62,g)};          // a walk becomes a gallop as she speeds up
   var vy=this.airVy, wr=sstep(0.5,3.5,vy), wf=sstep(-0.5,-3.5,vy), wa=1-wr-wf;
   function mix3(k){ return AIR.rise[k]*wr+AIR.apex[k]*wa+AIR.fall[k]*wf; }
-  function foot(key,x,zc,amax){ var u=frac(ph-off[key]), a=Math.min(amax,half)*mv, z, y=0, pt=0, F=key[0]==='F', A=F?'F':'B', sx=x>0?1:-1;
+  var reach=1+0.45*sstep(3.2,4.4,this.vS);                                                 // a long run (faster than anything in the castle) opens the stride so the paws don't slide
+  function foot(key,x,zc,amax){ var u=frac(ph-off[key]), a=Math.min(amax*reach,half)*mv, z, y=0, pt=0, F=key[0]==='F', A=F?'F':'B', sx=x>0?1:-1;
     if(u<duty) z=zc+a*(1-2*u/duty);                                                      // on the ground: the paw goes back exactly as fast as she goes forward
     else { var q=(u-duty)/(1-duty); z=zc-a*Math.cos(PI*q); y=lift*Math.sin(PI*q); pt=-38*Math.sin(PI*q)*mv; }   // off the ground: it swings forward
     var ax=(AIR.rise[A][0]*wr+AIR.apex[A][0]*wa+AIR.fall[A][0]*wf)*sx, ay=AIR.rise[A][1]*wr+AIR.apex[A][1]*wa+AIR.fall[A][1]*wf, az=AIR.rise[A][2]*wr+AIR.apex[A][2]*wa+AIR.fall[A][2]*wf;

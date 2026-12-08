@@ -32,17 +32,18 @@ button{font-family:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;
 <button id="mapb" class="hide">Map</button>
 <button id="back">Back to the map</button>
 <div id="map"><h1>Mitzy's Dash Home</h1><p id="mapp">Getting Mitzy ready…</p><canvas id="mapc"></canvas><button id="go" class="hide">Start</button><button id="again" class="hide">Start again from Pomps Pond</button></div>
-<div id="ver">dash 2 · <span id="fps"></span></div>
+<div id="ver">dash 3 · <span id="fps"></span></div>
 <script src="../fur/fur.js?v=11"></script>
 <script src="../fur/rig.js?v=11"></script>
 <script src="../fur/poses.js?v=11"></script>
 <script src="../fur/throne.js?v=11"></script>
 <script src="../fur/mitzy.js?v=11"></script>
-<script src="../chase/cat.js?v=2"></script>
+<script src="../chase/cat.js?v=3"></script>
+<script src="sky.js?v=2"></script>
 <script src="route.js?v=4"></script>
-<script src="street.js?v=2"></script>
-<script src="game.js?v=2"></script>
-<script src="view.js?v=2"></script>
+<script src="street.js?v=3"></script>
+<script src="game.js?v=3"></script>
+<script src="view.js?v=3"></script>
 <script src="map.js?v=4"></script>
 <script>
 (function(){
@@ -69,22 +70,32 @@ function start(fresh){ if(fresh){ try{ localStorage.removeItem(KEY); }catch(e){}
   $('map').classList.add('hide'); $('mapb').classList.remove('hide'); paused=false; last=0; firstTouch=false; order=[]; touches={}; if(game.cat.s<3) card(game.path.leg.stops[0].name,game.path.leg.title,4); tip(game.cat.s<3?'Hold your finger on the road. Mitzy goes to it.':'Touch the road to wake Mitzy.'); }
 $('go').addEventListener('click',function(){ start(false); }); $('again').addEventListener('click',function(){ start(true); }); $('mapb').addEventListener('click',showMap); $('back').addEventListener('click',showMap);
 function card(big,small,secs){ $('cardb').textContent=big||''; $('cardi').textContent=small||''; $('card').classList.toggle('on',!!big); cardT=big?(secs||4):0; }
+var TK='mitzy-dash-taught', taught={}, lesson=null; try{ taught=JSON.parse(localStorage.getItem(TK)||'{}')||{}; }catch(e){}
+function teach(key,text){ if(taught[key]||lesson) return; taught[key]=1; try{ localStorage.setItem(TK,JSON.stringify(taught)); }catch(e){} lesson={text:text,left:5}; }
 function tip(text){ if(text===tipKey) return; tipKey=text; if(text) $('tipt').textContent=text; $('tip').classList.toggle('on',!!text); }
 Promise.all([fetch(A+'mitzy.json'+V).then(function(r){ return r.json(); }),fetch(A+'mitzy.bin'+V).then(function(r){ return r.arrayBuffer(); }),image(A+'noise.png'+V),image(A+'mitzy_coat.png'+V)]).then(function(a){
   assets={meta:a[0],bin:a[1],noise:a[2],coat:a[3]}; rig=new Rig(a[0].rig); var sv=load(); game=new Dash(rig,sv,legOf(sv)); view=new View(gl,assets,game); window.__dash={game:function(){ return game; },view:view}; showMap(); requestAnimationFrame(frame); });
 // one finger. Down: she goes to it. Up: she sits.
-cv.addEventListener('pointerdown',function(e){ down=true; firstTouch=true; touches[e.pointerId]=[e.clientX,e.clientY]; order.push(e.pointerId); try{ cv.setPointerCapture(e.pointerId); }catch(x){} e.preventDefault(); });
-cv.addEventListener('pointermove',function(e){ if(touches[e.pointerId]) touches[e.pointerId]=[e.clientX,e.clientY]; });
-function up(e){ if(!touches[e.pointerId]) return; delete touches[e.pointerId]; order=order.filter(function(i){ return i!==e.pointerId; }); }
+// A hold steers. A quick stroke is a flick: up jumps, left or right dodges. A quick tap on Mitzy is a backflip.
+// A touch steers only once it has stayed put a moment, so a flick never turns her round first.
+var gest={flick:null,tapCat:false};
+function now(){ return performance.now()/1000; }
+cv.addEventListener('pointerdown',function(e){ down=true; firstTouch=true; touches[e.pointerId]={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t0:now(),quick:false}; order.push(e.pointerId); try{ cv.setPointerCapture(e.pointerId); }catch(x){} e.preventDefault(); });
+cv.addEventListener('pointermove',function(e){ var T=touches[e.pointerId]; if(!T) return; T.x=e.clientX; T.y=e.clientY; if(now()-T.t0<0.22&&Math.hypot(T.x-T.x0,T.y-T.y0)>22) T.quick=true; });
+function up(e){ var T=touches[e.pointerId]; if(!T) return; delete touches[e.pointerId]; order=order.filter(function(i){ return i!==e.pointerId; });
+  var dt=now()-T.t0, dx=e.clientX-T.x0, dy=e.clientY-T.y0, dist=Math.hypot(dx,dy), unit=Math.min(innerWidth,innerHeight);
+  if(dt<0.4&&dist>Math.max(28,unit*0.045)) gest.flick=Math.abs(dx)>Math.abs(dy)*1.1?(dx>0?'right':'left'):(dy<0?'up':null);
+  else if(dt<0.32&&dist<20&&M&&game){ var C=game.cat, q=View.project(M,[C.pos[0],C.pos[1]+0.4,C.pos[2]]); if(q&&Math.hypot((q[0]-e.clientX/innerWidth)*innerWidth,(q[1]-e.clientY/innerHeight)*innerHeight)<unit*0.13) gest.tapCat=true; } }
 cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up); cv.addEventListener('contextmenu',function(e){ e.preventDefault(); });
 function frame(ms){ requestAnimationFrame(frame); if(paused||!game) return; var t=ms/1000, dt=Math.min(0.05,Math.max(0.001,t-last||0.016)); last=t;
-  var f=null; if(order.length&&M){ var p=touches[order[order.length-1]]; f=View.floorAt(M,p[0]/innerWidth,p[1]/innerHeight); }
-  game.step(dt,{finger:f,down:down}); down=false; game.camera(dt,cv.width/cv.height); M=view.draw(game,cv.width,cv.height,t,shells);
+  var f=null; if(order.length&&M){ var p=touches[order[order.length-1]]; if(!p.quick&&now()-p.t0>0.13) f=View.floorAt(M,p.x/innerWidth,p.y/innerHeight); }
+  game.step(dt,{finger:f,down:down,flick:gest.flick,tapCat:gest.tapCat}); down=false; gest.flick=null; gest.tapCat=false; game.camera(dt,cv.width/cv.height); M=view.draw(game,cv.width,cv.height,t,shells);
   // words on the screen: where she is, and what to do when it is not obvious
   var C=game.cat, st=game.state; game.path.leg.stops.forEach(function(sp){ if(!stopsSeen[sp.name]&&sp.m>0&&sp.m<game.path.leg.metres&&C.s>=game.path.sAt(sp.m)-1.5){ stopsSeen[sp.name]=1; card(sp.name); } });
   if(cardT>0&&st!=='arrive'){ cardT-=dt; if(cardT<=0) card(''); }
   if(st==='arrive'&&game.sat){ if(!stopsSeen.__end){ stopsSeen.__end=1; card(game.path.leg.end.name,game.which+1<Route.LEGS.length?'Mitzy made it this far. Next: '+game.path.leg.end.next+'.':'Mitzy made it this far. The next streets are on their way.',999); save(); } if(game.arriveT>4.5) $('back').style.display='block'; }
-  if(st==='box'&&game.box.phase==='in'&&game.box.t>2.2) tip('Touch anywhere to call Mitzy out of the box.'); else if(st==='nap'&&firstTouch===false) {} else if(st==='play'&&game.hintW>0.5) tip('Hold your finger on the road ahead. Follow the paw prints.'); else if(st!=='nap') tip('');
+  if(st==='box'&&game.box.phase==='in'&&game.box.t>2.2) tip('Touch anywhere to call Mitzy out of the box.'); else if(st==='nap'&&firstTouch===false) {} else if(st==='play'&&game.hintW>0.5) tip('Hold your finger on the road ahead. Follow the paw prints.'); else if(lesson&&st==='play'){ tip(lesson.text); lesson.left-=dt; if(lesson.left<=0) lesson=null; } else if(st!=='nap') tip('');
+  if(st==='play'&&!C.air){ var gone=C.s-(game.startS||0); if(gone>10) teach('run','Put your finger far up the road and Mitzy runs.'); if(gone>28) teach('flip','Tap Mitzy for a backflip.'); if(gone>45) teach('jump','Flick up to jump.'); if(gone>60) teach('dodge','Flick left or right to hop sideways.'); }
   saveT+=dt; if(saveT>2){ saveT=0; save(); }
   // keep it smooth: fewer fur layers first, then a little less resolution
   fpsN++; if(t-fpsT>1.5){ var r=fpsN/(t-fpsT); fpsT=t; fpsN=0; if(r<44&&shells>8) shells-=2; else if(r<40&&S>0.7){ S=Math.max(0.7,S-0.1); size(); } else if(r>57&&shells<24) shells+=2; $('fps').textContent=Math.round(r)+' fps · '+shells; } }
