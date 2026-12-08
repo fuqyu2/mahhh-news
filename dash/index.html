@@ -3,6 +3,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Mitzy's Dash Home</title>
 <link rel="icon" href="../icon.png">
+<!-- Mitzy herself starts downloading at once, alongside the code, so the map can show straight away and Start is ready by the time it is touched -->
+<link rel="preload" href="../fur/mitzy.bin?v=11" as="fetch" crossorigin>
+<link rel="preload" href="../fur/mitzy.json?v=11" as="fetch" crossorigin>
+<link rel="preload" href="../fur/mitzy_coat.png?v=11" as="image" crossorigin>
+<link rel="preload" href="../fur/noise.png?v=11" as="image" crossorigin>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;background:#ccdbed;font-family:Georgia,'Times New Roman',serif;color:#2b2622}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -25,14 +30,18 @@ button{font-family:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;
 #again{border:0;background:none;font-size:18px;color:#6f685c;text-decoration:underline;padding:10px 18px;margin-bottom:max(12px,env(safe-area-inset-bottom))}
 #back{position:fixed;left:50%;bottom:8%;transform:translateX(-50%);border:0;border-radius:40px;background:#c9432e;color:#fff;font-size:clamp(22px,5vw,30px);font-weight:700;padding:16px 40px;box-shadow:0 4px 0 #8f2c1d;display:none}
 .hide{display:none!important}
-</style></head><body>
+#go.wait{opacity:.75;animation:wake 1.2s ease-in-out infinite}
+@keyframes wake{50%{opacity:.5}}
+</style>
+<link rel="stylesheet" href="look.css?v=1">
+</head><body>
 <canvas id="c"></canvas>
 <div id="card"><b id="cardb"></b><i id="cardi"></i></div>
 <div id="tip"><span id="tipt"></span></div>
 <button id="mapb" class="hide">Map</button>
 <button id="back">Back to the map</button>
 <div id="map"><h1>Mitzy's Dash Home</h1><p id="mapp">Getting Mitzy ready…</p><canvas id="mapc"></canvas><button id="go" class="hide">Start</button><button id="again" class="hide">Start again from Pomps Pond</button></div>
-<div id="ver">dash 4 · <span id="fps"></span></div>
+<div id="ver">dash 5 · <span id="fps"></span></div>
 <script src="../fur/fur.js?v=11"></script>
 <script src="../fur/rig.js?v=11"></script>
 <script src="../fur/poses.js?v=11"></script>
@@ -68,13 +77,23 @@ function start(fresh){ if(fresh){ try{ localStorage.removeItem(KEY); }catch(e){}
   else if(game.done){ var nx=game.which+1<Route.LEGS.length?game.which+1:game.which; newGame(null,nx); save(); }
   game.path.leg.stops.forEach(function(st){ if(game.path.sAt(st.m)<=game.cat.s+2) stopsSeen[st.name]=1; });
   $('map').classList.add('hide'); $('mapb').classList.remove('hide'); paused=false; last=0; firstTouch=false; order=[]; touches={}; if(game.cat.s<3) card(game.path.leg.stops[0].name,game.path.leg.title,4); tip(game.cat.s<3?'Hold your finger on the road. Mitzy goes to it.':'Touch the road to wake Mitzy.'); }
-$('go').addEventListener('click',function(){ start(false); }); $('again').addEventListener('click',function(){ start(true); }); $('mapb').addEventListener('click',showMap); $('back').addEventListener('click',showMap);
+$('go').addEventListener('click',function(){ go(false); }); $('again').addEventListener('click',function(){ go(true); }); $('mapb').addEventListener('click',showMap); $('back').addEventListener('click',showMap);
 function card(big,small,secs){ $('cardb').textContent=big||''; $('cardi').textContent=small||''; $('card').classList.toggle('on',!!big); cardT=big?(secs||4):0; }
 var TK='mitzy-dash-taught', taught={}, lesson=null; try{ taught=JSON.parse(localStorage.getItem(TK)||'{}')||{}; }catch(e){}
 function teach(key,text){ if(taught[key]||lesson) return; taught[key]=1; try{ localStorage.setItem(TK,JSON.stringify(taught)); }catch(e){} lesson={text:text,left:5}; }
 function tip(text){ if(text===tipKey) return; tipKey=text; if(text) $('tipt').textContent=text; $('tip').classList.toggle('on',!!text); }
+/* Starting fast. The map needs nothing but the route, so it shows at once. Mitzy (her fur, her shape) is already on its way from the preloads above;
+   when she arrives the street is built behind the map. Start, touched before that, waits for her and then goes by itself.
+   The look (grading, glow, near snow) streams in after her, and the whole lot is kept on the iPad for next time (sw.js). */
+var ready=false, wantStart=null;
+function go(fresh){ if(ready) start(fresh); else { wantStart=fresh; $('go').textContent='Waking Mitzy up…'; $('go').classList.add('wait'); } }
 Promise.all([fetch(A+'mitzy.json'+V).then(function(r){ return r.json(); }),fetch(A+'mitzy.bin'+V).then(function(r){ return r.arrayBuffer(); }),image(A+'noise.png'+V),image(A+'mitzy_coat.png'+V)]).then(function(a){
-  assets={meta:a[0],bin:a[1],noise:a[2],coat:a[3]}; rig=new Rig(a[0].rig); var sv=load(); game=new Dash(rig,sv,legOf(sv)); view=new View(gl,assets,game); window.__dash={game:function(){ return game; },view:view}; showMap(); requestAnimationFrame(frame); });
+  assets={meta:a[0],bin:a[1],noise:a[2],coat:a[3]}; rig=new Rig(a[0].rig); var sv=load(); game=new Dash(rig,sv,legOf(sv)); view=new View(gl,assets,game); window.__dash={game:function(){ return game; },view:view};
+  ready=true; $('go').classList.remove('wait'); if(wantStart!==null) start(wantStart); else if(paused) showMap(); requestAnimationFrame(frame); later(); });
+function later(){ var go2=function(){ if(window.DashLook||/[?&]look=0/.test(location.search)) return; var sc=document.createElement('script'); sc.src='look.js?v=1'; document.body.appendChild(sc); };
+  if(window.requestIdleCallback) requestIdleCallback(go2,{timeout:600}); else setTimeout(go2,60);
+  if('serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!/[?&]nosw/.test(location.search)) navigator.serviceWorker.register('sw.js?v=1').catch(function(){}); }
+showMap();
 // one finger. Down: she goes to it. Up: she sits.
 // A hold steers. A quick stroke is a flick: up jumps, left or right dodges. A quick tap on Mitzy is a backflip.
 // A touch steers only once it has stayed put a moment, so a flick never turns her round first.

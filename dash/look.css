@@ -1,0 +1,29 @@
+/* Mitzy's Dash Home: THE LOOK, for the words and buttons on screen. Styling only: same ids, same layout, same behaviour.
+   Merge: <link rel="stylesheet" href="look.css"> after the page's own <style>. A winter storybook: frosted cards, warm red, soft gold. */
+:root{--ink:#2a2420;--cream:rgba(255,251,243,.86);--frost:rgba(255,255,255,.55);--red:#c63c2a;--red-dk:#8b2617;--gold:#e8c27a;--shade:0 10px 30px rgba(30,40,80,.20),0 2px 6px rgba(30,40,80,.14)}
+html,body{background:linear-gradient(#a9c3e6,#e9eef6)}
+#card b{background:var(--cream);-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);border:1.5px solid rgba(255,255,255,.9);outline:1px solid rgba(232,194,122,.55);outline-offset:4px;border-radius:22px;padding:14px 34px 16px;letter-spacing:.01em;box-shadow:var(--shade);color:var(--ink)}
+#card.on b{animation:lookPop .7s cubic-bezier(.2,1.4,.4,1) both}
+#card i{color:#fff;text-shadow:0 1px 2px rgba(20,30,60,.55),0 0 14px rgba(20,30,60,.35);letter-spacing:.02em}
+#card.on i{animation:lookRise .9s .15s ease-out both}
+#tip span{background:var(--cream);-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);border:1.5px solid rgba(255,255,255,.9);box-shadow:var(--shade);padding:13px 26px 13px 54px;position:relative}
+#tip span::before{content:"";position:absolute;left:20px;top:50%;width:22px;height:22px;margin-top:-11px;background:radial-gradient(circle at 50% 70%,var(--red) 38%,transparent 40%),radial-gradient(circle at 18% 34%,var(--red) 16%,transparent 18%),radial-gradient(circle at 40% 14%,var(--red) 16%,transparent 18%),radial-gradient(circle at 64% 14%,var(--red) 16%,transparent 18%),radial-gradient(circle at 86% 34%,var(--red) 16%,transparent 18%)}
+#tip.on span{animation:lookRise .6s ease-out both}
+#mapb{background:var(--cream);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1.5px solid rgba(255,255,255,.9);box-shadow:var(--shade);font-weight:700;letter-spacing:.02em;padding:12px 22px 12px 46px;left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top))}
+#mapb::before{content:"";position:absolute;left:17px;top:50%;width:20px;height:16px;margin-top:-8px;background:linear-gradient(90deg,#c7b48d 0 33%,#e6d8b6 33% 66%,#c7b48d 66%);clip-path:polygon(0 8%,33% 0,66% 8%,100% 0,100% 92%,66% 100%,33% 92%,0 100%);border-radius:2px}
+#mapb:active{transform:scale(.96)}
+#map{background:radial-gradient(120% 80% at 50% 0%,#fffaf0 0%,#f3ead6 60%,#e8dcc2 100%)}
+#map::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.9) 1px,transparent 1.6px) 0 0/34px 34px,radial-gradient(circle,rgba(255,255,255,.7) 1px,transparent 1.6px) 17px 17px/34px 34px;opacity:.55}
+#map h1{position:relative;color:var(--red-dk);letter-spacing:.01em;text-shadow:0 2px 0 rgba(255,255,255,.8);padding-top:max(0px,env(safe-area-inset-top))}
+#map h1::after{content:"";display:block;width:140px;height:3px;margin:10px auto 0;border-radius:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+#map p{position:relative;font-style:italic}
+#map canvas{position:relative}
+#go,#back{background:linear-gradient(#d84d38,var(--red));box-shadow:0 5px 0 var(--red-dk),0 12px 24px rgba(140,40,20,.28);text-shadow:0 1px 0 rgba(0,0,0,.2);letter-spacing:.02em;position:relative}
+#go:active,#back:active{transform:translateY(4px);box-shadow:0 1px 0 var(--red-dk),0 4px 10px rgba(140,40,20,.25)}
+#back{transform:translateX(-50%)}#back:active{transform:translate(-50%,4px)}
+#go::after,#back::after{content:"";position:absolute;left:12%;right:12%;top:5px;height:38%;border-radius:40px;background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0));pointer-events:none}
+#again{position:relative}
+#ver{color:rgba(255,255,255,.55);text-shadow:0 1px 2px rgba(0,0,0,.25)}
+@keyframes lookPop{0%{transform:translateY(-10px) scale(.92);opacity:0}100%{transform:none;opacity:1}}
+@keyframes lookRise{0%{transform:translateY(8px);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#card.on b,#card.on i,#tip.on span{animation:none}}
