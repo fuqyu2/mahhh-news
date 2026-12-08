@@ -1,152 +1,53 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#dfe7f2">
+<link rel="icon" href="data:,">
 <title>Mitzy's Dash Home</title>
-<link rel="icon" href="../icon.png">
-<!-- Mitzy herself starts downloading at once, alongside the code, so the map can show straight away and Start is ready by the time it is touched -->
-<link rel="preload" href="../fur/mitzy.bin?v=11" as="fetch" crossorigin>
-<link rel="preload" href="../fur/mitzy.json?v=11" as="fetch" crossorigin>
-<link rel="preload" href="../fur/mitzy_coat.png?v=11" as="image" crossorigin>
-<link rel="preload" href="../fur/noise.png?v=11" as="image" crossorigin>
-<style>
-html,body{margin:0;height:100%;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;background:#ccdbed;font-family:Georgia,'Times New Roman',serif;color:#2b2622}
-canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
-#dim{position:fixed;inset:0;background:#0d0a08;opacity:0;pointer-events:none}
-#ver{position:fixed;right:10px;bottom:8px;font:11px sans-serif;color:rgba(40,50,70,.35);pointer-events:none}
-#card{position:fixed;left:0;right:0;top:11%;text-align:center;pointer-events:none;opacity:0;transition:opacity .8s}
-#card.on{opacity:1}
-#card b{display:inline-block;background:rgba(255,253,246,.93);border-radius:16px;padding:14px 28px;font-size:clamp(26px,6vw,44px);box-shadow:0 3px 14px rgba(40,50,80,.22)}
-#card i{display:block;margin-top:12px;font-size:clamp(17px,3.6vw,24px);color:#33394a;text-shadow:0 1px 0 rgba(255,255,255,.8)}
-#tip{position:fixed;left:0;right:0;bottom:9%;text-align:center;pointer-events:none;opacity:0;transition:opacity .7s}
-#tip.on{opacity:1}
-#tip span{display:inline-block;background:rgba(255,253,246,.93);border-radius:30px;padding:13px 24px;font-size:clamp(19px,4.4vw,28px);box-shadow:0 3px 14px rgba(40,50,80,.22);max-width:86%}
-button{font-family:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
-#mapb{position:fixed;left:14px;top:14px;border:0;border-radius:30px;background:rgba(255,253,246,.93);padding:13px 22px;font-size:20px;box-shadow:0 3px 12px rgba(40,50,80,.22)}
-#map{position:fixed;inset:0;background:#f5f0e4;display:flex;flex-direction:column;align-items:center}
-#map h1{margin:18px 0 0;font-size:clamp(28px,6.4vw,46px);font-weight:700}
-#map p{margin:6px 18px 0;font-size:clamp(17px,3.6vw,23px);color:#5d564b;text-align:center}
-#map canvas{flex:1 1 auto;width:100%;min-height:0}
-#go{border:0;border-radius:40px;background:#c9432e;color:#fff;font-size:clamp(26px,5.6vw,36px);font-weight:700;padding:18px 54px;margin:6px 0 10px;box-shadow:0 4px 0 #8f2c1d}
-#go:active{transform:translateY(3px);box-shadow:0 1px 0 #8f2c1d}
-#again{border:0;background:none;font-size:18px;color:#6f685c;text-decoration:underline;padding:10px 18px;margin-bottom:max(12px,env(safe-area-inset-bottom))}
-#back{position:fixed;left:50%;bottom:8%;transform:translateX(-50%);border:0;border-radius:40px;background:#c9432e;color:#fff;font-size:clamp(22px,5vw,30px);font-weight:700;padding:16px 40px;box-shadow:0 4px 0 #8f2c1d;display:none}
-.bub{position:fixed;left:0;top:0;transform:translate(-50%,-100%);margin-top:-14px;background:#fff;border-radius:18px;padding:8px 16px;font-size:clamp(17px,3.4vw,23px);box-shadow:0 3px 12px rgba(40,50,80,.25);pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap}
-.bub::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-top-color:#fff;border-bottom:0}
-.bub.on{opacity:1}.bub.kids{background:#fff3d6}.bub.kids::after{border-top-color:#fff3d6}
-.bub.tux{background:#eef1f8}.bub.tux::after{border-top-color:#eef1f8}.bub.spidey{background:#eef6ea}.bub.spidey::after{border-top-color:#eef6ea}.bub.floofy{background:#fcf0f4}.bub.floofy::after{border-top-color:#fcf0f4}.bub.goose{font-weight:700;letter-spacing:.04em}
-#ghost{position:fixed;left:0;top:0;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(255,255,255,.5);border:3px solid rgba(255,255,255,.95);box-shadow:0 2px 10px rgba(30,40,80,.3);pointer-events:none;opacity:0;display:none}
-#ghost.tap{animation:gtap 1.3s ease-in-out infinite}#ghost.up{animation:gup 1.2s ease-in infinite}#ghost.side{animation:gside 1.4s ease-in-out infinite}#ghost.far{animation:gfar 1.6s ease-in-out infinite}
-@keyframes gtap{0%,100%{opacity:0;transform:scale(1.3)}30%{opacity:1;transform:scale(1)}45%{transform:scale(.78)}60%{opacity:1;transform:scale(1)}}
-@keyframes gup{0%{opacity:0;transform:translateY(70px)}20%{opacity:1}70%{opacity:1;transform:translateY(-100px)}100%{opacity:0;transform:translateY(-130px)}}
-@keyframes gside{0%{opacity:0;transform:translateX(0)}20%{opacity:1}80%{opacity:1;transform:translateX(150px)}100%{opacity:0;transform:translateX(160px)}}
-@keyframes gfar{0%{opacity:0;transform:translateY(0)}20%{opacity:1}80%{opacity:1;transform:translateY(-280px)}100%{opacity:0;transform:translateY(-300px)}}
-.hide{display:none!important}
-#go.wait{opacity:.75;animation:wake 1.2s ease-in-out infinite}
-@keyframes wake{50%{opacity:.5}}
-</style>
-<link rel="stylesheet" href="look.css?v=1">
-</head><body>
+<link rel="preload" href="./assets/mitzy.pack?v=7a5d0c8a" as="fetch" crossorigin>
+<link rel="preload" href="./assets/mitzy.json?v=7a5d0c8a" as="fetch" crossorigin>
+<link rel="preload" href="./assets/mitzy_coat.png?v=7a5d0c8a" as="image" crossorigin>
+<link rel="preload" href="./assets/noise.png?v=7a5d0c8a" as="image" crossorigin>
+<style>:root{--ink:#22283a;--snow:#f6f8fc;--amber:#f0b25a;--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}html,body{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;height:100%;font-family:var(--serif);color:var(--snow);background:#dfe7f2;margin:0;overflow:hidden}canvas{width:100%;height:100%;display:block;position:fixed;inset:0}#veil{z-index:3;pointer-events:none;transition:opacity 1.1s}#veil.off{opacity:0}#title{z-index:4;pointer-events:none;color:var(--ink);text-align:center;flex-direction:column;justify-content:center;align-items:center;transition:opacity 1.4s,transform 2.2s;display:flex;position:fixed;inset:0}#title.off{opacity:0;transform:translateY(-14px)}#title h1{letter-spacing:-.01em;margin:0;font-size:clamp(40px,9.5vw,104px);font-style:italic;font-weight:400;line-height:1.02;animation:1.6s cubic-bezier(.2,.7,.2,1) .1s both rise}#title p{letter-spacing:.42em;text-transform:uppercase;text-indent:.42em;opacity:.72;margin:22px 0 0;font-size:clamp(11px,1.7vw,15px);animation:1.6s cubic-bezier(.2,.7,.2,1) .5s both rise}#title i{background:linear-gradient(var(--ink),transparent);opacity:.45;width:1px;height:clamp(28px,6vh,64px);margin:26px auto 0;animation:1.6s .8s both rise;display:block}@keyframes rise{0%{opacity:0;filter:blur(6px);transform:translateY(16px)}to{opacity:1;filter:none;transform:none}}.line{z-index:2;text-align:center;pointer-events:none;opacity:0;text-shadow:0 1px 18px #1822408c,0 0 2px #18224059;transition:opacity 1.1s,transform 1.6s cubic-bezier(.2,.7,.2,1),letter-spacing 2.4s cubic-bezier(.2,.7,.2,1);position:fixed;left:0;right:0}#place{top:max(9vh,calc(env(safe-area-inset-top) + 34px));transform:translateY(10px)}#place.on{opacity:1;transform:none}#place b{font-size:clamp(30px,6.6vw,68px);font-style:italic;font-weight:400;line-height:1.05;display:block}#place span{letter-spacing:.2em;text-transform:uppercase;text-indent:.2em;opacity:.9;margin-top:12px;font-size:clamp(10px,1.5vw,14px);transition:letter-spacing 2.4s cubic-bezier(.2,.7,.2,1);display:block}#place.on span{letter-spacing:.42em;text-indent:.42em}#place span:empty{display:none}#tip{bottom:max(8vh,calc(env(safe-area-inset-bottom) + 26px));font-size:clamp(15px,2.4vw,21px);font-style:italic;transform:translateY(8px)}#tip.on{opacity:.96;transform:none}#tip:before{content:"";background:var(--amber);width:34px;height:1px;box-shadow:0 0 8px var(--amber);margin:0 auto 12px;display:block}#next{left:50%;bottom:max(13vh,calc(env(safe-area-inset-bottom) + 60px));z-index:2;opacity:0;pointer-events:none;font-family:var(--serif);color:var(--snow);text-shadow:0 1px 18px #18224099;cursor:pointer;background:0 0;border:0;padding:18px 26px;font-size:clamp(20px,3.6vw,30px);font-style:italic;transition:opacity 1.2s,transform 1.4s cubic-bezier(.2,.7,.2,1);position:fixed;transform:translate(-50%,10px)}#next.on{opacity:1;pointer-events:auto;transform:translate(-50%)}#next:after{content:"";background:linear-gradient(90deg,transparent,var(--amber),transparent);height:1px;box-shadow:0 0 10px var(--amber);margin-top:8px;display:block}.bub{z-index:2;color:var(--ink);pointer-events:none;opacity:0;white-space:nowrap;background:#fcfaf4f0;border-radius:3px 14px 14px;margin-top:-16px;padding:8px 15px 9px;font-size:clamp(16px,2.9vw,22px);font-style:italic;transition:opacity .25s,transform .35s cubic-bezier(.2,1.3,.4,1);position:fixed;top:0;left:0;transform:translate(-50%,-100%)translateY(6px);box-shadow:0 10px 26px #18224047,inset 0 0 0 1px #ffffffb3}.bub:after{content:"";border:8px solid #0000;border-top-color:#fcfaf4f0;border-bottom:0;margin-left:-8px;position:absolute;bottom:-8px;left:50%}.bub.on{opacity:1;transform:translate(-50%,-100%)}.bub.tux{background:#ecf0faf2}.bub.tux:after{border-top-color:#ecf0faf2}.bub.spidey{background:#ecf6e8f2}.bub.spidey:after{border-top-color:#ecf6e8f2}.bub.floofy{background:#fdf0f4f2}.bub.floofy:after{border-top-color:#fdf0f4f2}.bub.goose{letter-spacing:.04em;font-style:normal;font-weight:700}.bub.kids{background:#fff1d0f2}.bub.kids:after{border-top-color:#fff1d0f2}#ghost{z-index:2;pointer-events:none;opacity:0;background:radial-gradient(circle,#ffecc88c,#ffffff14 70%);border:1.5px solid #fffffff2;border-radius:50%;width:56px;height:56px;margin:-28px 0 0 -28px;display:none;position:fixed;top:0;left:0;box-shadow:0 0 22px #f0b25ab3}#ghost.tap,#ghost.up,#ghost.side,#ghost.far{display:block}#ghost.tap{animation:1.3s ease-in-out infinite gtap}#ghost.up{animation:1.2s ease-in infinite gup}#ghost.side{animation:1.4s ease-in-out infinite gside}#ghost.far{animation:1.6s ease-in-out infinite gfar}@keyframes gtap{0%,to{opacity:0;transform:scale(1.3)}30%{opacity:1;transform:scale(1)}45%{transform:scale(.78)}60%{opacity:1;transform:scale(1)}}@keyframes gup{0%{opacity:0;transform:translateY(70px)}20%{opacity:1}70%{opacity:1;transform:translateY(-100px)}to{opacity:0;transform:translateY(-130px)}}@keyframes gside{0%{opacity:0;transform:translate(0)}20%{opacity:1}80%{opacity:1;transform:translate(150px)}to{opacity:0;transform:translate(160px)}}@keyframes gfar{0%{opacity:0;transform:translateY(0)}20%{opacity:1}80%{opacity:1;transform:translateY(-280px)}to{opacity:0;transform:translateY(-300px)}}#mapb{left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:2;font-family:var(--serif);letter-spacing:.3em;text-transform:uppercase;color:#fff;opacity:.8;text-shadow:0 1px 10px #141e3c8c;cursor:pointer;background:0 0;border:0;padding:12px 14px;font-size:13px;transition:opacity .8s;position:fixed}#mapb:after{content:"";background:linear-gradient(90deg,var(--amber),transparent);opacity:.8;height:1px;margin-top:6px;display:block}#mapb.off{opacity:0;pointer-events:none}#atlas{z-index:3;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));opacity:0;pointer-events:none;flex-direction:column;justify-content:center;align-items:center;gap:14px;transition:opacity .9s;display:flex;position:fixed;inset:0}#atlas.on{opacity:1;pointer-events:auto}#page{background:#f6f1e4;border-radius:3px;flex:auto;width:min(100%,900px);min-height:0;max-height:74vh;transition:transform 1.1s cubic-bezier(.2,.7,.2,1);overflow:hidden;transform:translateY(14px)rotate(-.6deg)scale(.985);box-shadow:0 30px 80px #1e284659,0 2px 6px #1e284640}#atlas.on #page{transform:rotate(-.6deg)}#mapc{width:100%;height:100%;display:block}#mapp{font-family:var(--serif);color:#2c3350;text-align:center;margin:0;font-size:clamp(15px,2.3vw,20px);font-style:italic}#keep,#again{font-family:var(--serif);cursor:pointer;color:#2c3350;background:0 0;border:0}#keep{padding:10px 24px;font-size:clamp(20px,3.4vw,28px);font-style:italic}#keep:after{content:"";background:linear-gradient(90deg,transparent,var(--amber),transparent);height:1px;margin-top:6px;display:block}#again{letter-spacing:.28em;text-transform:uppercase;opacity:.7;padding:10px 16px;font-size:11px}#dim{z-index:2;opacity:0;pointer-events:none;background:#0d0a08;position:fixed;inset:0}#ver{z-index:2;color:#fff6;pointer-events:none;font:10px/1 ui-monospace,Menlo,monospace;position:fixed;bottom:8px;right:10px}@media (prefers-reduced-motion:reduce){#title h1,#title p,#title i{animation:none}.line,#next{transition:opacity .4s}}</style>
+  <script type="module" crossorigin src="./assets/index--Pnkpwdh.js"></script>
+</head>
+<body>
 <canvas id="c"></canvas>
-<div id="dim"></div>
-<div id="card"><b id="cardb"></b><i id="cardi"></i></div>
-<div id="tip"><span id="tipt"></span></div>
+<div id="place" class="line"><b></b><span></span></div>
+<div id="tip" class="line"></div>
+<button id="next"></button>
+<button id="mapb">The way home</button>
+<div id="atlas"><div id="page"><canvas id="mapc"></canvas></div><p id="mapp"></p><button id="keep">Back to the street</button><button id="again">Start again from Pomps Pond</button></div>
 <div class="bub" id="bub0"></div><div class="bub" id="bub1"></div><div class="bub" id="bub2"></div><div id="ghost"></div>
-<button id="mapb" class="hide">Map</button>
-<button id="back">Back to the map</button>
-<div id="map"><h1>Mitzy's Dash Home</h1><p id="mapp">Getting Mitzy ready…</p><canvas id="mapc"></canvas><button id="go" class="hide">Start</button><button id="again" class="hide">Start again from Pomps Pond</button></div>
-<div id="ver">dash 8 · <span id="fps"></span></div>
-<script src="../fur/fur.js?v=11"></script>
-<script src="../fur/rig.js?v=11"></script>
-<script src="../fur/poses.js?v=11"></script>
-<script src="../fur/throne.js?v=11"></script>
-<script src="../fur/mitzy.js?v=12"></script>
-<script src="../chase/cat.js?v=4"></script>
-<script src="sky.js?v=3"></script>
-<script src="route.js?v=7"></script>
-<script src="street.js?v=6"></script>
-<script src="library.js?v=1"></script>
-<script src="trouble.js?v=2"></script>
-<script src="friends.js?v=2"></script>
-<script src="game.js?v=7"></script>
-<script src="view.js?v=6"></script>
-<script src="map.js?v=4"></script>
+<canvas id="veil"></canvas>
+<div id="title"><h1>Mitzy&rsquo;s Dash Home</h1><p>Pomps Pond &middot; Andover, Massachusetts</p><i></i></div>
+<div id="dim"></div>
+<div id="ver"></div>
 <script>
+/* The first thing on screen, before any library has arrived: lit snow drifting through winter air, drawn by one small shader.
+   It is the same air the game opens in, so when the world is ready this simply clears, the way weather does. */
 (function(){
-var A='../fur/', V='?v=11', KEY='mitzy-dash-1', $=function(i){ return document.getElementById(i); }, cv=$('c'), gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:true,depth:true,stencil:true});
-var dim=null, slowT=0, tsK=1, ghostT=0, ghostK='', view=null, game=null, rig=null, assets=null, M=null, S=1, shells=16, last=0, fpsT=0, fpsN=0, touches={}, order=[], down=false, paused=true, saveT=0, stopsSeen={}, cardT=0, tipKey='', firstTouch=false;
-function size(){ var d=Math.min(window.devicePixelRatio||1,2)*S; cv.width=Math.round(innerWidth*d); cv.height=Math.round(innerHeight*d); }
-size(); addEventListener('resize',function(){ size(); if(paused) drawMap(); });
-function image(src){ return new Promise(function(ok,no){ var i=new Image(); i.crossOrigin='anonymous'; i.onload=function(){ ok(i); }; i.onerror=no; i.src=src; }); }
-/* what was kept from last time. She can leave whenever she likes: it is saved every couple of seconds and when the page is put away. */
-function load(){ try{ var s=JSON.parse(localStorage.getItem(KEY)||'null'); if(!s) return null; if(s.v===1){ s.v=2; s.leg=1; } return s.v===2?s:null; }catch(e){ return null; } }
-function legOf(s){ var i=Route.tripOf((s&&s.leg)||1); return i<0?0:i; }   // the save names the leg or room by its id; this is where it comes in the trip
-function newGame(sv,which){ game=new Dash(rig,sv,which); if(view) view.setGame(game); stopsSeen={}; }
-function save(){ if(!game) return; try{ localStorage.setItem(KEY,JSON.stringify(game.snapshot())); }catch(e){} }
-addEventListener('pagehide',save); document.addEventListener('visibilitychange',function(){ if(document.hidden) save(); });
-function progress(){ var s=game?game.snapshot():(load()||{}), L=s.L||317, tr=legOf(s), inside=!!Route.TRIP[tr].inside; return {leg:Route.roadOf(tr),trip:tr,inside:inside,frac:inside?1:Math.min(1,(s.best||0)/L),at:inside?1:Math.min(1,(s.s||0)/L),done:!!s.done,last:tr===Route.TRIP.length-1,started:tr>0||(s.best||0)>3}; }
-function drawMap(){ DashMap.draw($('mapc'),progress()); }
-function showMap(){ paused=true; save(); for(var bi=0;bi<3;bi++) $('bub'+bi).classList.remove('on'); $('ghost').style.display='none'; ghostT=0; var p=progress(); $('map').classList.remove('hide'); $('mapb').classList.add('hide'); $('back').style.display='none'; card(''); tip('');
-  var lg=Route.TRIP[p.trip];
-  $('mapp').textContent=p.done&&p.last?'Mitzy made it to '+lg.end.name+'. The next streets are on their way.':p.done?'Mitzy made it to '+lg.end.name+'. Next: '+lg.end.next+'.':p.started&&(p.frac>0.01||p.trip===0)?'Mitzy is napping right where you left her.':p.started?'Mitzy is napping at '+lg.stops[0].name+'.':'Help Mitzy walk home from Pomps Pond, street by street.';
-  $('go').textContent=p.done&&p.last?'Walk this street again':p.started?'Keep Going':'Start'; $('go').classList.remove('hide'); $('again').classList.toggle('hide',!p.started); drawMap(); }
-function start(fresh){ if(fresh){ try{ localStorage.removeItem(KEY); }catch(e){} newGame(null,0); }
-  else if(game.done){ var nx=game.which+1<Route.TRIP.length?game.which+1:game.which; newGame({friends:game.partyList()},nx); save(); }   // her friends walk on with her
-  game.path.leg.stops.forEach(function(st){ if(game.path.sAt(st.m)<=game.cat.s+2) stopsSeen[st.name]=1; });
-  $('map').classList.add('hide'); $('mapb').classList.remove('hide'); paused=false; last=0; firstTouch=false; order=[]; touches={}; if(game.cat.s<3) card(game.path.leg.stops[0].name,game.path.leg.title,4); tip(game.cat.s<3?'Hold your finger on the road. Mitzy goes to it.':'Touch the road to wake Mitzy.'); }
-$('go').addEventListener('click',function(){ go(false); }); $('again').addEventListener('click',function(){ go(true); }); $('mapb').addEventListener('click',showMap); $('back').addEventListener('click',showMap);
-function card(big,small,secs){ $('cardb').textContent=big||''; $('cardi').textContent=small||''; $('card').classList.toggle('on',!!big); cardT=big?(secs||4):0; }
-var TK='mitzy-dash-taught', taught={}, lesson=null; try{ taught=JSON.parse(localStorage.getItem(TK)||'{}')||{}; }catch(e){}
-function teach(key,text){ if(taught[key]||lesson) return; taught[key]=1; try{ localStorage.setItem(TK,JSON.stringify(taught)); }catch(e){} lesson={text:text,left:5}; }
-function tip(text){ if(text===tipKey) return; tipKey=text; if(text) $('tipt').textContent=text; $('tip').classList.toggle('on',!!text); }
-/* Starting fast. The map needs nothing but the route, so it shows at once. Mitzy (her fur, her shape) is already on its way from the preloads above;
-   when she arrives the street is built behind the map. Start, touched before that, waits for her and then goes by itself.
-   The look (grading, glow, near snow) streams in after her, and the whole lot is kept on the iPad for next time (sw.js). */
-var ready=false, wantStart=null;
-function go(fresh){ if(ready) start(fresh); else { wantStart=fresh; $('go').textContent='Waking Mitzy up…'; $('go').classList.add('wait'); } }
-Promise.all([fetch(A+'mitzy.json'+V).then(function(r){ return r.json(); }),fetch(A+'mitzy.bin'+V).then(function(r){ return r.arrayBuffer(); }),image(A+'noise.png'+V),image(A+'mitzy_coat.png'+V)]).then(function(a){
-  assets={meta:a[0],bin:a[1],noise:a[2],coat:a[3]}; rig=new Rig(a[0].rig); var sv=load(); game=new Dash(rig,sv,legOf(sv)); view=new View(gl,assets,game); window.__dash={game:function(){ return game; },view:view};
-  ['tux','spidey','floofy'].forEach(function(n){ image(A+'coat_'+n+'.jpg?v=1').then(function(im){ view.setCoat(n,im); }).catch(function(){}); });   // the friends' coats come after her
-  ready=true; $('go').classList.remove('wait'); if(wantStart!==null) start(wantStart); else if(paused) showMap(); requestAnimationFrame(frame); later(); });
-function later(){ var go2=function(){ if(window.DashLook||/[?&]look=0/.test(location.search)) return; var sc=document.createElement('script'); sc.src='look.js?v=1'; document.body.appendChild(sc); };
-  if(window.requestIdleCallback) requestIdleCallback(go2,{timeout:600}); else setTimeout(go2,60);
-  if('serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!/[?&]nosw/.test(location.search)) navigator.serviceWorker.register('sw.js?v=1').catch(function(){}); }
-showMap();
-// one finger. Down: she goes to it. Up: she sits.
-// A hold steers. A quick stroke is a flick: up jumps, left or right dodges. A quick tap on Mitzy is a backflip.
-// A touch steers only once it has stayed put a moment, so a flick never turns her round first.
-var gest={flick:null,tapCat:false};
-function now(){ return performance.now()/1000; }
-cv.addEventListener('pointerdown',function(e){ down=true; firstTouch=true; touches[e.pointerId]={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t0:now(),quick:false}; order.push(e.pointerId); try{ cv.setPointerCapture(e.pointerId); }catch(x){} e.preventDefault(); });
-cv.addEventListener('pointermove',function(e){ var T=touches[e.pointerId]; if(!T) return; T.x=e.clientX; T.y=e.clientY; if(now()-T.t0<0.22&&Math.hypot(T.x-T.x0,T.y-T.y0)>22) T.quick=true; });
-function up(e){ var T=touches[e.pointerId]; if(!T) return; delete touches[e.pointerId]; order=order.filter(function(i){ return i!==e.pointerId; });
-  var dt=now()-T.t0, dx=e.clientX-T.x0, dy=e.clientY-T.y0, dist=Math.hypot(dx,dy), unit=Math.min(innerWidth,innerHeight);
-  if(dt<0.4&&dist>Math.max(28,unit*0.045)) gest.flick=Math.abs(dx)>Math.abs(dy)*1.1?(dx>0?'right':'left'):(dy<0?'up':null);
-  else if(dt<0.32&&dist<20&&M&&game){ var C=game.cat, q=View.project(M,[C.pos[0],C.pos[1]+0.4,C.pos[2]]); if(q&&Math.hypot((q[0]-e.clientX/innerWidth)*innerWidth,(q[1]-e.clientY/innerHeight)*innerHeight)<unit*0.13) gest.tapCat=true; } }
-cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up); cv.addEventListener('contextmenu',function(e){ e.preventDefault(); });
-function frame(ms){ requestAnimationFrame(frame); if(paused||!game) return; var t=ms/1000, dt=Math.min(0.05,Math.max(0.001,t-last||0.016)); last=t;
-  var f=null, reach=null; if(order.length&&M){ var p=touches[order[order.length-1]], unit=Math.min(innerWidth,innerHeight); if(!p.quick&&now()-p.t0>0.13){ f=game.steer(p,View.floorAt(M,p.x/innerWidth,p.y/innerHeight),unit);
-    var cq=View.project(M,[game.cat.pos[0],game.cat.pos[1]+0.3,game.cat.pos[2]]); if(cq) reach=Math.hypot((cq[0]-p.x/innerWidth)*innerWidth,(cq[1]-p.y/innerHeight)*innerHeight)/unit; } }   // the further the finger is from her on the screen, the faster she goes
-  if(slowT>0) slowT-=dt; tsK+=((slowT>0?0.3:1)-tsK)*Math.min(1,dt*7); var gdt=dt*tsK;   // a lesson slows time for a moment
-  game.step(gdt,{finger:f,reach:reach,down:down,flick:gest.flick,tapCat:gest.tapCat}); down=false; gest.flick=null; gest.tapCat=false; game.camera(gdt,cv.width/cv.height); M=view.draw(game,cv.width,cv.height,t,shells);
-  // words on the screen: where she is, and what to do when it is not obvious
-  var C=game.cat, st=game.state; game.path.leg.stops.forEach(function(sp){ if(!stopsSeen[sp.name]&&sp.m>0&&sp.m<game.path.leg.metres&&C.s>=game.path.sAt(sp.m)-1.5){ stopsSeen[sp.name]=1; card(sp.name); } });
-  if(cardT>0&&st!=='arrive'){ cardT-=dt; if(cardT<=0) card(''); }
-  // part D: through a stair door in the library the screen dims, and she comes in at the foot of the stairs in the next room
-  if(game.atStairs&&!dim) dim={t:0,swapped:false}; if(dim){ dim.t+=dt; var dop=dim.swapped?1-Math.min(1,(dim.t-0.75)/0.6):Math.min(1,dim.t/0.55); $('dim').style.opacity=Math.max(0,dop).toFixed(3);
-    if(!dim.swapped&&dim.t>0.75){ dim.swapped=true; var nx2=game.which+1; newGame({friends:game.partyList(),enter:true},nx2); save(); card(game.path.leg.stops[0].name,game.path.leg.title,4); }
-    if(dim.swapped&&dim.t>1.4){ dim=null; $('dim').style.opacity='0'; } }
-  if(st==='arrive'&&game.sat){ if(!stopsSeen.__end){ stopsSeen.__end=1; card(game.path.leg.end.name,game.which+1<Route.TRIP.length?'Mitzy made it this far. Next: '+game.path.leg.end.next+'.':'Mitzy made it this far. The next streets are on their way.',999); save(); } if(game.arriveT>4.5) $('back').style.display='block'; }
-  if(st==='box'&&game.box.phase==='in'&&game.box.t>2.2) tip('Touch anywhere to call Mitzy out of the box.'); else if(st==='nap'&&firstTouch===false) {} else if(st==='play'&&game.hintW>0.5) tip('Hold your finger on the road ahead. Follow the paw prints.'); else if(lesson&&st==='play'){ tip(lesson.text); lesson.left-=dt; if(lesson.left<=0) lesson=null; } else if(st!=='nap') tip('');
-  if(st==='play'&&!C.air){ var gone=C.s-(game.startS||0); if(gone>10) teach('run','Put your finger far up the road and Mitzy runs.'); if(gone>28) teach('flip','Tap Mitzy for a backflip.'); if(gone>45) teach('jump','Flick up to jump.'); if(gone>60) teach('dodge','Flick left or right to hop sideways.'); }
-  // the first time something new happens: time slows, a tip says what to do, and a ghost finger shows it
-  if(game.cue){ var cu=game.cue; game.cue=null; if(!taught[cu.key]&&!lesson){ teach(cu.key,cu.text); slowT=1.5; ghostK=cu.ghost; ghostT=3.2; var gh=$('ghost'); gh.className=cu.ghost; gh.style.display='block'; } }
-  if(ghostT>0){ ghostT-=dt; var gq=View.project(M,[C.pos[0],C.pos[1]+0.3,C.pos[2]]), gh2=$('ghost'); if(gq&&ghostT>0){ gh2.style.left=(gq[0]*innerWidth)+'px'; gh2.style.top=(gq[1]*innerHeight+(ghostK==='tap'?0:ghostK==='side'?0:40))+'px'; } else { gh2.style.display='none'; gh2.className=''; } }
-  // who is talking
-  for(var bi=0;bi<3;bi++){ var bb=game.bubbles[bi], el=$('bub'+bi); if(!bb){ if(el.classList.contains('on')) el.classList.remove('on'); continue; } var bq=View.project(M,game.bubbleAt(bb)); if(!bq){ el.classList.remove('on'); continue; }
-    if(el.textContent!==bb.text){ el.textContent=bb.text; el.className='bub'+(bb.who!=='mitzy'?' '+bb.who:''); el.__w=el.offsetWidth; } var bw=(el.__w||120)/2+10, bx=Math.max(bw,Math.min(innerWidth-bw,bq[0]*innerWidth)), by=Math.max(70,bq[1]*innerHeight);
-    el.style.left=bx+'px'; el.style.top=by+'px'; el.classList.toggle('on',bb.t<bb.T-0.25); }
-  saveT+=dt; if(saveT>2){ saveT=0; save(); }
-  // keep it smooth: fewer fur layers first, then a little less resolution
-  fpsN++; if(t-fpsT>1.5){ var r=fpsN/(t-fpsT); fpsT=t; fpsN=0; if(r<44&&shells>8) shells-=2; else if(r<40&&S>0.7){ S=Math.max(0.7,S-0.1); size(); } else if(r>57&&shells<24) shells+=2; $('fps').textContent=Math.round(r)+' fps · '+shells; } }
+  var cv=document.getElementById('veil'), gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'}); if(!gl){ cv.style.background='#e6ecf5'; return; }
+  var fs='precision highp float;uniform vec2 r;uniform float t;'
+  +'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}'
+  +'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}'
+  +'float flakes(vec2 u,float sc,float sp,float seed){vec2 p=u*sc+vec2(sin(t*.23+seed)*.5+t*.05*sc*.3,t*sp*sc);vec2 c=floor(p),f=fract(p)-.5;float k=h(c+seed);if(k<.55)return 0.;vec2 o=vec2(h(c+3.1+seed)-.5,h(c+7.7+seed)-.5)*.6;float rad=.05+.11*h(c+1.3);float d=length(f-o);return smoothstep(rad,rad*.2,d)*(.25+.6*h(c+9.2));}'
+  +'void main(){vec2 u=gl_FragCoord.xy/r;vec2 a=vec2(u.x*r.x/r.y,u.y);'
+  +'vec3 lo=vec3(.80,.86,.95),hi=vec3(.93,.95,.985);vec3 c=mix(lo,hi,smoothstep(0.,1.,u.y+.25*n(a*1.6+t*.03)));'
+  +'vec2 s=vec2(.72*r.x/r.y,.80);float d=length(a-s);c+=vec3(1.,.86,.62)*(.34*exp(-d*2.6)+.10*exp(-d*.9));'            // a low sun somewhere behind the snow
+  +'float bank=n(a*3.2+vec2(t*.05,-t*.08))*.6+n(a*9.+vec2(-t*.07,t*.13))*.4;c=mix(c,vec3(.97,.975,.99),bank*.35);'
+  +'float f=flakes(a,5.,.045,0.)+flakes(a,9.,.06,17.)*.8+flakes(a,16.,.08,41.)*.6;c=mix(c,vec3(1.),clamp(f,0.,1.)*.9);'
+  +'c*=1.-.22*smoothstep(.35,1.05,length(u-.5)*1.25);c+=(h(gl_FragCoord.xy+fract(t))-.5)*.018;gl_FragColor=vec4(c,1.);}';
+  function sh(ty,src){var o=gl.createShader(ty);gl.shaderSource(o,src);gl.compileShader(o);return o;}
+  var p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);gl.useProgram(p);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  var ur=gl.getUniformLocation(p,'r'),ut=gl.getUniformLocation(p,'t'),on=true,t0=performance.now();
+  function frame(){ if(!on) return; var d=Math.min(devicePixelRatio||1,1.5),w=Math.round(innerWidth*d),h=Math.round(innerHeight*d); if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h);} gl.uniform2f(ur,w,h);gl.uniform1f(ut,(performance.now()-t0)/1000);gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(frame); }
+  frame();
+  window.__veil={ lift:function(){ cv.classList.add('off'); document.getElementById('title').classList.add('off'); setTimeout(function(){ on=false; cv.remove(); },1300); } };
 })();
-</script></body></html>
+</script>
+</body>
+</html>

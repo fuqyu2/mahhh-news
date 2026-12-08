@@ -1,0 +1,19 @@
+{
+  "name": "mitzys-dash-home",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/assets.mjs && vite",
+    "build": "node tools/assets.mjs && vite build",
+    "audit": "node tools/audit.cjs",
+    "preview": "vite preview",
+    "detail": "node tools/build-assets.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}
