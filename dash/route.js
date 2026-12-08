@@ -18,12 +18,14 @@ var LEG1={ id:1, title:'Pomps Pond to Phillips Street', metres:1797,
   stops:[{m:0,name:'Pomps Pond'},{m:251,name:'Abbot Street'},{m:516,name:'Spring Grove Cemetery'},{m:898,name:'The brook'},{m:1020,name:'Prides Lane'},{m:1330,name:'Eastman Road'},{m:1797,name:'Phillips Street'}] };
 /* Pomps Pond's shore */
 var POND=dec('-828,7 -379,456 -298,189 -432,164 -1443,-176 -191,-93 -157,-213 -174,-542 -156,-89 -56,-187 -20,-712 425,-299 202,-320 380,-72 539,-622 61,-330 -91,-358 -115,-751 -253,-73 -369,-221 -65,-256 -269,-152 -94,225 -426,402 -320,-71 -363,-205 -369,-509 32,-180 -113,-143 -415,-223 -629,-845 281,-210 -86,-435 351,-439 692,-483 384,630 310,311 131,325 -95,533 289,457 448,166 351,-219 105,-211 -219,-816 456,-237 509,35 216,160 98,393 -147,641 316,210 272,422 246,605 377,527 -35,571 702,412 299,360 87,272 44,597 -540,944 -57,322 -227,363',10);
-/* the whole way to the McDonald's on Chickering Road, for the map (metres, same origin). Legs 2 to 6 are not built yet. */
+/* the whole way, for the map (metres, same origin), from the router on OpenStreetMap. Legs 2 to 7 are not built yet.
+   The map stops at the end of Waverley Road: the last streets are not in this file. */
 var WAY=[ {n:1,name:'Abbot St',line:dec('-2,22 68,-50 44,-17 52,-70 25,4 -36,89 -27,166 1,89 23,71 23,36 134,94 39,47 29,276 34,116 63,428 5,16',1)},
-  {n:2,name:'Phillips St',line:dec('486,1310 -135,91 -7,53',1)}, {n:2,name:'Central St',line:dec('344,1454 152,365 33,124 141,336',1)},
-  {n:3,name:'Main St',line:dec('670,2279 52,96',1)}, {n:4,name:'Elm St',line:dec('722,2375 285,289 79,178 66,96 98,93 201,161 81,93 151,324 77,220 53,109',1)},
-  {n:5,name:'Andover St',line:dec('1813,3938 81,185 37,237 36,154',1)}, {n:6,name:'Chickering Rd',line:dec('1967,4514 277,1187 83,481 111,394 73,428',1)} ];
-var PLACES=[{x:-150,y:-60,name:'Pomps Pond'},{x:670,y:2279,name:'Memorial Hall Library'},{x:1870,y:4060,name:'Merrimack College'},{x:2511,y:7004,name:"McDonald's"}];
+  {n:2,name:'Phillips St',line:dec('486,1310 177,-112 34,36 -34,-36 -46,28 -246,157 -28,32 1,39',1)}, {n:2,name:'Central St',line:dec('344,1454 152,365 33,124 142,334',1)},
+  {n:3,name:'North Main St',line:dec('671,2277 -73,99 -118,218 -146,367 51,25 -12,25 -51,-24 29,-64',1)},
+  {n:4,name:'High St',line:dec('351,2923 119,-1 97,-18 153,459 294,570 84,183 92,374',1)},
+  {n:5,name:'Waverley Rd',line:dec('1190,4490 91,392 10,184 -26,176 -87,305 -24,133 -64,1108 7,109 24,117 165,525 24,29',1)} ];
+var PLACES=[{x:-150,y:-60,name:'Pomps Pond'},{x:670,y:2279,name:'Memorial Hall Library'},{x:351,y:2923,name:"McDonald's"}];
 
 /* turn a leg's real line into the road she walks: squeezed, bends rounded so the road never folds over itself, and
    sampled every unit. x,z: the middle of the road; tx,tz: the way it runs; k: how sharply it bends to the left. */
