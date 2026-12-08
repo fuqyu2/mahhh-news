@@ -32,7 +32,7 @@ export function makeWorldMaterial(sheet, opts = {}) {
   m.metalnessNode = float(0);
   const n = normalWorld, v = normalize(cameraPosition.sub(positionWorld));
   // shade on snow keeps some of the sky's colour inside it; that is what makes winter shadows blue
-  const amb = ambient(n).mul(mix(vec3(1), vec3(0.94, 1.0, 1.08), isSnow));
+  const amb = ambient(n).mul(mix(vec3(1), vec3(0.97, 1.0, 1.04), isSnow));
   // sun glinting off single crystals: a sparse grid of cells, each flashing as the eye moves past
   const cell = floor(positionWorld.mul(26)), r = hash2(cell.xz.add(cell.y.mul(7.3)));
   const tw = pow(max(sin(r.mul(90).add(dot(cameraPosition, vec3(1.3, 0.7, 1.1)).mul(3)).add(atm.time.mul(0.8))), 0), 12);

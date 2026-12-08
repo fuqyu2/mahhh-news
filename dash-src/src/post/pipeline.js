@@ -39,7 +39,7 @@ export class Pipeline {
       const hdr = img.rgb.add(glow.rgb.mul(u.bloom)).mul(u.exposure).toVar();
       // the print: cool in the shade, warm in the light, by how bright the place is
       const l = luma(hdr), tone = smoothstep(0.18, 1.4, l);
-      hdr.mulAssign(mix(vec3(0.95, 1.0, 1.04), vec3(1.06, 1.0, 0.92), tone));
+      hdr.mulAssign(mix(vec3(0.99, 1.0, 1.01), vec3(1.07, 1.0, 0.91), tone));
       const film = response(hdr).toVar();
       const fl = luma(film); film.assign(mix(vec3(fl), film, smoothstep(1.0, 0.55, fl).mul(0.16).add(0.96)));   // colour thins a little in the brightest snow, as it does on film
       film.assign(mix(film, film.mul(vec3(1.0, 0.985, 0.955)), smoothstep(0.7, 1.0, fl)));
