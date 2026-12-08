@@ -7,8 +7,8 @@ function clamp(x,a,b){ return x<a?a:x>b?b:x; }
 function lerp(a,b,t){ return a+(b-a)*t; }
 function sstep(a,b,x){ var t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); }
 function mix(a,b,t){ return [lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)]; }
-/* the hour on the clock: morning at the pond, midday downtown, early afternoon at McDonald's, then on toward dusk */
-var HOURS=[[9.0,10.4],[10.6,12.0],[12.2,13.6],[13.8,15.4],[15.5,16.3],[16.4,17.0],[17.1,17.6]];
+/* the hour on the clock: morning at the pond, midday downtown, early afternoon at McDonald's, sunset on Balmoral Street, dark by Saunders Street */
+var HOURS=[[9.0,10.4],[10.6,12.0],[12.2,13.6],[15.3,16.25],[16.35,16.65],[16.7,17.05],[17.1,17.45]];   /* Balmoral St at sunset, then home in the dark */
 function hour(leg,f){ var h=HOURS[Math.min(leg,HOURS.length-1)]; return lerp(h[0],h[1],clamp(f,0,1)); }
 /* the sun for an hour: a direction in the game's space (x east, y up, z south) and its height in degrees */
 function sun(h){ var H=(h-11.75)*15*D2R, se=Math.sin(LAT)*Math.sin(DEC)+Math.cos(LAT)*Math.cos(DEC)*Math.cos(H), el=Math.asin(se);
