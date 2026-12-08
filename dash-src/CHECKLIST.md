@@ -22,7 +22,9 @@ Each line is checked against the built code and a live run before a push. A line
 - [ ] People (Matt, Mom, Carlos) come later per the blueprint: not built.
 
 ## Queued after part E (Matt said go / all)
-- [ ] Look plan, all 10, starting with 1 sun-true sparkle (reflections react to the sun angle) and 2 snow with depth.
+- [x] Look 1: sparkle reacts to the sun. Old camera-driven twinkle removed (stays out). Crystals flash only at the sun's mirror angle, lit by the sun light, so none in shadow (materials.js clearcoat).
+- [x] Look 2: snow with depth: smooth wind swells and ripples (materials.js normal). No grid or pixel pattern (stays out).
+- [ ] Look 3 to 10.
 - [ ] Library rework from the real photos: Level 1 Circulation, Hall on Level 2, Children's Room on the Lower Level; imagined rear door, ramp, elevator.
 
 ## Checks run before each push
