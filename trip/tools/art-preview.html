@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Cast preview</title>
+<style>body{background:#fbf1dc;margin:0;display:flex;flex-wrap:wrap;gap:10px;padding:10px}div{width:220px;height:280px;display:flex;align-items:flex-end;justify-content:center;border:1px dashed #ccc}svg{max-width:100%;max-height:100%}</style>
+<script type="module">
+import * as A from '../js/art.js?v=1';
+const items = [A.mitzy(), A.mitzy({outfit:'shades'}), A.mitzy({outfit:'sunhat'}), A.mitzy({outfit:'soxcap'}), A.tux(), A.tux({pose:'reach'}), A.floofy(), A.spidey(), A.duck(), A.mom(), A.matt(), A.carlos(), A.carlos({point:1}), A.dishSvg(2,3), A.pawStamp('gold'), A.pawStamp('navy'), ...['riddle','jumble','plinko','mini','maze','hidden','hoop','big','fries','radio','ticket'].map(A.icon)];
+for (const s of items) { const d = document.createElement('div'); d.innerHTML = s; document.body.append(d); }
+</script>
