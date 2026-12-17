@@ -2,6 +2,24 @@
  "updated": "2026-12-17",
  "stories": [
   {
+   "title": "Massachusetts animal shelters waive adoption fees for holiday event",
+   "blurb": "",
+   "source": "AOL.com",
+   "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPTzJidk5maE05Y3ZGbWNwSEZtTnNIWFRKTUZ5NzNncGFWcEs3MEFhQUN1LW1CSFZHV1daeFdNd0xFbzhqVl9oZy1TdUdfazdyN0ItaDlEbE1EN201TS1ORTNsVm9LMjBoWUpyX0k3bVBqSnFvOE82Yjk1VzFQbTJ0Z2xyYVZmcUdKanBDUDlsRzUxQQ?oc=5",
+   "group": "animal",
+   "region": "local",
+   "doodle": "star"
+  },
+  {
+   "title": "Horse Lost In Yellowstone For 5 Months Caught In Commando-Style Rescue",
+   "blurb": "",
+   "source": "Cowboy State Daily",
+   "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPWktKanZKN1pHcWZIeW9wb0lmZU1nbmpUb1d2ckxSeDZMVGl1c3NKRGNNX0RJZVF1ajlhbDQ1ckFpSkU1OC1SS3ZpU09Ga2czbS13QUM4U3NzelFQeERndUJSZHZsWGpoVVZiLTlPTWNPU08zaFZjX0tiUjNJeTZOVEoyV0tWcjBGQ25MOW05TVRpY19lNmFQNUhNV2NDejVodUNNZG95eVBNampPTWJSTjYwNHZrRE12ekE?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "horse"
+  },
+  {
    "title": "Danvers Woman Plans Tropical Trip With Lottery Winnings",
    "blurb": "The winner claimed a $594K prize in the \"Mighty Mustang\" online instant ticket game.",
    "source": "Patch",
@@ -9,24 +27,6 @@
    "group": "local",
    "region": "local",
    "doodle": "house"
-  },
-  {
-   "title": "Watch Rescued Goats and Sheep Taste Their First Candy Canes",
-   "blurb": "",
-   "source": "AOL.com",
-   "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOeF80WEpYeTdrVWhmYm1ETTVYVm45SXFyYkFTVjR4M2hZSlVhTGJaTEFMRVFYeUM3VFo0VWl6SUd2NW8tX2lnTW1jeG9faWI1TWRrY1JaQ3ZKM3JvMUR4S3owVHIxZWVHYkdiUmZxLXlaMFB4aXQwUzF6UGVRZjA5dw?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "farm"
-  },
-  {
-   "title": "Inside Flour Bakery\u2019s holiday rush: 8,000 cookies and 500 pounds of ganache",
-   "blurb": "Joanne Chang and her Flour Bakery team are working around the clock to prepare thousands of treats for the holiday season.",
-   "source": "boston.com",
-   "url": "https://www.boston.com/food/restaurants/2026/12/17/flour-bakery-boston-holiday-cookie-rush/",
-   "group": "local",
-   "region": "local",
-   "doodle": "star"
   },
   {
    "title": "Meet the 105-Year-Old Prom Queen. See How Her Community Came Together to Celebrate her Big Day",
@@ -38,46 +38,10 @@
    "doodle": "star"
   },
   {
-   "title": "Andrade earns NFHCA honor following record-breaking season",
-   "blurb": "Westfield State sophomore Caroline Andrade broke multiple program records and earned NFHCA All-Region honors, while first-year guard Emersynn Cage was named MASCAC rookie of the week after two strong performances.",
-   "source": "masslive.com",
-   "url": "https://www.masslive.com/westfieldnews/2026/12/andrade-earns-nfhca-honor-following-record-breaking-season.html",
-   "group": "local",
-   "region": "local",
-   "doodle": "house"
-  },
-  {
-   "title": "26 dogs and puppies rescued from suspected illegal dog fighting operation in Georgia",
-   "blurb": "",
-   "source": "11Alive.com",
-   "url": "https://news.google.com/rss/articles/CBMi-AFBVV95cUxQQWM0SVpjMENiWl9nb2tMMDNWZmNFS0U0YkkzVXBIcWdkMzRweXZXUU5EdEw1SWk2Ung1cDh1QUlSNTUwcUs3c1lpSHdzUmhJVDdveU5DeW8xbmRxaGVoOHo3RnRCV3ZLLUtlSGxGcnBIOTdxR3hIVjBDRUozSWtUYUtVUVI4TnFSemxDdFF1UHI2ZkZ0Y3NCU1dMdlNHVUhwMFE5dzFhZ2dtWUZqUEFhUHIwbkhDVlR2d1pQYXc1V3dvZ2l4b3JzZFhGOFY2Vy1ESVlTLVRpampsSVRYS2NoWTZtUC1rYVAwbXhyaXBzLWJrbmdNTXh0NA?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "dog"
-  },
-  {
-   "title": "Why Clippers trade with Nuggets is good news for Celtics future",
-   "blurb": "The Celtics weren't directly involved in a trade this week but they got promising news about one of their future assets.",
-   "source": "masslive.com",
-   "url": "https://www.masslive.com/celtics/2026/12/why-clippers-trade-with-nuggets-is-good-news-for-celtics-future.html",
-   "group": "local",
-   "region": "local",
-   "doodle": "house"
-  },
-  {
-   "title": "Maria Barragan turns 100",
-   "blurb": "",
-   "source": "Halston Media Group",
-   "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPNTJlY2Zjd04zSlpfODVBTmVWOHQwZGd4THRMUFVlOFRmTFVtQ3h0Vi1JR05SVk5WNVY5U25uSE1MT2xXbzUxNmNTS09MUXhtbUJodjZfMk9XbTNuNjdOUHRXZEtwd0cwRF8xZ0tMUkJRb1ZVNUtQQ0RMM0lCaTNtZS1FdnAyMDVzeHUyMDNMbG9FTm0z?oc=5",
-   "group": "national",
-   "region": "national",
-   "doodle": "star"
-  },
-  {
-   "title": "All aboard the holiday cheer: MBTA Lights up trains across the entire network",
-   "blurb": "For those with a commute to make, perhaps the only hustle and bustle to be felt is the rush to catch the morning train.",
-   "source": "boston25news.com",
-   "url": "https://www.boston25news.com/news/local/all-aboard-holiday-cheer-mbta-lights-up-trains-across-entire-network/WJKFBKEUJZENHPJO3JN7S7YFWI/",
+   "title": "Campbell\u2019s quietly ends a longtime kitchen staple. It could affect your holiday recipes",
+   "blurb": "Campbell\u2019s has quietly discontinued a popular soup, a longtime ingredient in casseroles and other home-cooked holiday dishes.",
+   "source": "wcvb.com",
+   "url": "https://www.wcvb.com/article/campbells-discontinues-cream-of-onion-soup/74733457",
    "group": "local",
    "region": "local",
    "doodle": "star"
@@ -87,6 +51,114 @@
    "blurb": "",
    "source": "Mansfield News Journal",
    "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNMEtZUjl0MDZ2MVFmdGViOExhRjZEbEZjN2ZhRDNxbThJcm8tVWZCZXhfVWxNZDZHYkd2dEo2UnVjV1RoZXJRVlVjNkZ1OE5xX1V5RkpMQ3c5cXJtOGl4aUhuOHR1QW5iRWhxSFk1M09SbElPZ2p2Sk1YdnVuWlNiMWN0VUdJNTdSVVZqc285SG9oampBUDBFbjVuSl9uNnpLV2I3UldIT2VaUDhObnBJWkx4bzFBcWRza1p4Vg?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "dog"
+  },
+  {
+   "title": "A $5 bet turned into nearly $600K for one lucky Mass. lottery player",
+   "blurb": "A Danvers resident won nearly $600,000 on a $5 online lottery bet and plans to use her winnings for a Caribbean getaway.",
+   "source": "masslive.com",
+   "url": "https://www.masslive.com/lottery/2026/12/danvers-resident-wins-nearly-600k-on-5-online-mass-lottery-bet.html",
+   "group": "local",
+   "region": "local",
+   "doodle": "house"
+  },
+  {
+   "title": "New study finds that nearly 84 million Americans volunteered last year \u2014 a 24-year high",
+   "blurb": "Volunteering rates are at a record high. Points of Light CEO Jennifer Sirangelo told Good Good Good that they want to double them.",
+   "source": "goodgoodgood.co",
+   "url": "https://www.goodgoodgood.co/articles/new-study-points-of-light-volunteering-rates",
+   "group": "national",
+   "region": "national",
+   "doodle": "star"
+  },
+  {
+   "title": "MI drivers broke down in tears when deputies stopped them",
+   "blurb": "Some drivers were moved to tears after learning why deputies had stopped them during the holiday season.",
+   "source": "masslive.com",
+   "url": "https://www.masslive.com/news/2026/12/drivers-broke-down-in-tears-when-deputies-stopped-them-heres-why.html",
+   "group": "local",
+   "region": "local",
+   "doodle": "star"
+  },
+  {
+   "title": "26 dogs rescued in suspected Georgia dog fighting operation",
+   "blurb": "",
+   "source": "95.5 WSB",
+   "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQMVk5Z01kaGFrQ0JSREIxbm41VlRtd0l6YmVyVmJHM2NUMzJ5ZkNaSHRKRFFSbWtfYW05Zzl1Q2hBSU10Z25EWlc4QkFCX1lwd0ZYMC1rYW9LcVJPZGZhbE1FUWJBMlFPbVhkRFRwQmxzbDJWYkhBWTZmSElQWnVjeFJhYXJwdGpUa3ZJSXlzVFJKY1cxQm1rMl9GRWNid0d2N0dZRXhZRkdfd0xNRnBhVFBIcHJxZE5LTV9CMdIB0AFBVV95cUxQSklZZzFvaGgzTmhOa1h1bmprWm1IYzBYZlBTWUd0MUlaZm50WTFzbHppZGlReW1ZWTRDaURoWm9zOVpyR0hRZ1pxZDZhMGNsV1pDeFlHTXo2TXVJZW85YjZvUEE4dlZ6M0RDWTlRdnRZX2ZGbno2QkxQV2FvVUhiZkEtLWt6WFFFRlF4LWhwSWYxM3l1YlNHcng4SkRsbmVLem9Sek82Sk9rXzlUOG1QZGFJUHhMNTlPQlpqYWktSktYU2VnQlM1R2NnU3FEODZK?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "dog"
+  },
+  {
+   "title": "FAO Schwarz\u2019s $26 tracing pad is a great holiday gift for 6 year olds with runway fashion dreams",
+   "blurb": "The glow-up version of a classic toy is a $26 holiday steal for kids who live for fashion",
+   "source": "masslive.com",
+   "url": "https://www.masslive.com/shopping-deals/2026/12/fao-schwarzs-26-tracing-pad-is-a-great-holiday-gift-for-6-year-olds-with-runway-fashion-dreams.html",
+   "group": "local",
+   "region": "local",
+   "doodle": "star"
+  },
+  {
+   "title": "The largest salmon restoration project in history provided a \u2018step-by-step\u2019 guide for the future of conservation",
+   "blurb": "Amy Bowers Cordalis of the Yurok Tribe told Good Good Good the story behind one of the most incredible restoration projects in American history.",
+   "source": "goodgoodgood.co",
+   "url": "https://www.goodgoodgood.co/articles/undam-the-klamath-river-restoration-project",
+   "group": "national",
+   "region": "national",
+   "doodle": "star"
+  },
+  {
+   "title": "\u2018It\u2019s a Wonderful Life\u2019 gets live radio treatment on stage in Northampton",
+   "blurb": "The Valley Players will present a one-night only production of the holiday classic on stage at the Academy of Music.",
+   "source": "masslive.com",
+   "url": "https://www.masslive.com/living/2026/12/its-a-wonderful-life-gets-live-radio-treatment-on-stage-in-northampton.html",
+   "group": "local",
+   "region": "local",
+   "doodle": "music"
+  },
+  {
+   "title": "Rescued Cat Pixie Peanut, a Three-Legged Hero, Charms Everyone With Meows",
+   "blurb": "",
+   "source": "AOL.com",
+   "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1EZmxRMngyaWk1VFlkWmRGLTNxVVZQTW5sUGJsbVkzOUlScUg4bmc1OFdfNDB3LURWTzQyUnBLV1RUeDYzcW56WkxUVUVJSzFTUng2ekpMTmlCa28wZndaZ2VrTGlyaGJQaXBJUWVOM1NpX0h0MjBGWFZ2Q3RTdGs?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "cat"
+  },
+  {
+   "title": "UGG holiday shipping deadline: This is your last chance to order with free delivery by Christmas",
+   "blurb": "You're running out of time to grab those UGGs to slip under the tree for Christmas morning. This is your last chance to score a deal and free shipping by Dec.",
+   "source": "masslive.com",
+   "url": "https://www.masslive.com/shopping-deals/2026/12/ugg-holiday-shipping-deadline-this-is-your-last-chance-to-order-with-free-delivery-by-christmas.html",
+   "group": "local",
+   "region": "local",
+   "doodle": "star"
+  },
+  {
+   "title": "Maria Barragan turns 100",
+   "blurb": "",
+   "source": "Halston Media Group",
+   "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxPR2hXcWtrWF9icjNJNy1VZlhyMmtSd2ZSY1dqTzhrVng3ZlVnOVNZMGpLZ1pqU1RxYktuZUxsQVphcHVKcjJjNjE0SVpRZnJNczJNdlNRXzAxVlZBbVV4UmNja3FKWGtvMnc3MjRzdHN5RV9TeUNOZlpWQjNia3BWTExqdERfZi1faExj?oc=5",
+   "group": "national",
+   "region": "national",
+   "doodle": "star"
+  },
+  {
+   "title": "New England Revolution welcomes its newest fan ahead of MLS Cup Final",
+   "blurb": "The New England Revolution welcomed its newest fan this week.",
+   "source": "boston25news.com",
+   "url": "https://www.boston25news.com/news/local/new-england-revolution-welcomes-its-newest-fan-ahead-mls-cup-final/P5XKIKHWBFGJHNLC4QZQX4HB6E/",
+   "group": "local",
+   "region": "local",
+   "doodle": "house"
+  },
+  {
+   "title": "Person rescued after falling through ice in Aurora to save dog",
+   "blurb": "",
+   "source": "DailyDispatch.com",
+   "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQNTFsOWZ3WWNzbWU4WWJzX0MySENSX05uTWtDMVhEaWRLVDAwcTk5UExJQnA5eTAtZklIakJpeGEtUHBiWE1nZ00wdW9jUldlV3p6S2FUR1VDN0Y2M0lyRjViTGE0Z05XWlJ4WWpzQXVTcmJEZFlLclVfZnlWWVZYM1pRTGtHM1NTeGN5OXJRMVRyeFQ3X3I1cHJjZE9DOTBwb3hRR1hULVhWRU9p?oc=5",
    "group": "animal",
    "region": "national",
    "doodle": "dog"
@@ -146,19 +218,19 @@
    "doodle": "star"
   },
   {
-   "title": "Holly Patrice Wood, Rockford Native, Honored in New England for 50 years in Television",
+   "title": "Skate With Santa at Quincy Youth Arena on Dec. 23",
    "blurb": "",
-   "source": "Mercer County Outlook",
-   "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNYnY4N1M2dW9KV2d4Vk1iZFg5cDRRRGkwMnBCRlU2RXdLNHBoOXk0VHdQYUZBSUdDdTJhY1ZzTXRKZmFFaUpyV1dBcldvOTdOekZuc05tYkpWc2NMbFp2THVIRmRDb0xKdE44Nmk5NmNqWjgtQWNZVGwtVVB0YURQQThfTHRhM3hBcmpxRjQ2cEdZMGxfNzFDQ29USHNqaU4zajNHaUR2YWNXZTYzbU1RdXp0OG5QVExEYzZ3X0twMWxZaUJ0azBr?oc=5",
+   "source": "Boston's ROCK 92.9",
+   "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNRUdwMDEyaDdKMnNlRXVsNi1DQ3N1MWFvSEQ4QVp5X3ZZOF9xU1BoTkJOcE9EaE52LUVLMlhqWGNSSFAwckhfT0lxNWdfbEZjajV5UmpYYUZja1J3WWlRNXA3X0Z5d3l1NTlvWS1vaVJRVnhDb3FCaEF6OEk4T2QzZTRsR0t5X240OERpLTN3?oc=5",
    "group": "local",
    "region": "local",
-   "doodle": "house"
+   "doodle": "star"
   },
   {
-   "title": "Person rescued after falling through ice in Aurora to save dog",
+   "title": "Dog and owner rescued from frozen pond in Colorado",
    "blurb": "",
-   "source": "DailyDispatch.com",
-   "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQNTFsOWZ3WWNzbWU4WWJzX0MySENSX05uTWtDMVhEaWRLVDAwcTk5UExJQnA5eTAtZklIakJpeGEtUHBiWE1nZ00wdW9jUldlV3p6S2FUR1VDN0Y2M0lyRjViTGE0Z05XWlJ4WWpzQXVTcmJEZFlLclVfZnlWWVZYM1pRTGtHM1NTeGN5OXJRMVRyeFQ3X3I1cHJjZE9DOTBwb3hRR1hULVhWRU9p?oc=5",
+   "source": "nbc39.com",
+   "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxPaHhoYXQ2aDFYbFhmRkFQbklJOHhjNFMxUkdPenhzMXFJR3BxV25UVU5XVGdLY2ZfQnRDZ3dsbW1ZUF93YjExbklLZFpZYlFDZjNxdjBuVE04eUVMeHdVdW5XTVdld1lNOUcxSVpJMXBxM1RuQmU5SDNnMDFwWGlYcXBGYWZkWVNPLUlSbmp4VnRYQlVTajlUTk1TYVhmYjNjcmZaVXM5cVZ4ZEgxWHVqN05fM21YeHNWQ1NxOExiRGxaMWN0MFhFUVNycw?oc=5",
    "group": "animal",
    "region": "national",
    "doodle": "dog"
@@ -173,31 +245,13 @@
    "doodle": "star"
   },
   {
-   "title": "Dallas' Black Chamber of Commerce celebrates its 100th birthday",
+   "title": "Does the manikin on Nirvana's \"In Utero\" look familiar? You may know her from the Museum of Science and Industry",
    "blurb": "",
-   "source": "WFAA",
-   "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQUkxVWXdKWk1VMXN3SXRGNXgxWmxBRE1SVVJtVzUtY2pfWGE5UTVERGJqMFZOam1QTTVWOTZwN09WeXh1dlJCTFRXUXFMQUtabUN6SzVqQ2oxWkJzSnBmcWVLMUppUkNNMXAxcldFZnZub25ZVklqX0xhcnpjNzA5VzBZSjI1RGZ6SGNwYWtyd2ZGLWx2VHplZjRZY2EwWDl3OXJrQWpBVmZjLU1Kd29xMGppdHBQM1Y4N1VreW4tVlFUZ29YaERRSUd0aGUtUy1VY0E?oc=5",
+   "source": "CBS News",
+   "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPa2JvWUFhRFJ1MVpZYWNwVW9WNlh4aEVfWDYyVlNtM0IxVm9TYWFVNTEwR0poV0F6SS1PWGNZNVJqdzJheWM4R3V2dFRfMkFMLWNsUjFKX1liYkZWNzNOVzZsdG02UWJfOUVfdHlrRjhfamdwcGpPVW5jSnp0MzA5cFpHWDVxMDVVZm54dy1wRngyRExxTlBrdA?oc=5",
    "group": "national",
    "region": "national",
    "doodle": "star"
-  },
-  {
-   "title": "Worcester Santa Crawl Raises Nearly $14K For Youth Advocates",
-   "blurb": "",
-   "source": "Patch",
-   "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQRHc1ZnlKcnlTUTFRRGhkVHZ5MUhja09tc3dTSXRrajZnbGYwWkZnQ2NnRml4RDYzYmRodTNTSHJENlFXMzlzZEp0QWhMVnVFU3EtYTdjTjdhNHZZdHZxRmYwamg3ZHpKYkVRQ1dRckFidFZud3YzaVN0WHctcG12UG5kUzgtMmYyb1hZcHd6c19pRmJTWVJhTkhpcnFOUdIBtAFBVV95cUxNb0txMmMyMjhnbGtoNEt1RVVTNDNCTzFWT1N6UmM3dFVIRUw4S05IalpESHlaSXNmcTg2MGhuTnpSdmdJSUkwMmg5VzNjbmpZM3ZhRUdET0tFSE80MnNPRDJIN3pQQ1Fyd3dhQXd2Y19JVV94VVZHWC1fWnZBZWZ2TUljeWlfWkgtQkNvZDZSa1Fmb3pIdnpPdkZnc1JMaVplbzEycTJFQWhsVGVIYUlzU25uOGc?oc=5",
-   "group": "local",
-   "region": "local",
-   "doodle": "star"
-  },
-  {
-   "title": "Woman and Dog Rescued From Icy Colorado Pond",
-   "blurb": "",
-   "source": "KXLY.com",
-   "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQN25hNE03cHdKNDBJS09CV2VCVnQwSkZIWFEzbnNpS2NZdFFPelJLZDF4VVdpR2FJZkl3MnhFUFpSN1RDZTNJVDFUdHBwSlA1V1FrZGJrTWtfOEUtMUVKenZlQ0F6Tk5VcXdPQUVkMzhwSk9UQlBpMFRvcmg3UmVGZXdQeGJxcHRFOUlXRUE5ZHBua0tBRFhoTC0tZDdSU21LZW55UndQM2Z0LUJnYkdrMURYNzdocDFsek9N?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "dog"
   },
   {
    "title": "Unrivaled to shift HQ to Santa Monica in 2028 after city council OKs 15-year lease",
@@ -209,71 +263,17 @@
    "doodle": "star"
   },
   {
-   "title": "News: Museveni congratulates Cardinal Wamala on 100th birthd",
+   "title": "Found alone in a wood pile, Tinsel the kitten is going up for adoption: B.C. SPCA",
    "blurb": "",
-   "source": "Howl.Link",
-   "url": "https://news.google.com/rss/articles/CBMiO0FVX3lxTE0xZy1sTWxzbTdObXIxTTZUdXNiV2RWR21fSW5sUVN4ejlKMU03NjREbEY4UE5GbUQ5WExv?oc=5",
-   "group": "national",
-   "region": "national",
-   "doodle": "star"
-  },
-  {
-   "title": "Man and dog rescued from swollen California river by helicopter",
-   "blurb": "",
-   "source": "Modern Ghana",
-   "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBHZmJnTnlCMVc2dHVkMjFpLWZNdTVQcFZsaXF3Q2c3SG9ZQml6U2xVOGJ4ODVDa1FOTGlud0tDR01WS3V0dHB3bFZXSjZPV0h5SjBpOUY5YjREY2dzblotbtIBXEFVX3lxTE1uM2hzVm9Tcy12WmV4eDRUdDJ0QXBqc1NGVy16bzZoVXRmQzdqUU52Yno0TXpsa29DRGprODB2Z3hmbnBTNjhHd01ia0tuamtPRF92WVpxdGROX2th?oc=5",
+   "source": "CTV News",
+   "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOb3BnZWJLUUlIR2VkWG55c3lUbGE3TkNYbXpmaXdrN1RDSEVObm5pN1hsZkFXRm4wNk1mVU1BZERld09oWDVEbW5kUDI0LVZWMjFXQm1CYUxJYThFRWQ0SGJUTlZKTF9pOTdhZWJaWUJCTHJkZGVnc3U4aEx4bzJMWXNrOV9BdG5MZmpfUkFHOTY2R215UFM3Q1F6cUxfN3ZoZ0RFUl9IeEFLeEZfdlVjSEFMd1RLcGlqQ2JN?oc=5",
    "group": "animal",
    "region": "national",
-   "doodle": "dog"
-  },
-  {
-   "title": "Fonda Theatre Marks 100th Anniversary With Special Concert Series",
-   "blurb": "",
-   "source": "TicketNews",
-   "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOaExrd2lQLV80ZUkwd2ZUODFBY1ROZ0FoWnBiUF8xQ3dvZ2VTMmh0OXh1RFNlVjRJdXRHY2U1ZnViZVpsbDMyYnNhWDZ2eVMzaWVOX0hXMVRmcWNjUlZWcTFYTmR0cnVkVW4xYjhtUE1weEN1M0ZybUhHd0RWRXE0OTlyQmRCbjFJZDRiT0Vsa2ZtLVIwSmlrRGZTQmxfZTJhUmdn?oc=5",
-   "group": "national",
-   "region": "national",
-   "doodle": "music"
-  },
-  {
-   "title": "Shelter Dog Watches 200 Pups Get Adopted While She's Still Waiting for Someone to Pick Her",
-   "blurb": "",
-   "source": "AOL.com",
-   "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE1naG8yOVd3ZlpDbWpWckd6V0Z2akk2WUgtY2FFSHY5dFlYVHI1d2tWUjZRUEZKZjRkeXBJRnF2VUVncnNneEZLamF4QXIza3JQYzVVbm1SdmFZYnExTy16Q2RCRlJQLXlmY2ZDS1JSQVhOdGJHeHlLLXBZZXE?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "dog"
-  },
-  {
-   "title": "Stray dog living in bushes for three years rescued and transformed",
-   "blurb": "",
-   "source": "www.famtimes.co.kr",
-   "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE5KUU9YMGNqOU1vX3p6VGpWbWwxM3U0Z2lMRE04b3RtYlQ1dHR0MGlsUWt0QkpadkFKX0M4NllTdDM4ZEVTQUpTd2xxWHJOeW82cFVEbHhVeWxtRXlaUmx6T3dEdkFVb01ENXZqaHVIYmJMZw?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "dog"
-  },
-  {
-   "title": "Two inseparable Shetland rescue ponies find joy in their Highland home",
-   "blurb": "",
-   "source": "Everything Horse",
-   "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPSUU0UW9vNUVhbmxTREN0UG1EMzZkelNlcFZoYjZrejBYMWtfLTc1d2p0TzdCR2stUWtqZEpCc2J2dkhRU3BYZ3h2YU5scVRKZTJhbnBqMUh2Z1VVcDJOWUd6VWtoRFRZellpWWxkYURpT0prU0FtTEkxNlVPTnlDb0gzNA?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "horse"
-  },
-  {
-   "title": "Dog rescued after 40m fall down cliff in Sidmouth",
-   "blurb": "",
-   "source": "Devon Live",
-   "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPbGpKZHFQN0dNSXN6Y1VuTW1NeXNhQlpEZ0dLQVRYTHluN0ZUNFJlSjBJS0xRbTJ6MW5EWVZwUW5pb1FLWEVOVmQ4dkM1Z1F1UXhlZXRtRHUzNThwUG1GSUZTWDRVQ0htdUVrdzZidm9XYzk3UnpTdFRhNktWVFJqbG5vd9IBiAFBVV95cUxQd1hEUG1nUC1rNjRReVJzenhJVk96aUE4bkZCUW1nejNQVE14bVdSajJrcTFhSDdqaXFqajBSYWJSMG1iT3o4QjcwemRfU3lJeDJIVGV1VE9TckN5Q1l4TzV2LWlKWkRWWkxHcG5RODFuQm5INUVkZDZBTGUyT3dnc3JLcERFNWNk?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "dog"
+   "doodle": "cat"
   }
  ],
  "counts": {
-  "read": 816,
+  "read": 839,
   "kept": 30
  },
  "onthisday": [
