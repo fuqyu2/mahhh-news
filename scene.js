@@ -637,6 +637,7 @@
   P.tapAt = function (wx, wy) {
     const E = this; if (E.mode !== 'landing' || !E.ready || E.intro) return null;
     { const [mx, my, mf] = E.magAt(); if (Math.abs(wx - mx) < 90 * mf + 14 && Math.abs(wy - my) < 62 * mf + 14) return 'mag'; }   // her magazine wins over the skaters standing on it
+    { const tp = E.tapeTap(wx, wy); if (tp) return tp; }   // one of Matt's tapes on the pond
     if (E.skOnly && !E.skate) { const hit = E.rinkTap(wx, wy); if (hit) return hit; }
     const t = E.clock || 0, R = E.react;
     if (E.birthday && Math.abs(wx - CAKE[0]) < 46 && wy > CAKE[1] - 72 && wy < CAKE[1] + 6) { E.blowCake(t); return 'cake'; }
@@ -679,6 +680,41 @@
   };
   // ---- the three things to tap, in the picture: today's paper on the grass, a TV with a VHS tape, and Mom's crossword
   const PROP = { news: [1262, 1170], tv: [900, 1122], tape: [1024, 1160], mag: [612, 1168] };
+  // ---- Matt's two behind-the-scenes tapes from when he was 17: two old TVs left out on the pond, each showing its own tape; a tap opens it in a plain player
+  // on the ice all winter (left of the bare maple, clear of the skaters and the igloo crew); the rest of the year they sit stacked on the sand at the far left
+  const TAPES = [{ id: 'tapeU', ice: [76, 744, 0.48], sand: [74, 900, 0.5], img: 'tapes/uninvited-tv.webp?v=1', tag: 'UNINVITED', wood: '#8a5a32', tilt: -0.04 },
+    { id: 'tapeF', ice: [168, 838, 0.58], sand: [72, 1006, 0.56], img: 'tapes/freemind-tv.webp?v=1', tag: 'FREE YOUR MIND', wood: '#6d7f93', tilt: 0.03 }];
+  for (const T of TAPES) { T.pic = new Image(); T.pic.src = T.img; }
+  P.tapeAt = function (T) { return this.isWinter() ? T.ice : T.sand; };
+  P.tapeBox = function (T) { const [x, y, s] = this.tapeAt(T); return { x: x - 130 * s, y: y - 280 * s, w: 260 * s, h: 300 * s }; };
+  P.tapeTap = function (wx, wy) { const E = this; for (const T of TAPES.slice().reverse()) { const b = E.tapeBox(T); if (wx > b.x && wx < b.x + b.w && wy > b.y && wy < b.y + b.h) { E.tapeHit = { id: T.id, t0: E.clock || 0 }; E.lastTap = E.clock || 0; return T.id; } } return null; };
+  P.drawTapes = function (c, t) { const E = this, idle = t - (E.lastTap || 0), wint = E.isWinter();
+    const wb = (k) => Math.sin(k * 5.3 + (E.beat || 0) % 3 * 2.1) * 1.1;
+    const box = (x, y, w, h, fill, lw) => { c.beginPath(); c.moveTo(x + wb(x), y + wb(y)); c.lineTo(x + w + wb(x + 1), y + wb(y + 2)); c.lineTo(x + w + wb(x + 3), y + h + wb(y + 4)); c.lineTo(x + wb(x + 5), y + h + wb(y + 6)); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } c.lineWidth = lw; c.strokeStyle = INK; c.stroke(); };
+    c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+    (wint ? [0, 1] : [1, 0]).forEach((i) => { const T = TAPES[i], [x, y, s] = E.tapeAt(T), H = E.tapeHit && E.tapeHit.id === T.id ? t - E.tapeHit.t0 : 9, jump = H < 0.5 ? Math.sin(Math.PI * H / 0.5) * 26 : 0, u = ((t + i * 4.5) % 9) / 0.5, hop = idle > 6 && u < 1 ? Math.sin(u * Math.PI) * 10 : 0;
+      c.save(); c.translate(x, y); c.scale(s, s);
+      c.fillStyle = wint ? 'rgba(61,106,138,0.22)' : 'rgba(20,30,40,0.2)'; c.beginPath(); c.ellipse(0, 4, 130, 13, 0, 0, TAU); c.fill();   // its shadow on the ice
+      c.translate(0, -jump - (wint ? hop : 0)); c.rotate(wint ? T.tilt : (i ? 0.01 : -0.03));
+      c.strokeStyle = INK; c.lineWidth = 4.4; for (const d of [-1, 1]) { if (!wint && i) continue; c.beginPath(); c.moveTo(d * 14, -186); c.lineTo(d * (60 + i * 8), -262 + wb(d + i)); c.stroke(); c.beginPath(); c.moveTo(d * 70, -22); c.lineTo(d * 86, 2); c.stroke(); }
+      box(-108, -190, 216, 172, T.wood, 4.4); box(-92, -176, 150, 116, '#20242c', 4);
+      c.save(); c.beginPath(); c.rect(-88, -172, 142, 108); c.clip();   // the tape playing on its screen: four moments from it, one after another
+      const P2 = T.pic; if (P2.complete && P2.naturalWidth) { const f = Math.floor((t + i * 1.3) / 2.6) % 4, fw = P2.naturalWidth / 4; c.drawImage(P2, f * fw, 0, fw, P2.naturalHeight, -88, -172, 142, 108); }
+      else { c.fillStyle = '#3553ff'; c.fillRect(-88, -172, 142, 108); }
+      c.fillStyle = 'rgba(0,0,0,0.16)'; for (let k = -172; k < -64; k += 6) c.fillRect(-88, k, 142, 2);   // scan lines
+      c.fillStyle = `rgba(255,255,255,${0.06 + 0.05 * Math.sin(t * 9 + i)})`; c.fillRect(-88, -172, 142, 108);
+      c.fillStyle = 'rgba(255,253,246,0.88)'; c.beginPath(); c.moveTo(-32, -138); c.lineTo(0, -118); c.lineTo(-32, -98); c.closePath(); c.fill(); c.lineWidth = 3; c.stroke();   // a play arrow
+      c.fillStyle = '#e2536b'; c.beginPath(); c.arc(-74, -158, 6, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.font = 'bold 15px "Patrick Hand", cursive'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText('REC', -64, -157);
+      c.restore();
+      c.fillStyle = '#f4efe2'; for (const k of [0, 1]) { c.beginPath(); c.arc(84, -156 + k * 30, 10, 0, TAU); c.fill(); c.lineWidth = 3; c.stroke(); }
+      box(-92, -50, 150, 16, '#1b1b1b', 3);
+      c.save(); c.translate(-10, wint || !i ? -207 : -2); c.rotate(-0.05 + i * 0.07); box(-80, -15, 160, 30, '#fffdf6', 3); c.fillStyle = INK; c.font = `bold ${T.tag.length > 10 ? 19 : 22}px "Patrick Hand", cursive`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(T.tag, 0, 1, 150); c.restore();   // his masking-tape label on top
+      if (wint) { c.fillStyle = '#ffffff'; c.strokeStyle = '#9cc3dc'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-110, -190); c.quadraticCurveTo(-60, -206, -40, -194); c.lineTo(110, -194); c.quadraticCurveTo(116, -186, 108, -184); c.lineTo(-108, -184); c.closePath(); c.fill(); }   // a little snow on the set
+      c.restore(); });
+    { const [x1, y1] = E.tapeAt(TAPES[0]), [x2, y2] = E.tapeAt(TAPES[1]), ax = Math.max(140, (x1 + x2) / 2 + 4), on = !!(E.tapeHit && t - E.tapeHit.t0 < 0.6), wg = Math.sin(t * 6 + 2) * (idle > 6 || on ? 3 : 0.8), ly = Math.min(y1 - 170, y2 - 210) - 70;   // "Matt at 17!" over the pair
+      c.save(); c.translate(ax + wg, ly); c.rotate(-0.06 + wg * 0.01); c.font = 'bold 50px "Patrick Hand", "Comic Sans MS", cursive'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 10; c.strokeStyle = INK; c.strokeText('Matt at 17!', 0, 0); c.fillStyle = on ? '#f6c95a' : '#fffdf6'; c.fillText('Matt at 17!', 0, 0); c.restore();
+      c.lineWidth = 3; for (const [tx, ty] of (wint ? [[x1 + 4, y1 - 150], [x2 + 20, y2 - 190]] : [[x1 + 30, y1 - 140]])) for (const [lw, col] of [[8, INK], [4, on ? '#f6c95a' : '#fffdf6']]) { c.lineWidth = lw; c.strokeStyle = col; const sx = ax + (tx - ax) * 0.3, sy = ly + 30; c.beginPath(); c.moveTo(sx, sy); c.quadraticCurveTo((sx + tx) / 2 + (tx < ax ? -14 : 14), (sy + ty) / 2, tx, ty); c.stroke(); const an = Math.atan2(ty - (sy + ty) / 2, tx - ((sx + tx) / 2 + (tx < ax ? -14 : 14))); c.beginPath(); c.moveTo(tx - Math.cos(an - 0.5) * 16, ty - Math.sin(an - 0.5) * 16); c.lineTo(tx, ty); c.lineTo(tx - Math.cos(an + 0.5) * 16, ty - Math.sin(an + 0.5) * 16); c.stroke(); } }
+    c.restore(); };
   const MAGIMG = new Image(); MAGIMG.src = 'cover-thumb.webp';   // her magazine, lying on the ground at her feet
   // where her magazine lies: right at Mom's feet, wherever she is (skating on the pond in winter); it glides after her, never jumps
   P.magAt = function () { const E = this, sk = E.skOnly && E.rink && E.rink.find((k) => k.id === 'mom' && k.a), a = sk ? sk.a : E.mom, f = (a.s || 0.55) / 0.55 * 1.15;
@@ -1298,7 +1334,7 @@
     c.globalAlpha = 0.18; c.fillStyle = '#000'; c.beginPath(); c.ellipse((x0 + x1) / 2, y1 + 6, (x1 - x0) / 2, 7, 0, 0, TAU); c.fill(); c.restore(); };
   P.drawLanding = function (c) {
     const E = this;
-    E.drawBanner(c, E.clock); E.drawSeason(c, E.clock); E.drawExtras(c, E.clock); E.drawProps(c, E.clock); if (!E.skOnly) E.drawTowel(c); if (E.dec) { E.drawLights(c, E.clock); if (!E.skOnly) E.drawIgloo(c, E.clock); } if (E.skOnly && !E.skate) { E.updRink(E.clock); E.drawRink(c, E.clock); } if (E.skate) { E.updSkate(E.clock); if (E.skate) E.drawSkate(c, E.clock); } if (E.kEat && E.kEat.plate) { const fc = E.kEat.face; E.kEat.face = 0; E.drawKEat(c, E.clock); E.kEat.face = fc; }
+    E.drawBanner(c, E.clock); E.drawSeason(c, E.clock); E.drawExtras(c, E.clock); E.drawProps(c, E.clock); E.drawTapes(c, E.clock); if (!E.skOnly) E.drawTowel(c); if (E.dec) { E.drawLights(c, E.clock); if (!E.skOnly) E.drawIgloo(c, E.clock); } if (E.skOnly && !E.skate) { E.updRink(E.clock); E.drawRink(c, E.clock); } if (E.skate) { E.updSkate(E.clock); if (E.skate) E.drawSkate(c, E.clock); } if (E.kEat && E.kEat.plate) { const fc = E.kEat.face; E.kEat.face = 0; E.drawKEat(c, E.clock); E.kEat.face = fc; }
     const front = (a) => a.y > 1040 || (a === E.spidey && a.chute > 0);
     for (const a of [E.spidey, E.floofy, E.tux]) if (!front(a)) E.drawActor(c, a);
     for (const lf of E.leaves) E.drawBit(c, lf);

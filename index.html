@@ -106,6 +106,12 @@ body.showing #showBack{display:block}
 #film{position:fixed;inset:0;z-index:50;background:#0b0b0d;display:none;align-items:center;justify-content:center}
 #film.on{display:flex}
 #film video{width:100%;height:100%;object-fit:contain;background:#000}
+#ftitle{position:absolute;left:0;right:0;top:14px;margin:0;padding:0 84px 0 250px;font:bold 26px/60px "Patrick Hand",sans-serif;color:#fffdf6;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2;pointer-events:none;display:none}
+#film.tape #ftitle{display:block}
+#film.tape video{height:calc(100% - 90px);margin-top:90px}
+#fmsg{display:none;position:absolute;left:24px;right:24px;top:45%;margin:0;font:bold 28px "Patrick Hand",sans-serif;color:#fffdf6;text-align:center}
+#film.bad #fmsg{display:block}
+@media (max-width:599px){#ftitle{padding-left:16px;top:84px;font-size:22px;white-space:normal;line-height:1.2}#film.tape video{height:calc(100% - 150px);margin-top:150px}}
 #fclose{position:fixed;left:12px;top:12px;z-index:52}
 #ferr{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:52;text-decoration:none}
 /* news: a broadsheet front page */
@@ -211,7 +217,7 @@ body.showing #showBack{display:block}
 <button class="hot" id="bXw">Do the crossword</button><button class="hot" id="bNews">Today&rsquo;s good news</button><a class="hot" id="bFilm" href="https://happybirthdaymahhh.com/film.html">Your birthday film</a>
 <button class="back" id="showBack">&lsaquo; Back to the pond</button>
 <div id="endbar" style="display:none!important"><button class="big" id="again">Watch again</button><button class="big" id="home2">Back to the pond</button></div>
-<div id="film"><button class="back" id="fclose">&#10005; Back to the pond</button><video id="fvid" playsinline controls preload="none"></video><a class="big" id="ferr" href="https://happybirthdaymahhh.com/film.html">Open the film</a></div>
+<div id="film"><button class="back" id="fclose">&#10005; Back to the pond</button><p id="ftitle"></p><video id="fvid" playsinline controls preload="none"></video><p id="fmsg">This tape won&rsquo;t play right now. Tap &ldquo;Back to the pond&rdquo;.</p><a class="big" id="ferr" href="https://happybirthdaymahhh.com/film.html">Open the film</a></div>
 <video id="tvv" muted loop playsinline preload="none" style="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none"></video>
 <button class="big" id="playShow">&#9654; Play the show</button>
 <button class="dev" id="devRefresh" aria-label="Refresh">&#8635;</button><button class="dev" id="devComplete">&#10003; Complete</button><button class="dev" id="devRestart">&#8634; Restart</button>
@@ -298,7 +304,7 @@ function lovePop(next) {
   setTimeout(() => { d.className = ''; next && next(); }, 3600);
 }
 // new version posted while she's on the site? reload quietly the next time she's back on the beach (her games and puzzles are saved)
-(() => { let v0 = null; const chk = async () => { try { const v = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim(); if (v0 === null) v0 = v; else if (v && v !== v0) { const go2 = () => { if (screen === 'home' && !scene.intro && !document.body.classList.contains('showing') && !scene.ep && !(scene.react && scene.react.act)) location.reload(); else setTimeout(go2, 5000); }; go2(); } } catch (e) {} }; chk(); setInterval(chk, 120000); })();
+(() => { let v0 = null; const chk = async () => { try { const v = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim(); if (v0 === null) v0 = v; else if (v && v !== v0) { const go2 = () => { if (screen === 'home' && !scene.intro && !document.body.classList.contains('showing') && !$('#film').classList.contains('on') && !scene.ep && !(scene.react && scene.react.act)) location.reload(); else setTimeout(go2, 5000); }; go2(); } } catch (e) {} }; chk(); setInterval(chk, 120000); })();
 // the welcome tour: Matt reads her a couple of today's headlines, then points at the crossword
 const TOUR = { heads: [], special: false };
 function buildTour() { if (!window.LINES) return; const L = [{ who: 'matt', text: 'Ma! Welcome to your website!' }, { who: 'carlos', on: 'news', text: 'Your paper got bigger. It even reads to you.' }];
@@ -371,7 +377,7 @@ $('#c').addEventListener('pointerdown', (e) => {   // tapping someone in the dra
   if (screen !== 'home' || document.body.classList.contains('showing')) return;
   SFX.unlock(); const [wx, wy] = scene.toWorld(e.clientX, e.clientY);
   const hit = scene.tapAt(wx, wy);
-  if (hit === 'mag') { scene.magRead = true; store('magRead', TODAY); showCover(); } else if (hit === 'xw') $('#bXw').click(); else if (hit === 'news') { store('newsRead', TODAY); scene.newsRead = true; go('news'); } else if (hit === 'film') { const a = document.createElement('a'); a.href = FILMPAGE; if (!LIVE) { a.target = '_blank'; a.rel = 'noopener'; } document.body.appendChild(a); a.click(); a.remove(); scene.tapeIn = null; }   // straight to the film page (it has a button back to the library)
+  if (hit === 'mag') { scene.magRead = true; store('magRead', TODAY); showCover(); } else if (hit === 'xw') $('#bXw').click(); else if (hit === 'news') { store('newsRead', TODAY); scene.newsRead = true; go('news'); } else if (hit === 'tapeU' || hit === 'tapeF') { setTimeout(() => openTape(hit), 260); } else if (hit === 'film') { const a = document.createElement('a'); a.href = FILMPAGE; if (!LIVE) { a.target = '_blank'; a.rel = 'noopener'; } document.body.appendChild(a); a.click(); a.remove(); scene.tapeIn = null; }   // straight to the film page (it has a button back to the library)
 });
 for (const [id, sel] of Object.entries(HOT)) {   // the drawn button sinks in while it is held
   const e = $(sel); e.addEventListener('pointerdown', () => { scene.pressed = id; });
@@ -411,9 +417,12 @@ $('#startIntro').addEventListener('click', () => {   // the tap that lets the iP
 
 // ---------- the birthday film: it plays in a window over the library, and the lawn goes quiet while it does
 const LIVE = /happybirthdaymahhh/.test(location.hostname), FILM = 'https://happybirthdaymahhh.netlify.app/film.mp4', FILMPAGE = LIVE ? 'film.html' : 'https://happybirthdaymahhh.com/film.html';
-function openFilm() { const v = $('#fvid'); scene.stopIntro(); scene.stop(); try { $('#tvv').pause(); } catch (e) { } $('#film').classList.add('on'); $('#ferr').style.display = 'none'; if (!v.getAttribute('src')) v.src = FILM; try { v.currentTime = 0; } catch (e) { } const p = v.play(); if (p && p.catch) p.catch(() => { }); }
-function closeFilm() { const v = $('#fvid'); v.pause(); $('#film').classList.remove('on'); scene.tapeIn = null; scene.camAnim = null; scene.goCam('land', true); if (screen === 'home') scene.run(); tvPlay(); }
-$('#fclose').addEventListener('click', closeFilm); $('#fvid').addEventListener('ended', closeFilm); $('#fvid').addEventListener('error', () => { $('#ferr').style.display = 'flex'; });
+function openFilm() { const v = $('#fvid'); scene.stopIntro(); scene.stop(); try { $('#tvv').pause(); } catch (e) { } $('#film').classList.add('on'); $('#ferr').style.display = 'none'; if (v.getAttribute('src') !== FILM) v.src = FILM; try { v.currentTime = 0; } catch (e) { } const p = v.play(); if (p && p.catch) p.catch(() => { }); }
+// Matt's behind-the-scenes tapes from when he was 17: the same plain player, from the very start, with a title over it
+const TAPES = { tapeU: { src: 'tapes/uninvited-making-of.mp4', title: 'Matt at 17: making the \u201cUninvited\u201d video' }, tapeF: { src: 'tapes/free-your-mind-making-of.mp4', title: 'Matt at 17: making the \u201cFree Your Mind\u201d video' } };
+function openTape(id) { const T = TAPES[id], v = $('#fvid'), f = $('#film'); if (!T) return; scene.stopIntro(); scene.stop(); try { $('#tvv').pause(); } catch (e) { } f.classList.remove('bad'); f.classList.add('on', 'tape'); $('#ftitle').textContent = T.title; $('#ferr').style.display = 'none'; if (v.getAttribute('src') !== T.src) v.src = T.src; try { v.currentTime = 0; } catch (e) { } const p = v.play(); if (p && p.catch) p.catch(() => { }); }
+function closeFilm() { const v = $('#fvid'); v.pause(); $('#film').classList.remove('on', 'tape', 'bad'); scene.tapeIn = null; scene.camAnim = null; scene.goCam('land', true); if (screen === 'home') scene.run(); tvPlay(); }
+$('#fclose').addEventListener('click', closeFilm); $('#fvid').addEventListener('ended', closeFilm); $('#fvid').addEventListener('error', () => { if ($('#film').classList.contains('tape')) $('#film').classList.add('bad'); else $('#ferr').style.display = 'flex'; });
 function tvPlay() { const v = $('#tvv'); if (!v.getAttribute('src')) { v.src = FILM; v.addEventListener('timeupdate', () => { if (v.currentTime > 26 || v.currentTime < 19.5) v.currentTime = 20; }); scene.tvVideo = v; } const p = v.play(); if (p && p.catch) p.catch(() => { }); }   // a few silent seconds of the film loop on the little TV
 $('#xwgo').addEventListener('click', () => $('#bXw').click());
 NEWS.load().then((j) => {
