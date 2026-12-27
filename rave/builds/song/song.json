@@ -1,0 +1,18 @@
+{
+  "title": "Pond Party (stand-in)",
+  "bpm": 128,
+  "offset": 0.05,
+  "beatsPerBar": 4,
+  "key": "A minor",
+  "sections": [
+    { "id": "intro",  "kind": "intro",  "start": 0,  "end": 8 },
+    { "id": "groove", "kind": "groove", "start": 8,  "end": 24 },
+    { "id": "build1", "kind": "build",  "start": 24, "end": 32 },
+    { "id": "drop1",  "kind": "drop",   "start": 32, "end": 48 },
+    { "id": "break",  "kind": "break",  "start": 48, "end": 60 },
+    { "id": "build2", "kind": "build",  "start": 60, "end": 68 },
+    { "id": "final",  "kind": "final",  "start": 68, "end": 88 },
+    { "id": "outro",  "kind": "outro",  "start": 88, "end": 96 }
+  ],
+  "drops": [32, 68]
+}
