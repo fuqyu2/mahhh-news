@@ -20,42 +20,6 @@
    "doodle": "dog"
   },
   {
-   "title": "In Pictures: Santa tracked across the world as communities celebrate Christmas",
-   "blurb": "",
-   "source": "Andover Advertiser",
-   "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxNSk9kLUJLY1R4Y2tVaS1BekNna0FpOWVUcHU5X0dpMnZtMldITG9lbUpLWjNYNW9NeWF0VFc5R2lQdEhWNl9tdk50SkJKMzdiQmY5XzB2VTZmMkdBY1I2b3Z1MUR6c1VKalhxcHlSS2NiR3hJbkNQR0pibGVJNkVjcFNQNjV1clVIMDhURFdyWEFrNHg3dy1qV1JqMG5FMnF1dkJkSGVoM0pzNkxubXVvak5yam9VSlFPUFhLcFp2akplbl93Unc?oc=5",
-   "group": "local",
-   "region": "local",
-   "doodle": "star"
-  },
-  {
-   "title": "Inside NORAD's Santa tracker",
-   "blurb": "",
-   "source": "CBS News",
-   "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5EYmFfTmhUanowSGZHaE1QY1B4OTliT0s0UURsc012SmM1OGVwbVduX2h3R2xhNmhpejJ4Nk9nd3E2RE5KUlI5WVFvVUgxdnkyTnpyRmdQbEszOW93al9fbEt3UzF0ZUxvekE?oc=5",
-   "group": "national",
-   "region": "national",
-   "doodle": "star"
-  },
-  {
-   "title": "Meet the volunteers caring for 170 cats in Greater Boston",
-   "blurb": "The Cat Connection, a Brighton-based nonprofit run entirely by volunteers, has rehomed more than 500 cats this year.",
-   "source": "masslive.com",
-   "url": "https://www.masslive.com/boston/2026/12/how-this-volunteer-led-rescue-group-cares-for-170-cats-in-the-boston-area.html",
-   "group": "animal",
-   "region": "local",
-   "doodle": "cat"
-  },
-  {
-   "title": "Rescued donkey welcomes foal as festive showjumping gathers pace",
-   "blurb": "",
-   "source": "Everything Horse",
-   "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFBQWHdlT3YzbUNydk1teVlXUVBjMUZCTk9FbF81cFUxekxqR2psUE5oYXR2TnBrOElaRDM0SGR4NDJJQkdmX19DenJVVTBHaEo4YXNyNzFOVE5McVJaMmVpM3AtSmRLZmFPeGc4Z2cxUzB1QVZy?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "horse"
-  },
-  {
    "title": "She may be the last local doctor to offer women with breech babies an alternative to a C-section, and she\u2019s planning to retire",
    "blurb": "Doctors who deliver breech births vaginally are rare today. Dr.",
    "source": "boston.com",
@@ -65,10 +29,10 @@
    "doodle": "house"
   },
   {
-   "title": "Neighborhood brought together by child's wave celebrates Christmas",
-   "blurb": "",
-   "source": "CBS News",
-   "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQcFk2Tl84VTRsVFQ3cUJ2eWloZ2FQc0hUZ0w5VmpoMkNyNndPcS14U0lRTGhHNC03RWczUlpLNk9ueWU5UEFLTnQzeWh4YlJ0azQ5LWhwcXhnbzhCYXhIeENCWEVmRGNVWXhvRWZFcGRMVW4zWWRyWDNxQXU1OHpEVm9DdXVXXzdidzhWSi0tbGxxWDhSdU1VVFNrZUY?oc=5",
+   "title": "L.A. Collects 3.3Bil Gallons of Water During Recent Storms\u2013Equal to 5,000 Olympic-sized Pools",
+   "blurb": "Following powerful December storms that brought days of heavy rain, Los Angeles officials announced the city was able to capture and store 3.3 billion gallons of stormwater\u2014enough to fill more than 5,000 Olympic-sized swimming pools. The\u2026",
+   "source": "Good News Network",
+   "url": "https://www.goodnewsnetwork.org/la-collects-3-bil-gallons-of-rainwater-during-storms/",
    "group": "national",
    "region": "national",
    "doodle": "star"
@@ -80,6 +44,42 @@
    "url": "https://www.boston.com/sports/college-sports/2026/12/26/wasabi-fenway-bowl-james-madison-pittsburgh/",
    "group": "local",
    "region": "local",
+   "doodle": "star"
+  },
+  {
+   "title": "Rescued donkey welcomes foal as festive showjumping gathers pace",
+   "blurb": "",
+   "source": "Everything Horse",
+   "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFBQWHdlT3YzbUNydk1teVlXUVBjMUZCTk9FbF81cFUxekxqR2psUE5oYXR2TnBrOElaRDM0SGR4NDJJQkdmX19DenJVVTBHaEo4YXNyNzFOVE5McVJaMmVpM3AtSmRLZmFPeGc4Z2cxUzB1QVZy?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "horse"
+  },
+  {
+   "title": "Inside NORAD's Santa tracker",
+   "blurb": "",
+   "source": "CBS News",
+   "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5EYmFfTmhUanowSGZHaE1QY1B4OTliT0s0UURsc012SmM1OGVwbVduX2h3R2xhNmhpejJ4Nk9nd3E2RE5KUlI5WVFvVUgxdnkyTnpyRmdQbEszOW93al9fbEt3UzF0ZUxvekE?oc=5",
+   "group": "national",
+   "region": "national",
+   "doodle": "star"
+  },
+  {
+   "title": "Pregnant Dog Found Sleeping on Outdoor Couch Gives Birth to 6 Puppies After Being Rescued",
+   "blurb": "",
+   "source": "Yahoo",
+   "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOdFJxbi1TWmpidy1tMnl1VHNwM0RFZkhjdlMtS29Qa210TjZWaVpEWVJwVWlhV05sQmxIVUxhY180U2R3N01leG1leEo0NkoxbHdOcDNvVTBMYTc5aEpLUXVjNk15RS1KMi1SajdFWkxFdmszc3lvYTNYbGVSSnZ2aGNIWTFCNXpBYUtNVnZfeHozbkllSkp3WVEtT1oxOHNGRFoxR0twQQ?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "dog"
+  },
+  {
+   "title": "Neighborhood brought together by child's wave celebrates Christmas",
+   "blurb": "",
+   "source": "CBS News",
+   "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQcFk2Tl84VTRsVFQ3cUJ2eWloZ2FQc0hUZ0w5VmpoMkNyNndPcS14U0lRTGhHNC03RWczUlpLNk9ueWU5UEFLTnQzeWh4YlJ0azQ5LWhwcXhnbzhCYXhIeENCWEVmRGNVWXhvRWZFcGRMVW4zWWRyWDNxQXU1OHpEVm9DdXVXXzdidzhWSi0tbGxxWDhSdU1VVFNrZUY?oc=5",
+   "group": "national",
+   "region": "national",
    "doodle": "star"
   },
   {
@@ -101,24 +101,6 @@
    "doodle": "star"
   },
   {
-   "title": "Pregnant Dog Found Sleeping on Outdoor Couch Gives Birth to 6 Puppies After Being Rescued",
-   "blurb": "",
-   "source": "Parade Magazine",
-   "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNcEowWlZuZHFqMUNzdks1dDFpLXNWcHNnUDF4UVBucEh2b3VZLXpvVGxFSndRaGlaMlhUOFBHS05ldFhNa3J3c2ZFbFdha1lzcWpCcTdFN0hvY0hvVFhtQVJYbFl0X0pvZkNVRi1zLTdyd1FBMmVuSjVwLU5pbXlkVGUzUzBjSzhrRHZiQzBvVFhjY2tfM2E5Rjh6Ulg4VTRRSURWT3VGakliaVdMTU93WTNZcw?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "dog"
-  },
-  {
-   "title": "Bridgeports Black Rock Patriarch Celebrates 100th Birthday",
-   "blurb": "",
-   "source": "News12 | Long Island",
-   "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNcWs0QWVCVE1Pa0VRU29CU1BFSE80NGxLbngtMWozN1VxX3I0MFlyWWU1VkYtYkYzNmRvMnBCdzl1Q3A2SlFLMWJfV3BjTEM1Y2daX25OY1gtcTFOYWhNaGlITEF2dE52TjdfOXN5VTVibERtSnkzUlF2eWpPYUpWSGJ5SU5vNnVyVzdXamhfMDRGYjd0TmpjbDJWam5nNWtaTEdYLS1iTG4xNk9tUXc0cmRuSHM5NG55T2RMMHBvYw?oc=5",
-   "group": "national",
-   "region": "national",
-   "doodle": "star"
-  },
-  {
    "title": "WATCH: Durban lifeguard risks his life in dramatic rescue of dog swept out to sea",
    "blurb": "",
    "source": "IOL",
@@ -128,10 +110,10 @@
    "doodle": "dog"
   },
   {
-   "title": "Former students celebrate man who helped them afford college at surprise 100th birthday party",
+   "title": "Former Dayton NAACP president celebrates 100th birthday; scholarship planned in his honor",
    "blurb": "",
-   "source": "WSMV",
-   "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPc0hHMjBCd05ybGFUWFRWQTE3SzNxek4zM0F1TUhaV240bElyb2phdlJ0X2xpVThPSkgtOF9CeVdnaXpZcDBQTFFQU1JCaF9MRTJsdVZON2tJam94dHVYa3J4eS0yRGNXUG1McjJuVkRyVTBhV2dWdGUtb3lrVHdyb0xqLXluX09nN1FvS2JXWU9EV1RIalF4LXltM1hPVXdyTmVYOGZmZDNlTTdqUEU3a2lSRnpzTFc4VjRYTDdhVjM?oc=5",
+   "source": "Dayton Daily News",
+   "url": "https://news.google.com/rss/articles/CBMihwJBVV95cUxOTnFJN1NrRTdPM25HSEZIbFBKZUROTU41YjlGWnRpT1hxSEZhR3BYanRwUlc2Nl9QbkE2Z3JzWkpGYThuenlPRm1uMVhTc2k5LU5XYVNJR0VTT1RRMnFtbE1vQ2JFN2s1dnFuU0E0VmZmVmhKWUxoNHFoWE1Ob3F1MGltRk5nUmJvb3hYTVdYd0N6Q3p3UlI4RGRmWEx1T1pncUlGTmdlaXZhcDFSS2d2eEFOT2c4WlQ0YkNuYW5kSS1QRy00NjNndUZlMGNVeUhqZVBPczlqcGk2TkVHTlN2SGN2TWxHeU40NEJMcS1hdjZwSW5FbXRzalB4REVZb1l0bldqaTlobw?oc=5",
    "group": "national",
    "region": "national",
    "doodle": "star"
@@ -147,8 +129,8 @@
   }
  ],
  "counts": {
-  "read": 779,
-  "kept": 16
+  "read": 748,
+  "kept": 14
  },
  "onthisday": [
   {
@@ -191,6 +173,14 @@
   "means": "To enhance something is to increase or improve it."
  },
  "sports": [
+  {
+   "team": "Patriots",
+   "us": 0,
+   "them": 34,
+   "opp": "Jets",
+   "won": false,
+   "day": "2026-12-27"
+  },
   {
    "team": "Celtics",
    "us": 131,
