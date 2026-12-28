@@ -1,0 +1,103 @@
+{
+ "opening": "opening.mp3",
+ "loop": "loop.mp3",
+ "loopStart": 3.75,
+ "loopEnd": 63.75,
+ "beat0": 0,
+ "hits": {
+  "start": 0.0,
+  "oneleg": 4.3594,
+  "arch": 8.25,
+  "lift": 10.875,
+  "shoulders": 12.9844,
+  "overhead": 14.5312,
+  "home": 16.875
+ },
+ "home": 16.875,
+ "spb": 0.46875,
+ "seconds": {
+  "opening": 19.875,
+  "loop": 64.15,
+  "blade": 2.6,
+  "spray": 1.5,
+  "landing": 1.1,
+  "catland": 0.55,
+  "bell": 1.1
+ },
+ "sounds": {
+  "blade": "blade.mp3",
+  "spray": "spray.mp3",
+  "landing": "landing.mp3",
+  "catland": "catland.mp3",
+  "bell": "bell.mp3"
+ },
+ "cues": [
+  {
+   "sound": "blade",
+   "t": 0.141,
+   "gain": 0.12,
+   "pan": 0.1
+  },
+  {
+   "sound": "catland",
+   "t": 1.688,
+   "gain": 0.14,
+   "pan": 0.3
+  },
+  {
+   "sound": "blade",
+   "t": 1.688,
+   "gain": 0.1,
+   "pan": -0.2
+  },
+  {
+   "sound": "catland",
+   "t": 3.844,
+   "gain": 0.12,
+   "pan": -0.2
+  },
+  {
+   "sound": "blade",
+   "t": 4.219,
+   "gain": 0.16,
+   "pan": 0.1
+  },
+  {
+   "sound": "blade",
+   "t": 5.625,
+   "gain": 0.1,
+   "pan": -0.1
+  },
+  {
+   "sound": "blade",
+   "t": 7.781,
+   "gain": 0.1,
+   "pan": -0.1
+  },
+  {
+   "sound": "blade",
+   "t": 10.031,
+   "gain": 0.14,
+   "pan": 0.2
+  },
+  {
+   "sound": "blade",
+   "t": 11.438,
+   "gain": 0.1,
+   "pan": 0
+  },
+  {
+   "sound": "bell",
+   "t": 13.125,
+   "gain": 0.14,
+   "pan": 0
+  },
+  {
+   "sound": "catland",
+   "t": 17.531,
+   "gain": 0.1,
+   "pan": 0.3
+  }
+ ],
+ "how": "Start opening at beat0. Start loop so that its own time 0 falls at `home` seconds of the opening; do not stop or fade the opening, its last chord rings on for 3 s over the loop. On the loop source set loop=true, loopStart, loopEnd: the first pass plays from 0, after that it goes round between the two. Both play at gain 1; the loop is already soft. If a browser decodes a file longer than `seconds`, the surplus is silence at the front: start that much further in, and add it to loopStart and loopEnd. cues: small sounds for the opening, t in seconds of the opening, pan -1 to 1."
+}

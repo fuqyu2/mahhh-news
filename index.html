@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Happy Birthday, Mom</title>
+<script>window.PONDGET = {}; for (const f of ["cast.bin","cats.bin","head-carlos.bin","head-matt.bin","head-mom.bin"]) { const g = PONDGET[f] = fetch("pond3d/" + f).then((r) => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); }); g.catch(() => { delete PONDGET[f]; }); }</script>
+<meta name="claude:search" content="A birthday page set on a snowy skating pond at dusk, in 3D with a painted storybook look. It opens with a short figure skating number to a waltz, then becomes a home page where skaters and cats keep skating and press anybody and they do something; a crossword, a good news paper, a magazine and old TVs open from a bar of icons along the bottom.">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,8 +15,8 @@
 <style>
 html,body{margin:0;height:100%;background:#efe6d4;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:"Patrick Hand","Comic Sans MS",sans-serif;color:#2b2622}
 button,a.btn{touch-action:manipulation}
-#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:#d6e2dc;z-index:60;transition:opacity .6s;overflow:hidden}#loadArt{position:absolute;inset:0;width:100%;height:100%}#lBoat{animation:lglide 3.2s ease-in-out infinite;transform-origin:200px 200px}#lWaves{animation:lwave 4s linear infinite}@keyframes lglide{0%{transform:translateX(-40px) rotate(-6deg)}50%{transform:translateX(40px) rotate(6deg)}100%{transform:translateX(-40px) rotate(-6deg)}}@keyframes lwave{to{transform:translateX(30px)}}
-#loadCard{position:relative;margin-bottom:9vh;text-align:center}#loadCard p{margin:0 0 14px;font:bold clamp(30px,5vw,46px) 'Patrick Hand','Comic Sans MS',cursive;color:#fffdf6;text-shadow:0 2px 0 #2b2622,0 0 14px rgba(43,38,34,.5)}#loadRope{display:flex;align-items:center;justify-content:center;gap:10px;position:relative}#loadRope:before{content:'';position:absolute;left:0;right:0;top:50%;height:3px;background:#2b2622;border-radius:2px}#loadRope i{position:relative;width:22px;height:16px;border-radius:50%;border:2.5px solid #2b2622;background:#fffdf6;opacity:.35;transform:scale(.7);transition:all .35s}#loadRope i.on{opacity:1;transform:scale(1)}#loadRope i.on:nth-child(odd){background:#d8453a}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:linear-gradient(#24356f,#5a5f9c 38%,#c9a9b8 55%,#2c4372 68%,#1b2c57);z-index:60;transition:opacity .6s;overflow:hidden}#loadArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;animation:lpush 24s ease-out forwards;transform-origin:50% 55%}@keyframes lpush{to{transform:scale(1.07)}}#load .fl{position:absolute;inset:-260px 0 0;background-repeat:repeat;pointer-events:none}#load .a{background-image:radial-gradient(circle at 40px 60px,#fff 0 2.6px,transparent 3.4px),radial-gradient(circle at 190px 170px,#fff 0 2px,transparent 2.8px),radial-gradient(circle at 120px 230px,#fff 0 3px,transparent 3.8px);background-size:260px 260px;animation:lsnow 9s linear infinite}#load .b{background-image:radial-gradient(circle at 80px 40px,#fff 0 1.5px,transparent 2.2px),radial-gradient(circle at 20px 130px,#fff 0 1.3px,transparent 2px);background-size:173px 173px;opacity:.8;animation:lsnow2 12s linear infinite}#load .c{background-image:radial-gradient(circle at 210px 90px,rgba(255,255,255,.75) 0 5px,transparent 9px);background-size:390px 390px;animation:lsnow3 8s linear infinite}@keyframes lsnow{to{transform:translate(26px,260px)}}@keyframes lsnow2{to{transform:translate(-17px,173px)}}@keyframes lsnow3{from{transform:translateY(-130px)}to{transform:translate(39px,260px)}}@media (prefers-reduced-motion:reduce){#loadArt,#load .fl{animation:none}}
+#loadCard{position:relative;margin-bottom:max(7vh,34px);width:min(640px,88vw);text-align:center}#loadCard p{white-space:nowrap;margin:18px 0 0;font:bold clamp(25px,5vw,46px) 'Patrick Hand','Comic Sans MS',cursive;color:#fffdf6;text-shadow:0 2px 0 #16243a,0 0 18px rgba(16,26,52,.85)}#loadRope{position:relative;height:92px}#loadRope svg{position:absolute;left:0;top:0;width:100%;height:70px;overflow:visible}#loadRope i{position:absolute;left:var(--x);top:var(--y);width:24px;height:32px;margin-left:-12px;border-radius:50% 50% 50% 50%/38% 38% 62% 62%;border:2.5px solid #16243a;background:#53628f;transition:background .35s,box-shadow .35s,transform .35s;transform-origin:50% 0}#loadRope i:before{content:'';position:absolute;left:50%;top:-9px;width:10px;height:9px;margin-left:-5px;border-radius:3px 3px 0 0;background:#16243a}#loadRope i.on{background:radial-gradient(circle at 38% 34%,#fff 0 12%,var(--c) 46%);box-shadow:0 0 16px 5px var(--c),0 0 46px 14px var(--c);transform:scale(1.12)}
 
 @keyframes b{to{transform:translateY(-18px)}}
 /* home */
@@ -200,18 +202,8 @@ body.showing #showBack{display:block}
 </style>
 </head>
 <body>
-<div id="load"><svg id="loadArt" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><filter id="lc"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter>
-<linearGradient id="lsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8dbbd9"/><stop offset="0.7" stop-color="#d6e2dc"/><stop offset="1" stop-color="#f1e2c0"/></linearGradient></defs>
-<rect width="400" height="260" fill="url(#lsky)"/>
-<g filter="url(#lc)" stroke="#2b2622" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-<path d="M-10 150 Q20 120 45 146 Q70 112 98 146 L140 142 Q165 118 190 144 Q220 116 250 146 Q280 120 300 144 L330 140 Q355 116 380 142 Q400 128 410 140 L410 160 L-10 160Z" fill="#5d7a63" stroke-width="1.2"/>
-<path d="M-10 146 Q20 128 45 144 Q70 124 98 144 L140 141 Q165 128 190 142 Q220 126 250 144 Q280 130 300 142 L330 139 Q355 126 380 140 Q400 132 410 138" fill="none" stroke="#ffffff" stroke-width="4"/>
-<rect x="-10" y="156" width="420" height="110" fill="#cfe4f1" stroke="none"/>
-<g fill="none" stroke="#ffffff" stroke-width="2.4" opacity="0.95"><path d="M30 200 q60 -30 130 -6 t140 4"/><path d="M90 230 q70 -24 150 0 t110 -10"/><path d="M180 176 q40 -14 90 0"/></g>
-<g fill="none" stroke="#9cc3dc" stroke-width="1.4"><path d="M40 170 l18 8 l-6 12"/><path d="M300 206 l14 -6 l10 10"/><path d="M220 238 l-12 -8"/></g>
-<g id="lBoat"><ellipse cx="200" cy="205" rx="34" ry="6" fill="#9cc3dc" stroke="none" opacity="0.6"/><path d="M188 150 q12 -14 24 0 l-3 22 h-18z" fill="#e2536b"/><circle cx="200" cy="140" r="11" fill="#f2d4b8"/><path d="M188 134 q12 -16 24 0z" fill="#3f8db0"/><path d="M191 172 l-8 26 M209 172 l8 26" stroke-width="5"/><path d="M174 200 h20 M206 200 h20" stroke-width="3" stroke="#8a8f96"/><path d="M188 154 l-20 8 M212 154 l20 -6" stroke-width="4"/></g>
-<circle cx="70" cy="44" r="16" fill="#f6c95a"/></g></svg>
-<div id="loadCard"><p>Lacing up at Pomps Pond&hellip;</p><div id="loadRope"><i style="--d:0"></i><i style="--d:1"></i><i style="--d:2"></i><i style="--d:3"></i><i style="--d:4"></i><i style="--d:5"></i><i style="--d:6"></i><i style="--d:7"></i><i style="--d:8"></i><i style="--d:9"></i></div></div></div>
+<div id="load"><img id="loadArt" src="pond3d/load.webp" alt="" aria-hidden="true" fetchpriority="high"><div class="fl a"></div><div class="fl b"></div><div class="fl c"></div>
+<div id="loadCard"><div id="loadRope"><svg viewBox="0 0 600 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 Q300 88 600 4" fill="none" stroke="#16243a" stroke-width="4" vector-effect="non-scaling-stroke"/></svg><i style="--x:5%;--y:12.0px;--c:#ff6b5e"></i><i style="--x:15%;--y:25.4px;--c:#ffd166"></i><i style="--x:25%;--y:35.5px;--c:#7fe08a"></i><i style="--x:35%;--y:42.2px;--c:#6fc3ff"></i><i style="--x:45%;--y:45.6px;--c:#ff9ecb"></i><i style="--x:55%;--y:45.6px;--c:#ffd166"></i><i style="--x:65%;--y:42.2px;--c:#ff6b5e"></i><i style="--x:75%;--y:35.5px;--c:#6fc3ff"></i><i style="--x:85%;--y:25.4px;--c:#7fe08a"></i><i style="--x:95%;--y:12.0px;--c:#ffd166"></i></div><p>Lighting up Pomps Pond&hellip;</p></div></div>
 
 <div id="stage"><canvas id="c" width="1600" height="1200"></canvas></div>
 <button class="hot" id="bXw">Do the crossword</button><button class="hot" id="bNews">Today&rsquo;s good news</button><a class="hot" id="bFilm" href="https://happybirthdaymahhh.com/film.html">Your birthday film</a>
@@ -269,6 +261,7 @@ body.showing #showBack{display:block}
 <script src="news.js"></script>
 <script src="song.js"></script>
 <script src="lines.js"></script>
+<script src="pond3d/pond.js"></script>
 <script>
 const $ = (s) => document.querySelector(s);
 const Q = new URLSearchParams(location.search); const HASH = location.hash.replace('#', '');
@@ -319,7 +312,7 @@ async function todaysPuzzle() {
   let p = null; try { const r = await fetch(`puzzles/${TODAY.slice(0, 7)}.json`); if (r.ok) p = (await r.json())[TODAY] || null; } catch (e) { }
   if (p && p.special) return { data: p, key: 'xw-' + TODAY, title: p.title };   // a puzzle made for the day (Matt & Carlos, Nov 30) beats the birthday puzzle
   if (HASH !== 'daily' && ((!done && days < 3) || (done && store('xwStonesDay') === TODAY))) return stones;   // the birthday puzzle stays hers for the day she finishes it
-  if (p) return { data: p, key: 'xw-' + TODAY, title: p.title };
+  if (p) return { data: p, key: 'xw-' + TODAY + (p.v ? '-' + p.v : ''), title: p.title };   // v: a puzzle that took another one's place starts with an empty grid
   return stones;
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && dkey(new Date()) !== TODAY && !document.body.classList.contains('showing')) location.reload(); });   // a new day, a new puzzle
@@ -341,14 +334,15 @@ window.addEventListener('hashchange', () => location.reload());   // previews: a
 // It replays her first visit (Matt's welcome) and reloads; crossword progress stays.
 if (HASH.split(/[-+,_ ]/).includes('dev')) store('dev', '1');
 const DEV = !/(^|\.)happybirthdaymahhh\.com$/.test(location.hostname) || !!store('dev');
-$('#devRefresh').addEventListener('click', () => { store('introSeen', null); location.reload(); });
+$('#devRefresh').addEventListener('click', () => { if (POND && !POND.off) return POND.again(); store('introSeen', null); location.reload(); });   // with the 3D pond: the opening once more
 $('#devComplete').addEventListener('click', () => { if (XW && XW.complete) XW.complete(); });   // fills in the puzzle, which sets off the show
 $('#devRestart').addEventListener('click', () => startShow());
-$('#devRefresh').style.display = DEV ? 'flex' : 'none';
+$('#devRefresh').style.display = DEV && !window.POND3D ? 'flex' : 'none';
 const audio = $('#song'); audio.src = SONG.src;
 const scene = new Scene($('#c'), { onShowEnd: () => { audio.pause(); document.body.classList.remove('showing'); scene.landing(); scene.afterShow(); scene.startYear(scene.season || CAL.season, 0); scene.year0 = (scene.year0 + 3.93) % 4; solvedLabel(); go('home'); scene.camTo(scene.focusLand, 2.8); }, onCam: () => placeHot() });
+const POND = window.POND3D && POND3D.able() && !HASH.split(/[-+,_ ]/).includes('drawn') ? POND3D.attach(scene, { base: 'pond3d/', store, progress: (p) => { clearInterval(loadTick); loadFill(Math.round(p * 10)); }, hit: (id) => tapHit(id) }) : null;   // the pond in 3D; #drawn shows the drawn page
 window.MUTE = true;   // no sounds on the page (the film keeps its own)
-scene.dec = TODAY.slice(5, 7) === '12' || HASH === 'dec'; scene.skOnly = scene.dec; scene.dec1 = TODAY.slice(5) === '12-01' || HASH === 'dec';   // December: snowy daytime, blizzards, the igloo, the skating prize
+if (!POND) { scene.dec = TODAY.slice(5, 7) === '12' || HASH === 'dec'; scene.skOnly = scene.dec; } scene.dec1 = TODAY.slice(5) === '12-01' || HASH === 'dec';   // December: snowy daytime, blizzards, the igloo, the skating prize
 Object.assign(scene, { season: CAL.season, holiday: CAL.holiday, birthday: CAL.birthday });
 if (!CAL.still) scene.startYear(CAL.season, nightNow());   // on the lawn a year goes by every minute, starting from her real season and time of day
 const HOT = { xw: '#bXw', news: '#bNews', film: '#bFilm' };
@@ -364,7 +358,7 @@ addEventListener('resize', () => { fit(); setTimeout(fit, 300); });
 
 // ---------- screens
 function go(name) {
-  screen = name; if (name !== 'home') scene.stopIntro(); for (const [id, on] of [['#devRefresh', 'home'], ['#devComplete', 'xw'], ['#devRestart', 'show']]) $(id).style.display = DEV && name === on ? 'flex' : 'none';
+  screen = name; if (name !== 'home') scene.stopIntro(); for (const [id, on] of [['#devRefresh', 'home'], ['#devComplete', 'xw'], ['#devRestart', 'show']]) $(id).style.display = DEV && name === on && !(id === '#devRefresh' && window.POND3D) ? 'flex' : 'none';
   $('#xw').classList.toggle('on', name === 'xw'); $('#news').classList.toggle('on', name === 'news'); $('#puz').classList.toggle('on', name === 'puz');
   if (name === 'home' || name === 'show') scene.run(); else scene.stop();
   if (name === 'xw') { XW.layout(); requestAnimationFrame(XW.layout); }
@@ -376,9 +370,11 @@ $('#bNews').addEventListener('click', () => go('news'));
 $('#c').addEventListener('pointerdown', (e) => {   // tapping someone in the drawing makes them do something
   if (screen !== 'home' || document.body.classList.contains('showing')) return;
   SFX.unlock(); const [wx, wy] = scene.toWorld(e.clientX, e.clientY);
-  const hit = scene.tapAt(wx, wy);
-  if (hit === 'mag') { scene.magRead = true; store('magRead', TODAY); showCover(); } else if (hit === 'xw') $('#bXw').click(); else if (hit === 'news') { store('newsRead', TODAY); scene.newsRead = true; go('news'); } else if (hit === 'tapeU' || hit === 'tapeF') { setTimeout(() => openTape(hit), 260); } else if (hit === 'film') { const a = document.createElement('a'); a.href = FILMPAGE; if (!LIVE) { a.target = '_blank'; a.rel = 'noopener'; } document.body.appendChild(a); a.click(); a.remove(); scene.tapeIn = null; }   // straight to the film page (it has a button back to the library)
+  tapHit(scene.tapAt(wx, wy));
 });
+function tapHit(hit) {
+  if (hit === 'mag') { scene.magRead = true; store('magRead', TODAY); showCover(); } else if (hit === 'xw') $('#bXw').click(); else if (hit === 'news') { store('newsRead', TODAY); scene.newsRead = true; go('news'); } else if (hit === 'tapeU' || hit === 'tapeF') { setTimeout(() => openTape(hit), 260); } else if (hit === 'film') { const a = document.createElement('a'); a.href = FILMPAGE; if (!LIVE) { a.target = '_blank'; a.rel = 'noopener'; } document.body.appendChild(a); a.click(); a.remove(); scene.tapeIn = null; }   // straight to the film page (it has a button back to the library)
+}
 for (const [id, sel] of Object.entries(HOT)) {   // the drawn button sinks in while it is held
   const e = $(sel); e.addEventListener('pointerdown', () => { scene.pressed = id; });
   for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) e.addEventListener(ev, () => setTimeout(() => { if (scene.pressed === id) scene.pressed = null; }, 140));
@@ -423,7 +419,7 @@ const TAPES = { tapeU: { src: 'tapes/uninvited-making-of.mp4', title: 'Matt at 1
 function openTape(id) { const T = TAPES[id], v = $('#fvid'), f = $('#film'); if (!T) return; scene.stopIntro(); scene.stop(); try { $('#tvv').pause(); } catch (e) { } f.classList.remove('bad'); f.classList.add('on', 'tape'); $('#ftitle').textContent = T.title; $('#ferr').style.display = 'none'; if (v.getAttribute('src') !== T.src) v.src = T.src; try { v.currentTime = 0; } catch (e) { } const p = v.play(); if (p && p.catch) p.catch(() => { }); }
 function closeFilm() { const v = $('#fvid'); v.pause(); $('#film').classList.remove('on', 'tape', 'bad'); scene.tapeIn = null; scene.camAnim = null; scene.goCam('land', true); if (screen === 'home') scene.run(); tvPlay(); }
 $('#fclose').addEventListener('click', closeFilm); $('#fvid').addEventListener('ended', closeFilm); $('#fvid').addEventListener('error', () => { if ($('#film').classList.contains('tape')) $('#film').classList.add('bad'); else $('#ferr').style.display = 'flex'; });
-function tvPlay() { const v = $('#tvv'); if (!v.getAttribute('src')) { v.src = FILM; v.addEventListener('timeupdate', () => { if (v.currentTime > 26 || v.currentTime < 19.5) v.currentTime = 20; }); scene.tvVideo = v; } const p = v.play(); if (p && p.catch) p.catch(() => { }); }   // a few silent seconds of the film loop on the little TV
+function tvPlay() { if (POND && !POND.off) return; const v = $('#tvv'); if (!v.getAttribute('src')) { v.src = FILM; v.addEventListener('timeupdate', () => { if (v.currentTime > 26 || v.currentTime < 19.5) v.currentTime = 20; }); scene.tvVideo = v; } const p = v.play(); if (p && p.catch) p.catch(() => { }); }   // a few silent seconds of the film loop on the little TV
 $('#xwgo').addEventListener('click', () => $('#bXw').click());
 NEWS.load().then((j) => {
   if (j && j.stories && j.stories[0]) scene.headline = j.stories[0].title;
@@ -469,7 +465,7 @@ scene.build(() => {
   scene.setNight(nightNow()); setInterval(() => scene.setNight(nightNow()), 60000);
   scene.run(); fit(); tvPlay();
   if (Q.has('show')) { document.body.classList.add('showing'); fit(); $('#playShow').style.display = 'flex'; }
-  else if (window.LINES && (!store('introSeen') || HASH.split(/[-+,_ ]/).includes('intro'))) { $('#introDim').style.display = 'block'; $('#startIntro').style.display = 'flex'; }   // first visit: Matt's welcome
+  else if ((!POND || POND.off) && window.LINES && (!store('introSeen') || HASH.split(/[-+,_ ]/).includes('intro'))) { $('#introDim').style.display = 'block'; $('#startIntro').style.display = 'flex'; }   // first visit: Matt's welcome
 });
 </script>
 <script src="mag.js?v="></script>
