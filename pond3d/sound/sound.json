@@ -29,7 +29,7 @@
   "spray": "spray.mp3",
   "landing": "landing.mp3",
   "catland": "catland.mp3",
-  "bell": "bell.mp3"
+  "bell": "bell.mp3", "nyBoom": ["ny-boom.mp3"], "nyBoom2": ["ny-boom2.mp3"], "nyBell": ["ny-bell.mp3"]
  },
  "cues": [
   {
