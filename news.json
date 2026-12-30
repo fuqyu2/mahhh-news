@@ -2,13 +2,13 @@
  "updated": "2026-12-30",
  "stories": [
   {
-   "title": "Historic schooner sinks off New England coast after running aground",
-   "blurb": "The Coast Guard rescued three people and two dogs from the vessel.",
-   "source": "wcvb.com",
-   "url": "https://www.wcvb.com/article/schooner-roseway-submerged-rockland-harbor-maine/74816513",
+   "title": "12,000-pound penguin ice sculpture unveiled at New England Aquarium ahead of New Year\u2019s Eve",
+   "blurb": "",
+   "source": "Boston 25 News",
+   "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxNb1hIQll6MzNodHVqM2dTZFNoWXRVeFpRWWJrcS13X0hfYVpBM3F6QVU1eFp3Y1RQdzVCQUZQS0hhTU80QWplR3BMWktMOHBGRDI5LXNSdXJjRXduYW5Nems3OEp0YldlY0pyQTNCaWFYcXVQQldaSEhSeGZKaWFGdWdhd2NsOFdFR20wZlZnVEUxZHdSTmd2aVFJVmxJQXlWU01sdDAzTUd0MjhRZmpRZFl3VU1qRDhBZV85YlFoTHNScU1QRTRDdEg5NEJFN3NILXJ3UkdtYUlMNVlQdnFqTldfbHpZeVFNRWZZ?oc=5",
    "group": "animal",
    "region": "local",
-   "doodle": "dog"
+   "doodle": "bird"
   },
   {
    "title": "ReWilding Program Reintroduces Rare Caracal Wildcat to the Saudi Desert",
@@ -20,13 +20,13 @@
    "doodle": "cat"
   },
   {
-   "title": "Israel\u2019s new prime minister living in hotel because Netanyahu won\u2019t vacate the official residence",
-   "blurb": "About three weeks after taking office, Israel\u2019s new prime minister has yet to move into his official residence in Jerusalem. That\u2019s because his predecessor, Benjamin Netanyahu, is refusing to leave.",
+   "title": "Boston gears up for First Night\u2019s 50th year",
+   "blurb": "Boston is gearing up for First Night\u2019s 50th anniversary with music, art and ice sculptures in Copley Square.",
    "source": "wcvb.com",
-   "url": "https://www.wcvb.com/article/netanyahu-delays-jerusalem-residence-move/74817897",
+   "url": "https://www.wcvb.com/article/boston-first-night-50th-anniversary-copley-square/74819924",
    "group": "local",
    "region": "local",
-   "doodle": "house"
+   "doodle": "music"
   },
   {
    "title": "Runner Prepares for 365th Charity Half Marathon on New Year\u2019s Eve",
@@ -38,13 +38,13 @@
    "doodle": "star"
   },
   {
-   "title": "Stoughton cartoonist takes on TV with rescue dog strip \u2018Saved & Spoiled\u2019",
-   "blurb": "John Yuskaitis has partnered with Boston dog rescue A Place for Ace as his comic strip makes the leap to Atmosphere TV.",
-   "source": "boston.com",
-   "url": "https://www.boston.com/culture/arts/2026/12/30/stoughton-cartoonist-takes-on-tv-with-rescue-dog-strip-saved-spoiled/",
+   "title": "Massachusetts shelters place 207 pets in holiday adoption event",
+   "blurb": "",
+   "source": "MassLive.com",
+   "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOSFhrZjZ4elM2M0VJZ1RwNFlDbWRQcjVLY3d1X01IaG55aGxuek53eldkNDJBY1N0bkRJYmhGQ0xhNlIycGd1aVFDZk1kZlFOVGE0RnRrb3U2ZVYxZEJYSTcxNHhjb1pGcGFfT2g3bVBoNFBnZExMeDJqUVJLMkNnVkV5YTdvRmZtb1pqVGdMZ1c1eVY1R0ZjWENUSGZWXzI4OGhJck8yLWNENnhw?oc=5",
    "group": "animal",
    "region": "local",
-   "doodle": "dog"
+   "doodle": "star"
   },
   {
    "title": "Mystic Aquarium cares for 16 cold-stunned sea turtles, including 1 rescued in Groton",
@@ -56,91 +56,55 @@
    "doodle": "sea"
   },
   {
-   "title": "First Night, Boston\u2019s New Year\u2019s Eve celebration, started with a \u2018terrible\u2019 party",
-   "blurb": "Quilt artist Clara Wainwright hated traditional New Year's Eve parties. So she started a new one \u2013 and will celebrate its 50th anniversary this year.",
-   "source": "boston.com",
-   "url": "https://www.boston.com/news/local-news/2026/12/30/boston-first-night-50th-anniversary-history/",
+   "title": "East Longmeadow boys hockey survives Auburn test to remain undefeated",
+   "blurb": "Kevin Baker scored twice, including the overtime winner, as East Longmeadow boys hockey rallied past Auburn to remain undefeated at 7-0.",
+   "source": "masslive.com",
+   "url": "https://www.masslive.com/highschoolsports/2026/12/east-longmeadow-boys-hockey-stays-perfect-with-overtime-win-over-auburn.html",
    "group": "local",
    "region": "local",
+   "doodle": "house"
+  },
+  {
+   "title": "Instead of fireworks, \u2018sensory-friendly\u2019 New Year\u2019s celebrations offer bubble drops and hand-tossed confetti",
+   "blurb": "AutismCertified, a new online directory, was created by the parent of an autistic child to help other families navigate the world.",
+   "source": "goodgoodgood.co",
+   "url": "https://www.goodgoodgood.co/articles/new-years-eve-autism-certified",
+   "group": "national",
+   "region": "national",
    "doodle": "star"
+  },
+  {
+   "title": "Dozens of rare Arctic seabirds rescued in Mass. after nor\u2019easter blew them off course",
+   "blurb": "",
+   "source": "WHDH",
+   "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPX0dPSkN4V0hhVE9raU5JWHBiVUMyNTVjS2Y2dkJmdWJkR1dJcTFucjJVd0NPdnZ2RTIxYmkyT1hOb01KMWt1WXkxYUM2ZTh1aG1rbjBIajdXN2Q0dzhYSE1iU1V2UXFidVJoTlZFRzY0ZVdjbC1HTTVBUHZHVE5UYWgyaDFWbHlCS092YjEtMWFCcThJWjdKSnhNTlozNEYyWmxhS1hMcWY0UQ?oc=5",
+   "group": "animal",
+   "region": "local",
+   "doodle": "heart"
+  },
+  {
+   "title": "Woman and Cat Rescued From Car Swept Away Into Russian River",
+   "blurb": "",
+   "source": "SFist",
+   "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNRFJ5MDVUTWRjX3prSFdOWDAzRE8wZ2VNMnBvLWttWXNFR1BBWjYwanlNS2JWVjl1WExLd3ZBRVZmTmpvRElsNVZfdTUycFRvS0dTbjBiN0JhbW1Ma2VqUGdkNHNZVUhxc1Q0WlpQMHd2ZE55MlpNVGFJNFhuX3dyU3dCbVdlWENDRmdabDhWQnh2MGpX?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "cat"
+  },
+  {
+   "title": "National breakfast chain now adding 20% fee to takeout orders",
+   "blurb": "Signage spotted in various restaurants says 10% of the fee goes to the server who bagged the order and the other 10% is a \"To-go fee.\"",
+   "source": "masslive.com",
+   "url": "https://www.masslive.com/business/2026/12/national-breakfast-chain-now-adding-20-fee-to-takeout-orders.html",
+   "group": "local",
+   "region": "local",
+   "doodle": "house"
   },
   {
    "title": "Over 120K people have spread joy through the world\u2019s largest happiness project",
    "blurb": "Since 2021, the Big JOY Project has encouraged people to find joy and happiness in their day through 7-minute spurts",
    "source": "goodgoodgood.co",
    "url": "https://www.goodgoodgood.co/articles/big-joy-project-citizen-science-project",
-   "group": "national",
-   "region": "national",
-   "doodle": "star"
-  },
-  {
-   "title": "Who wants to run Capron Park Zoo? What Attleboro has learned so far",
-   "blurb": "Three groups responded to Attleboro's zoo partnership inquiry, with one drawing the most interest from the city's mayor.",
-   "source": "masslive.com",
-   "url": "https://www.masslive.com/news/2026/12/three-groups-express-interest-in-running-attleboros-capron-park-zoo.html",
-   "group": "animal",
-   "region": "local",
-   "doodle": "wild"
-  },
-  {
-   "title": "Woman, Cat Rescued From Floating Car In Russian River",
-   "blurb": "",
-   "source": "Patch",
-   "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxQZHBHWk1kMXpvVllqRkwtaHZaOTByUmhPTmlsaEtsQzRwSUs0SUt1dzYzVnJ6OWRWZHlPT2lKSlI4Q3dHUF93U052ZGt4el9JZmZleFZ6ZFVOTURDYzhBeUNlX2d1eW9fTU02eWVtZGNIQVNzUHc1ckZGOHVtWU1DQ0pSQnREV3BGb29pd9IBqAFBVV95cUxPVC1zUTYwMDVHbU5ENFA2NE1XR3I0aXJBWGE0V2FBVVZCTTFLMlhhdmU0QzB2Tm1IWFVOXzVTbE1fcGxwcm9oNjdZXzY4X2JkaHFmZVc5ODRJbWMwSmhlNlBSdGxGdmZZblQ5dzBRbWhRbGRuLU16U196SlhYS1djR0s3b1RXNmZoQ3Y3WUFJcW9lZVQ1UG5Ob2trSlQ3d3YxYWlvdlZxSkw?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "cat"
-  },
-  {
-   "title": "Paul Pierce burns Draymond Green, then tells him to join Celtics",
-   "blurb": "Draymond Green will likely look for a new home after getting traded to the Warriors and Paul Pierce at least would like to see him in a Celtics jersey.",
-   "source": "masslive.com",
-   "url": "https://www.masslive.com/celtics/2026/12/paul-pierce-burns-draymond-green-then-tells-him-to-join-celtics.html",
-   "group": "local",
-   "region": "local",
-   "doodle": "house"
-  },
-  {
-   "title": "Video shows Chester firefighters rescue Lita the beagle from 40-foot well",
-   "blurb": "",
-   "source": "NJ.com",
-   "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOb0xHaE56Z2pJWjNvSU5ZSVNBdkZKQ3lpRHFYVm9EYlhWTS1HVk1yT3hXSmJVT3ozTzN1WEpZMDItQVNqRVk3WE02bm1uN1JSLWJEbV9malRVd0hoLVZrMnNsWW80b0ZNUGtVWnZsaXI2Uk9RVExDT0VKUWhIbF8tdFlhck1rMlppYXRqRjU1R1JfcWtfMGx1Z0pYTEhqNGVvZHJncl9ZMDRodw?oc=5",
-   "group": "national",
-   "region": "national",
-   "doodle": "star"
-  },
-  {
-   "title": "Pope Leo XIV's household welcomes Chow Chow puppy named Max",
-   "blurb": "Two papal secretaries and five religious sisters share responsibility for caring for the puppy, which the pope does not consider his personal pet.",
-   "source": "masslive.com",
-   "url": "https://www.masslive.com/news/2026/12/pope-leo-xivs-new-puppy-reveals-loophole-in-vatican-pet-restrictions.html",
-   "group": "animal",
-   "region": "local",
-   "doodle": "dog"
-  },
-  {
-   "title": "Rescued West Texas dog reaches Wisconsin after giving birth to 6 puppies",
-   "blurb": "",
-   "source": "CBS7",
-   "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQSzcwV010b1oxdmpWNjN4QTROd1hCRF9lWjI4R0pIT0dvSkRIcnFoT2tmb0FKaVBmLW9BYnktX05SdmVsalFYWUNNbmdwQWE1Q2pHaWJHNHJKSnZTY3JJMC1fQ3hNYWdwVWRXdV9Wanh5Z0hlbmVpTi1HTXluc3NLNEhXLWpMcExVazhfTzQzc0JnZklaYUx4Q0R3cTFkLVQwN3NDLTlDYndjSFVrV2fSAcIBQVVfeXFMT0QyeFFRY01tVjVMdklNYmhVczN1YkxrRXBjTW4wZ010QmprSnItdVdFUHc1djZHZ0hKUl8xeURhNk5FRG9PRGFFY2s4S3pNenl4TFdSRjBmVUdUX21sLS1ScmpZblhyWHg1V21FQ0pyT0pnMTg0bkNXVHRXNHZZb1JyQWFxNnBoSVc2aGtwRG5RV1hKWGVMZ1NFb0xyNHVkOVpVM2kzUS0zVFdvZjI0ZVhWQU1EdlM0ek1zZDBDdmdyTXc?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "dog"
-  },
-  {
-   "title": "An 11-year-old boy has taken the throne as a Buddhist spiritual leader",
-   "blurb": "The Dalai Lama recognized the U.S.-born boy as the 10th reincarnation in a spiritual lineage dating back to 1639.",
-   "source": "masslive.com",
-   "url": "https://www.masslive.com/news/2026/12/11-year-old-boy-takes-throne-as-new-top-religious-leader-but-which-twin-is-he.html",
-   "group": "local",
-   "region": "local",
-   "doodle": "house"
-  },
-  {
-   "title": "U.S. flu cases on the rise amid holiday gatherings",
-   "blurb": "",
-   "source": "CBS News",
-   "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOSUZpTnBjeXZlUklVYTVQLTJRUEZ0ck11Mm5laENXY2owZXZPOXUzOHRBVGx3WTVKN1lPTG5ScnBLektiaDVHMDVFOUljNTVVOVpTN1dTRVp6RVZiRlNoNjFtamx0OVBiSmJ1eEJTNzd4U0NZVjYySndoRWlfWlFHRQ?oc=5",
    "group": "national",
    "region": "national",
    "doodle": "star"
@@ -155,7 +119,7 @@
    "doodle": "cat"
   },
   {
-   "title": "Cat rescue effort underway at John Causey Landing Bridge",
+   "title": "Cat rescued from John Causey Landing Bridge",
    "blurb": "",
    "source": "WPDE",
    "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNM1VndzBBWUxZTHdrdy1Ka3BNejBSWXA1eTVTMDdXQ01BZ1pNNGpoYnQ4bDVPQW0xcndjaG5IMjBHU0tOQjdqY0JpMHNWTWw3cDhKUFJvQlVkaE9xcGJHZGRmMFVqOFN6Ny1KdW5Ecnl6UkZoVUlodUZIdFpOeHBFY2RBRUU4Z205VVh1VQ?oc=5",
@@ -164,19 +128,19 @@
    "doodle": "cat"
   },
   {
-   "title": "Celebrate Noon Year\u2019s Eve at Amelia Park Children\u2019s Museum",
-   "blurb": "Amelia Park Children's Museum in Westfield will host its annual Noon Year's Eve event on Dec. 31, featuring activities and a ball drop at noon.",
-   "source": "masslive.com",
-   "url": "https://www.masslive.com/westfieldnews/2026/12/celebrate-noon-years-eve-at-amelia-park-childrens-museum.html",
+   "title": "Did your name make the list? Boston reveals most popular baby names of 2026",
+   "blurb": "Boston\u2019s newest residents are making a name for themselves! The city revealed its most popular baby names of 2026, and two familiar favorites are topping the list.",
+   "source": "boston25news.com",
+   "url": "https://www.boston25news.com/news/local/did-your-name-make-list-boston-reveals-most-popular-baby-names-2026/KPPWUS57TFGFRMZXGWA4K6AQLU/",
    "group": "local",
    "region": "local",
-   "doodle": "tree"
+   "doodle": "house"
   },
   {
-   "title": "Hwy 50 Reaches 100th Birthday",
+   "title": "Video shows Chester firefighters rescue Lita the beagle from 40-foot well",
    "blurb": "",
-   "source": "Heart of the Rockies Radio",
-   "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTFB2WldtLWVkZlZnSldtQVNJaEhVVWtqOVdmS0VFNmVLTFh3b2FRM0hKZW5IUlpWUExZc1plMFE3SGlQR1J5NFFIbkZLTFpGZnZ3RUpYbUtSNjdBdjhBQmkwWHlMY08zaHN5SnQtb0dKa3N2RkU?oc=5",
+   "source": "NJ.com",
+   "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOb0xHaE56Z2pJWjNvSU5ZSVNBdkZKQ3lpRHFYVm9EYlhWTS1HVk1yT3hXSmJVT3ozTzN1WEpZMDItQVNqRVk3WE02bm1uN1JSLWJEbV9malRVd0hoLVZrMnNsWW80b0ZNUGtVWnZsaXI2Uk9RVExDT0VKUWhIbF8tdFlhck1rMlppYXRqRjU1R1JfcWtfMGx1Z0pYTEhqNGVvZHJncl9ZMDRodw?oc=5",
    "group": "national",
    "region": "national",
    "doodle": "star"
@@ -191,13 +155,13 @@
    "doodle": "house"
   },
   {
-   "title": "Dog rescued after spending Christmas Day stuck between 2 walls",
+   "title": "Pregnant stray cat in Richmond gives birth one day after rescue",
    "blurb": "",
-   "source": "KXII",
-   "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOakNNWXZhdGVuaGlnN3ZUQUR1TWhsWnpqTGtoRUNWdUxUVEJyUkNmZVNvc095MEp2Nm1vUjBPLVBNeWVvUTRVTklLUTZqNU5lMUItZTNMVXk0S3JnV1RxUGpsZWgwMUlNVktWU210THhaN2cyaXlyTFlwMWZuemNmeW1QaTkxY2NFa1h6eHB0V0lPSGd6WFB1X0cyZkRicWVJYTVNMGw4QjBMbkJwWWxn0gGvAUFVX3lxTE5qQ01ZdmF0ZW5oaWc3dlRBRHVNaGxaempMa2hFQ1Z1TFRUQnJSQ2ZlU29zT3kwSnY2bW9SME8tUE15ZW9RNFVOSUtRNmo1TmUxQi1lM0xVeTRLcmdXVHFQamxlaDAxSU1WS1ZTbXRMeFo3ZzJpeXJMWXAxZm56Y2Z5bVBpOTFjY0VrWHp4cHRXSU9IZ3pYUHVfRzJmRGJxZUlhNU0wbDhCMExuQnBZbGc?oc=5",
+   "source": "Richmond News",
+   "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPTm5SNTJBa3NJR1F1cFYtTWJqSlhhUmx5RnpudmlObmxQN0E5WF9jd1VjcF9vd05YNW9zdlFxMnNkVG9IUWhtLXNiM0d5d1FKSGdhOEpYRFliNndLeFQzMkc2MXJjN1BudnpmMzRFZUEwM3Z4WmlfX3NYVmtYNEZOTmZoTkxyMmtmWXktTUQ3MkJXbGtiZ1NWRUxBSzBDZ2N0Qm4wN09QdHZxZGJ1NWczSE9YQ0tGUjBhMC03Vg?oc=5",
    "group": "animal",
    "region": "national",
-   "doodle": "dog"
+   "doodle": "cat"
   },
   {
    "title": "Meet T&G Santa's helpers for Wednesday, Dec. 30",
@@ -209,6 +173,24 @@
    "doodle": "star"
   },
   {
+   "title": "U.S. flu cases on the rise amid holiday gatherings",
+   "blurb": "",
+   "source": "CBS News",
+   "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOSUZpTnBjeXZlUklVYTVQLTJRUEZ0ck11Mm5laENXY2owZXZPOXUzOHRBVGx3WTVKN1lPTG5ScnBLektiaDVHMDVFOUljNTVVOVpTN1dTRVp6RVZiRlNoNjFtamx0OVBiSmJ1eEJTNzd4U0NZVjYySndoRWlfWlFHRQ?oc=5",
+   "group": "national",
+   "region": "national",
+   "doodle": "star"
+  },
+  {
+   "title": "Severely malnourished dog rescued on Christmas Day continues to improve",
+   "blurb": "",
+   "source": "FOX 8 News",
+   "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNcXh5WUtTcUk1UEhzWjh5b2taNHN0Ny1uUnNWemY3OHI3QVJiSkk5dzAwczBXZ1RyTEozbVhRMVA1MEpqTDJfM3ZZcDNKYl8tbWVFeFQ1eFd5UU1ubk1WajVVYlpNQkJwQS1DLTBpSmFaUktmU1BaSVRSUUtwaEM2bUVEZTNLUUhEbk1Nd1lUd3hPdk9qQlNkeVhn0gGfAUFVX3lxTFBJQzFDdmRTMXN2dzR1eVRTQTI0M2pTeVhFNV92QWtCNGlUbW16VHNCMzBzQ0Z2S3o4QjltZ1hyQ2tPRXBVLU5SRHFfdVNlUjNPenp0TE1fdEJzalVNaURnVGgwaFdfNU0yQWRjVzFRWXBGSkl6MUtkUndEbVNmN2Rkd0dxNDQ3X2JxRGIwcV9YQ045NnZRQ1pGT3Y3YlA4RQ?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "dog"
+  },
+  {
    "title": "\u2018Avoid Tobacco, Booze and Wild Women\u2019: Brookville\u2019s Steve Carrier Celebrates 100th Birthday",
    "blurb": "",
    "source": "exploreJefferson",
@@ -218,13 +200,49 @@
    "doodle": "star"
   },
   {
-   "title": "Cat safely rescued from North Myrtle Beach bridge after outpouring of concern on social media",
+   "title": "Rescued West Texas dog reaches Wisconsin after giving birth to 6 puppies",
    "blurb": "",
-   "source": "WBTW",
-   "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQYk1ZVjVZczduUU1Ic0VxbU9TQ1UzbEMtS29FWEx3WlpJMzYyUUxiaXNDMkRhV0xpMy1vSzlBVEhBNUNtTTVSUm1pT0JkLTVHXzB2Q3pwZ0t6Z2VkZmY0bWowd05CN1NlVjYwQVE5alcxQ090YTl2Zk1NbXFrbGpJN3o2bWowZUtVaTZIQldXQW9sQXZ6NmszcVpCajM5SFlOMFdmck9WTkZfaTVZYk5jc3Q4SE1xVUxNakpzTDBMcFpiMXRndnfSAcsBQVVfeXFMTW5pZ2RUTUVNM09NVmJfVjNOa2tZQ2pnZUdkb2xVdnpZeUZtREtLVnRiQXdSVUlZd0drbl96ZURQT3FwSVRQUEY3REM3RlJ3QWxLeVdxUThYMkpMQUlCUUlfUGl2N3B3STlTTWhUSzJ1RDdyYkxOZU9rQWt6UFJOMFZ4cEJteXQ3T2RsTU5vVGVsQXJnRjVGNkZ1d3NHaFNoVEIzYWdNTU1mMmNlbmF4ZWdBcFFGZF9zTkotOC15eHpMTUhvLUlzbXN5b0E?oc=5",
+   "source": "CBS7",
+   "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQSzcwV010b1oxdmpWNjN4QTROd1hCRF9lWjI4R0pIT0dvSkRIcnFoT2tmb0FKaVBmLW9BYnktX05SdmVsalFYWUNNbmdwQWE1Q2pHaWJHNHJKSnZTY3JJMC1fQ3hNYWdwVWRXdV9Wanh5Z0hlbmVpTi1HTXluc3NLNEhXLWpMcExVazhfTzQzc0JnZklaYUx4Q0R3cTFkLVQwN3NDLTlDYndjSFVrV2fSAcIBQVVfeXFMT0QyeFFRY01tVjVMdklNYmhVczN1YkxrRXBjTW4wZ010QmprSnItdVdFUHc1djZHZ0hKUl8xeURhNk5FRG9PRGFFY2s4S3pNenl4TFdSRjBmVUdUX21sLS1ScmpZblhyWHg1V21FQ0pyT0pnMTg0bkNXVHRXNHZZb1JyQWFxNnBoSVc2aGtwRG5RV1hKWGVMZ1NFb0xyNHVkOVpVM2kzUS0zVFdvZjI0ZVhWQU1EdlM0ek1zZDBDdmdyTXc?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "dog"
+  },
+  {
+   "title": "Hwy 50 Reaches 100th Birthday",
+   "blurb": "",
+   "source": "Heart of the Rockies Radio",
+   "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTFB2WldtLWVkZlZnSldtQVNJaEhVVWtqOVdmS0VFNmVLTFh3b2FRM0hKZW5IUlpWUExZc1plMFE3SGlQR1J5NFFIbkZLTFpGZnZ3RUpYbUtSNjdBdjhBQmkwWHlMY08zaHN5SnQtb0dKa3N2RkU?oc=5",
+   "group": "national",
+   "region": "national",
+   "doodle": "star"
+  },
+  {
+   "title": "Video: RAW: Cat rescued by BC Hydro in Lytton",
+   "blurb": "",
+   "source": "Castanet Kamloops",
+   "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxPUFRRdnpUNlltalUzUVpUd0lRQnFzUlpLQ28xdHNUNTRVbElzT0docWhxcDl4ZEdQczIwZjFRN3VjVUpfNnBEcVN4d0dRbHV2VTZPeE10SW5sMWtuel9SVDc3U2FVZnhoWmZxeFZodHpnWmZNLUhiRW95bkFvTzQ5WElJR1BoaHdNc2Ew?oc=5",
    "group": "animal",
    "region": "national",
    "doodle": "cat"
+  },
+  {
+   "title": "Lauren Rogers Museum leads effort to celebrate Leontyne Price\u2019s upcoming 100th birthday",
+   "blurb": "",
+   "source": "WDAM-TV",
+   "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOeVRINFNCZ2Q1UmVGU29OWEN6eTVkbjc4UF9mLXIxRTdVQ1pIV0YzNkxxZHczck80cWtDNERjdEJNMklfUktJU2hVVnFsbEVsVm02NVhGWjF2UTBEdnpheHBGVGpZMnQ1d2dGM0FTQ2RiMHFUYTQwZ3liOFc2alBOZFoxTm5XV01YcWZqYmhHaU1nQUtGQ1Ywbmc5Sk9UT2F2RDFqa2Uwc3didl9HN0NRbzlHNzVvU0nSAcsBQVVfeXFMTnlnTWNvZWZiRnBUT3lHZHRtRU5tZThRU05jS29EWmZOdlRFWlJZSzJGb21lblVSa2QxYVBZYTJqTk1vbzlmRXNzUlpYUjBNbWlSeXRBYlFjVTlSVDVKYTVJbi10ZTNkb09rNWc0WjZPR2pRM2NZcG5sM1hoQjR5VGphWmd4Ny1ma21SUjdaMzM3bWUydFZIRzhoYlBkZXZnb0VtSHM2QThSTjVpamdDdFBjVXlDRTV4TmkyNDQzVFlJaFFma0R3Q2dIZEE?oc=5",
+   "group": "national",
+   "region": "national",
+   "doodle": "star"
+  },
+  {
+   "title": "Which Dog Breeds Were Adopted Most In San Diego County In 2026: A Look Back At San Diego's Rehomed Pets",
+   "blurb": "",
+   "source": "Patch",
+   "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPQWJmaEY2RlRpckdaMkpxRE1MbEVjaDRsUUZfMlN2RmxkRnQyN21QcFRqTGpYYnFSeHk3eER2Z3NaUGVfU2d3ZFl5bEcxUFhENXRnOUgwT2c5RnJkandIV3RJWlNrcEJMUklvUkU1NEUzQmQ3WnNvTXVKT25ybUJVdWFzNVJpN3NQMFFacHBwaExiaEhDYWJ5ME14aWhfQzd2bWx5WkNfR2RlMUFPajZ1dHczTlBncTTSAecBQVVfeXFMUEtqTEYxMzJrMWw4a2VlQlFWd0s5Sm9EYjFXd1ItcjUwazdZSmJGUmZSQzlZVmFSSlF6aUIyZzVwZXA1dFNFcEhQc1k5SXlHVG50LXplMExjeXByUGhaeUxDTFFIaVhwNDh2M3ZLN3F6SFIyRW5YSGw5RXhoN3MzaGtlZlhmZ2FMZ3FQaU5HUGZjZkloR2Y0Nm91Z2lwVzNpWVRYX0YzbVhmRFFGMTZEWjduWThiTTNuZHFjSGRHSU1GRXlyVWZVUVFvVzhGQjg1SEQ0a0RSVzg2OEZnLWlWeU9zN3BycktR?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "dog"
   },
   {
    "title": "100th Birthday | Val J. Young",
@@ -252,28 +270,10 @@
    "group": "national",
    "region": "national",
    "doodle": "star"
-  },
-  {
-   "title": "Which Dog Breeds Were Adopted Most In San Diego County In 2026: A Look Back At San Diego's Rehomed Pets",
-   "blurb": "",
-   "source": "Patch",
-   "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPQWJmaEY2RlRpckdaMkpxRE1MbEVjaDRsUUZfMlN2RmxkRnQyN21QcFRqTGpYYnFSeHk3eER2Z3NaUGVfU2d3ZFl5bEcxUFhENXRnOUgwT2c5RnJkandIV3RJWlNrcEJMUklvUkU1NEUzQmQ3WnNvTXVKT25ybUJVdWFzNVJpN3NQMFFacHBwaExiaEhDYWJ5ME14aWhfQzd2bWx5WkNfR2RlMUFPajZ1dHczTlBncTTSAecBQVVfeXFMUEtqTEYxMzJrMWw4a2VlQlFWd0s5Sm9EYjFXd1ItcjUwazdZSmJGUmZSQzlZVmFSSlF6aUIyZzVwZXA1dFNFcEhQc1k5SXlHVG50LXplMExjeXByUGhaeUxDTFFIaVhwNDh2M3ZLN3F6SFIyRW5YSGw5RXhoN3MzaGtlZlhmZ2FMZ3FQaU5HUGZjZkloR2Y0Nm91Z2lwVzNpWVRYX0YzbVhmRFFGMTZEWjduWThiTTNuZHFjSGRHSU1GRXlyVWZVUVFvVzhGQjg1SEQ0a0RSVzg2OEZnLWlWeU9zN3BycktR?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "dog"
-  },
-  {
-   "title": "Ales, big party in Zeppara for Margherita Pianu's 100th birthday",
-   "blurb": "",
-   "source": "L'Unione Sarda",
-   "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOd2JUQ2o5OUZaSVBBSFFLYkhSUnNhZmxoVV9zWUx5RVBDX3l3TEp0X2pjU2FlQU9iQWJRUzZ3eUdBTWZhM2I4Y1l6Y3dMUG51czZ2MHptTEl2SlFaVjFzd3RRek5oVk96QVVBcFlCQTdtSy1RTVUwMFZra3BwTmxOczRVWWtzWkFPSDdUbko5YWEzN0hzRmdrTlpsT1BQZ3F5YUxJU2RfUFBxOWM4enNvMmF6WGg5ZU1aZXJB0gG7AUFVX3lxTE53YlRDajk5RlpJUEFIUUtiSFJSc2FmbGhVX3NZTHlFUENfeXdMSnRfamNTYWVBT2JBYlFTNnd5R0FNZmEzYjhjWXpjd0xQbnVzNnYwem1MSXZKUVpWMXN3dFF6TmhWT3pBVUFwWUJBN21LLVFNVTAwVmtrcHBObE5zNFVZa3NaQU9IN1RuSjlhYTM3SHNGZ2tOWmxPUFBncXlhTElTZF9QUHE5Yzh6c28yYXpYaDllTVplckE?oc=5",
-   "group": "national",
-   "region": "national",
-   "doodle": "star"
   }
  ],
  "counts": {
-  "read": 853,
+  "read": 848,
   "kept": 30
  },
  "onthisday": [
