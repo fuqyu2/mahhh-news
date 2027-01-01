@@ -1,161 +1,89 @@
 {
- "updated": "2026-12-31",
+ "updated": "2027-01-01",
  "stories": [
   {
-   "title": "Boston\u2019s waterfront is getting an icy makeover for New Year\u2019s Eve, complete with a 12,000-pound sculpture of southern rockhopper penguins outside the New England Aquarium.",
+   "title": "12,000-Pound Penguin Ice Sculpture Lands at Boston's New England Aquarium",
+   "blurb": "",
+   "source": "Hoodline",
+   "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPbzgwaUhBd0NnaHRxY0tkZ3NadFlYOVRPUTVJeGVaRjRqRWxjN3h5cTBuNjR0WVIzaXZRWWV0T0c2TV9falBfd2JMcXBNQWt0Vk1XN3l1Uld1eFlBTmcxRDZ6dU9uNGE4elBYNGlqX190bTNjenRBSmRtS3J2RVJFYmJjU2pIWm1IcXhRQjYxZk9oa0UtQm9rX2lDZ2JFVVRuV3pyWGt3?oc=5",
+   "group": "animal",
+   "region": "local",
+   "doodle": "bird"
+  },
+  {
+   "title": "A green sea turtle found on Connecticut\u2019s shore was an unusual local rescue",
+   "blurb": "",
+   "source": "CT Insider",
+   "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQZGhBSTYyVHpDMXZIRXllTHNfckhqUlJoOFFQcUtQdGRJVC16ZEExSFZtSlBKS2R1dW03dmZkSFRJYmNxd1V1bHhjMUZTSmg1aWozSTZkN3hKSE9EWG9MQVZKSWJLOVN0dFZ5UzlvbS1taHlYcTlSZTQ4bFBYbDRvcHY4LUItb3QyeDd6cXp3a09JWnZjZHdveWktUmFoTVRBZ2c?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "sea"
+  },
+  {
+   "title": "Holiday bakers are frustrated with Hershey's Kisses. Here's why",
+   "blurb": "One frustrated baker said multiple batches of pretzel treats failed, prompting others to share similar experiences online.",
+   "source": "masslive.com",
+   "url": "https://www.masslive.com/news/2027/01/whats-going-on-with-this-beloved-chocolate-candy-bakers-want-answers.html",
+   "group": "local",
+   "region": "local",
+   "doodle": "star"
+  },
+  {
+   "title": "Critically-Endangered Crocodile Reintroduction Celebrated as \u2018Miracle on the Orinoco\u2019",
+   "blurb": "One of the world\u2019s most endangered reptiles has been given a massive chance to reestablish itself in the wild, as Colombian authorities have released 19 adult Orinoco crocodiles back into the mighty river. Calling it the \u201cMiracle on the\u2026",
+   "source": "Good News Network",
+   "url": "https://www.goodnewsnetwork.org/critically-endangered-crocodile-reintroduction-celebrated-as-miracle-on-the-orinoco/",
+   "group": "national",
+   "region": "national",
+   "doodle": "star"
+  },
+  {
+   "title": "Tiny penguin look-alikes wash up on Cape Cod after nor'easter",
+   "blurb": "",
+   "source": "NBC Boston",
+   "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPcng2OFE1OG9WclpXVmVXZTJOby1PZG4wTXdWcDhkQmhlR2ExVWozUnIzbi1rM3B3VTZTZTRsTnZmeTNSNXpRTkpVR1J5UlcwRDBGSDlVYzNIeVdIY3VTYTZVeGNsRzllclBKOUdXODBJc3FmNFBPQ2RST2lLb054aUREdFpGQUxYdHAtVk94aURHdEhwODBFaExCMNIBowFBVV95cUxONkt5MEQ3TnBvbk5jQ0M4anZtMFRNdUZXdjF2XzluVUFEdk5vdHlWN1BlWTB0Rk9xNGdoY2RwWjAxbnBLWE9FVDdpcTRVUlJHTjhzNVZJZTRIQ1VfMEZlT0dRWmcwS3lrREh5LXNMMV9DYXh0blA1VW9NLVBMUEFGSnV6bjFYd3lfeE5Udk9KbHczSVhSUWNTdDhQRmItUnVTNXFv?oc=5",
+   "group": "animal",
+   "region": "local",
+   "doodle": "bird"
+  },
+  {
+   "title": "Shedd Aquarium Collaborates on Transformative Aquaculture of Marine Fish",
+   "blurb": "",
+   "source": "Shedd Aquarium",
+   "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQbmhBRTViNll6cFZLSUtaeVJOeGVfZGE3aVcydy1kSEhqOFFFM3pHbTlpeHo1QXY4dV9PMXJHTFZKQl95UjA2dHgxejhDOV9UcllnZkhOZU1CQ3UwMWxOMGFMc1R6MDV3WmZHbkF5Y2dEeFloZUktUG1yXzI0LUFXZFlreUk?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "sea"
+  },
+  {
+   "title": "Why is the Rose Bowl Parade postponed?",
+   "blurb": "It's a first for the annual event.",
+   "source": "masslive.com",
+   "url": "https://www.masslive.com/entertainment/2027/01/why-is-the-rose-bowl-parade-postponed.html",
+   "group": "local",
+   "region": "local",
+   "doodle": "star"
+  },
+  {
+   "title": "Flint-area couple celebrates 100th birthday, 73rd anniversary",
+   "blurb": "",
+   "source": "WJRT ABC12",
+   "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPTmhzZWN0RllzWF80Z3lLN1V4ZnpWUzE5eDQ3VXo5UmFKdDM2cnNEVDFnbExlWWtCVTY1Q1lPcDdhMjJwWlZXbHEzRWo3aWpsVGtLX2h4b19Fci1RSjdJdllxd0xvVG8xRzJyV3BrMWt1WmtGcnh2T2JpSVZ0SmRNTHFNa1Q2b3hZbGJRaVBvYXJrSEMxNGs2Y25zLVE1bzQ5TWtSR1ZabGdHY1lqLUljZzJMRS1TZEQyVVE0YzlFZTB4cVp2U0NxaGRHbHloeXhBRDVhWWtRQzJubnc?oc=5",
+   "group": "national",
+   "region": "national",
+   "doodle": "star"
+  },
+  {
+   "title": "Happy (almost) New Year everyone! Copley Square in downtown Boston is buzzing for the celebration of the city\u2019s 50th First Night. All day musical performances, food trucks, vendors, fireworks and more have shut down Boylston Street and beyond \ud83c\udf89\ud83e\udd73\ud83c\udf7e",
    "blurb": "",
    "source": "Facebook",
-   "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxOdGh0SmVjQUN4Ulg1S21EeE5nYVNzMzhGNDV1QXFySy1sSDV4TC1ic0xId2x2MDlfbDRucEpzaGpMN3ZfaXpMR0hZMDktQUloemx3S0tBT2FkX2RKN3I5SmUwUTNVcEk1QTlVSzA3WXFiS1hRdVVMcjhSQTgxOVlIR3ZMTEpyX3d0YnQ0UUJTMng0RTc5LTVQaUlJaXZtZ1NRM1ZPZ3c0SUFLZ1lZUkxnTWpfa0V6U3pnX1RiRDd5cWNlUHhDNVZuUS0xM0JObk1IUFZjem1PR012dw?oc=5",
-   "group": "animal",
-   "region": "local",
-   "doodle": "bird"
-  },
-  {
-   "title": "Lost in the Woods, A Hansel and Gretel Trail of Hotdogs Brought a Woman\u2019s Beloved Dog Home",
-   "blurb": "A woman\u2019s lost dog in the Adirondacks captured the hearts of his rescuers after a 3-week goose chase that saw him play homewrecker among a family of coyotes. Tucker just has that about him: one look into the gentle eyes of this border\u2026",
-   "source": "Good News Network",
-   "url": "https://www.goodnewsnetwork.org/lost-in-the-woods-a-hansel-and-gretel-trail-of-hotdogs-brought-a-womans-beloved-dog-home/",
-   "group": "animal",
-   "region": "national",
-   "doodle": "dog"
-  },
-  {
-   "title": "First nations welcome in 2027 as world celebrates a new year",
-   "blurb": "Auckland in New Zealand became the first major city in the world to welcome 2027, setting the stage for New Year celebrations across the globe.",
-   "source": "wcvb.com",
-   "url": "https://www.wcvb.com/article/first-nations-welcome-in-2027-as-world-celebrates-a-new-year/74822644",
+   "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPYWp6MmVkVGFoSTBsUGxFNDl1X00tV2xNci0yaTFnYkZwMVFPenlsVVR3VDViLWNnWG45dFBVTGVKd0tLV1BMeWNPV1AtTmgxSjR3TmdmajEtR0FtZ3h2ZEduV3luY0V0MjRTX3JVTW9rSTRtZHhEcHVIMW1zVHEtaXBWRUdZOExqQ29NeGdzWl9xb0lNV1U1WXVlTW5aR2FWbzlNQWtYbEhMdmQycTdaWXozZENhWW0xdjRFckhqSTMyeGVYWndzbWlQaXN2VTNQcXBWRHFyVkdfQQ?oc=5",
    "group": "local",
    "region": "local",
    "doodle": "star"
   },
   {
-   "title": "Spaniels rescued from 'squalid' Tickhill house reunite",
-   "blurb": "",
-   "source": "BBC",
-   "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE81X0plOGItZXlvTEdBUHdITzA0Z1JNWmdzNFN1WlZCQ01sR3FIbGllTERnUVhqcUlVeU5xdjg0aUJMSy10a1F5MEhUQ1lSR1FqRmxMR2lyQXc5WTA?oc=5",
-   "group": "national",
-   "region": "national",
-   "doodle": "star"
-  },
-  {
-   "title": "Dozens Of Penguin-Like Seabirds Rescued Across Cape Cod Following Nor'easter: Report",
-   "blurb": "",
-   "source": "Patch",
-   "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNYUFSSWVqYWJjbDNzU3hRLXFCTUhwWk1XTWFhYkI0SVBQWVhIMkJZcmtYR2RjZlZiSHpqNlhYYlF3dVRFV0ZqdHFheXBzWTZEeFM3RDZLaVotSjZUNDd6Q2hsN0pfemlGVmhpM3E1cnVOc2tac1M2c2cxeEFQQ2FENWhXaTA1Y1RnY3RJWk5scmZpdDQzMEp0NmFmaEg5bjBfNml4eW0tMkVqQ1hDazdnN0dOWnRQRThadVHSAd8BQVVfeXFMTzd6YW1xcV84Q18zOE83UUhIeG54WkRQVU9aRW9aYi1tUy1sSmNxNVAtR1o1RmZvUDBHWVg0WEZRTHVidUxyTElLdFlkejk3MlZQVGdLY3g4R3ZDSXVpZzctMkc1c1V4Ym8tWUtfZ3dQMGd3TFZjSUEzRjJUeXFWMDhHRDdxdUxSN25pOWVkVjY5WTVqWEhyWktBTlMtLUpNc1JiQ3NWSTZIM1dzVFVrdDdPay1HMVVMcmhjNG9CaVBleFhSMnhUaHB0U0lGZ2N2QWx1dGQ5ZGxkOUs0WUlrNA?oc=5",
-   "group": "animal",
-   "region": "local",
-   "doodle": "bird"
-  },
-  {
-   "title": "Dog rescued from I-65",
-   "blurb": "",
-   "source": "Yahoo",
-   "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1fX2FWZ3Q0ODcwTFExLXRsdDNHOUYwR20yajlkUlBmNTBGdndkdW9SQktNR09TS09Ra0hZN2tsQ3VDQVN2RTUxTEJrWjJ2MndHaWN6LTRPbjRFVzZyZ294aDVXSFJvTHdESHFaR0FRZFk?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "dog"
-  },
-  {
-   "title": "Casinos like WOW Vegas: 8 alternatives for your New Year\u2019s gaming plans",
-   "blurb": "Casinos like Wow Vegas offer different bonuses, game libraries and redemption options. Here are eight alternatives worth considering this holiday.",
-   "source": "masslive.com",
-   "url": "https://www.masslive.com/sweepstakes/2026/12/casinos-like-wow-vegas-8-alternatives-for-your-new-years-gaming-plans.html",
-   "group": "local",
-   "region": "local",
-   "doodle": "star"
-  },
-  {
-   "title": "Happy 100th birthday to \u2018HE WHO MUST NOT BE NAMED!\u2019",
-   "blurb": "",
-   "source": "Daily Observer",
-   "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE9pZExmTHlwemhqQ3hNM2NNcWtJM2EyNXdwSEF5S184VWlLeGZEYUdKS0pIdTVNcW1TZjRUTndSdmlBdExyQVY4Tkt3?oc=5",
-   "group": "national",
-   "region": "national",
-   "doodle": "star"
-  },
-  {
-   "title": "From flooding threats to mild temperatures, here's the New Year's Eve forecast",
-   "blurb": "The National Weather Service expects a relatively quiet holiday across much of the country, but some areas face serious travel hazards.",
-   "source": "masslive.com",
-   "url": "https://www.masslive.com/news/2026/12/new-years-eve-weather-is-shaping-up-to-be-a-mixed-bag-across-the-us.html",
-   "group": "local",
-   "region": "local",
-   "doodle": "star"
-  },
-  {
-   "title": "Krewe of Centaur Grand Bal XXXV & parade coming up",
-   "blurb": "",
-   "source": "FOX Carolina News",
-   "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQd3NpaHk4bUxMdU5PWF8yRHF6MGJXOFRfSngxRHpqMkw2NzhNcmlvd2U3bmlnQ3pubnNWcFlKUEJZRzhMRDJOc3BrZFB4V1A3eVZ4WXpCamVxTjNzQ3BrbjB1WnJKRElETWNMSi0tQ1cwbm1yd0JWMVl1QjRxa2FSb0V3dHpjTFNVUGhGZnlpRmU1c1N4RF9hN0VNY0VpLVVrV0lMZXNLN25fZw?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "wild"
-  },
-  {
-   "title": "Celebrate 2027 with a First Day Hike to Sanderson Brook Falls",
-   "blurb": "A guided New Year's Day hike to Sanderson Brook Falls in Chester is set for Jan. 1, 2027, hosted by Western Mass Hilltown Hikers and DCR.",
-   "source": "masslive.com",
-   "url": "https://www.masslive.com/westfieldnews/2026/12/celebrate-2027-with-a-first-day-hike-to-sanderson-brook-falls.html",
-   "group": "local",
-   "region": "local",
-   "doodle": "house"
-  },
-  {
-   "title": "Narbolia, a community celebrating Grazia Mirai's 100th birthday.",
-   "blurb": "",
-   "source": "L'Unione Sarda",
-   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNWi1CbmNxcmVBRk1qS19QeWRXRjloTHdqamtibnQ4MWRQOHRNR0dRSzJXRFE3a3FVcFNfdDZTQ2lVNFFjWnJJWFJIcVlYTjRMUUhMQjhiSGpxSUhkbTBndXlReWVMa2RlNElzenRHUVc5Z1k2UWRqd25tX3RtSTlZd1hnckFWczhWSWFORlY5WTZGaG9lTERXWlRHQjlzLW1UbHZxY3hsbGd0QjZDaTB6ZExn0gG6AUFVX3lxTE5VYzJzbVdRMmt0TUFvUGh3eUUyZ2dUby00aHRDVkZsNlZJN09kMWhzbjdfMlYzdFZ3RGdRZWhaNGFhZWcyRm50RHRCSXlaTEphTHFEMHF5RTF0SlBYQXZJc2NJbm5IZ0xVdXdBMU9RS2Uwb0xCQllmSElGbWFMRjVnUHpIUVktckdxdS1PUjZOTW96LUNvb3o1YjM4WGhpWnRtTVhtZzcwdW9iVENFRXFPbVRxb0NHNmlPQQ?oc=5",
-   "group": "national",
-   "region": "national",
-   "doodle": "star"
-  },
-  {
-   "title": "Rose Parade postponed until Saturday",
-   "blurb": "The annual parade was postponed for the first time in its 138-year history.",
-   "source": "boston25news.com",
-   "url": "https://www.boston25news.com/news/trending/rose-parade-postponed-until-saturday/N3KA6SYWHVE2DLQYO76V2HI3QU/",
-   "group": "local",
-   "region": "local",
-   "doodle": "star"
-  },
-  {
-   "title": "Letter: Cheers for Adams holiday parade",
-   "blurb": "",
-   "source": "Berkshire Eagle",
-   "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQQVdHb1kzc2txOGpBeG9GdzhzZ1Z0MWxaVkFxb3MtaGRYdm1RT0dRTDN1aXhzZFFDMndTdV9nTzFOSmNwMU9rR0c2Z2lVUmpqS1dhVEpYWjdSY0xpQ3hqQk0zWGRONy1VM0lUbWlsbkI4aS1ic252WF9qSzNRWjRYcHhFWDlQYmtDNzQzeWlxNjN0VHNSWTNFXw?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "bird"
-  },
-  {
-   "title": "First Night Boston set for 50th New Year's Eve celebration: \"One of the biggest and brightest events\"",
-   "blurb": "",
-   "source": "CBS News",
-   "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxPLU5DRUZYaUtVd2FOaEl2eW9aWnN5M0RpZzBwT05TY2piNmY3Y2dVbkNTMzd2MnMtYTRTV180MzZUd2J4dlJYX3g0aVcxbkdXUEV2VHVnQk9uLU9KNEVXVmFyUGRIUEladlBHeWxXMXMxMHdZUFA1amRSM0doMjB5bmkzX1RGdFkyUGxF?oc=5",
-   "group": "local",
-   "region": "local",
-   "doodle": "star"
-  },
-  {
-   "title": "100-Year-Old Skier Charlie Bunce Marks His Birthday With Laps at Whitewater, BC",
-   "blurb": "",
-   "source": "SnowBrains",
-   "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBud0tzV2M5SXhTMFdGYm1GVjl4NHFiX1lFZ3hMM3RoejRRYzVpbVNjLXY5ZDg0djR0RG8xMllfekkzazNwb1NoSUV0WTN1V2s2VXFfZUNDT3ZGLVZsVmhqSlhCUXNYRmtrVEpHSXI2SEE4YktELWc?oc=5",
-   "group": "national",
-   "region": "national",
-   "doodle": "star"
-  },
-  {
-   "title": "Five heartwarming stories from 2026",
-   "blurb": "",
-   "source": "WCVB",
-   "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE9LQTBzSU9yT19GQjlHSk01ajN6Si1VcTllWFMwUW45S3A1RS01YVlFSjZrM21OV1Z3Z2JaWHB0OW8yZWhYazNBaGhQSWQ3OFVfbUtIMHlVNXVaRlBIS1ZVLWdOeXhHZ1hwcGFfWlF0c0xTVWJxNWNOSHpWQVBrZw?oc=5",
-   "group": "local",
-   "region": "local",
-   "doodle": "house"
-  },
-  {
-   "title": "Busy Bee Jumpers Franchise Celebrates Another Groundbreaking Year in 2026",
+   "title": "Busy Bee Jumpers Franchise Celebrates Record Growth in 2026",
    "blurb": "",
    "source": "1851 Franchise",
    "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQOVN3NEJtODhRb0kxb3IwY0lSOU9XT3VJS01kbWoxb1JybHlIMjFoV0syUE14MVdVMlpnczI3Q0VDQjNZT19qMGRfS0RwSWVDcEFieFlnR0VEQl9qSDZZUXF1WFRmZERFLUljTFFPMGIyZ29kNmpiZGhScVpTVVVrbHBaRXBuaGVVM0JKNnhZZTZZN3NkWUJDS0lWVV9kUQ?oc=5",
@@ -164,112 +92,184 @@
    "doodle": "wild"
   },
   {
-   "title": "Fonda Theatre Marks 100th Anniversary With Special Concert Series",
+   "title": "A Vermont Woman Won $100,000 With a Gifted Scratch Ticket in Massachusetts",
    "blurb": "",
-   "source": "TicketNews",
-   "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOaExrd2lQLV80ZUkwd2ZUODFBY1ROZ0FoWnBiUF8xQ3dvZ2VTMmh0OXh1RFNlVjRJdXRHY2U1ZnViZVpsbDMyYnNhWDZ2eVMzaWVOX0hXMVRmcWNjUlZWcTFYTmR0cnVkVW4xYjhtUE1weEN1M0ZybUhHd0RWRXE0OTlyQmRCbjFJZDRiT0Vsa2ZtLVIwSmlrRGZTQmxfZTJhUmdn?oc=5",
-   "group": "national",
-   "region": "national",
-   "doodle": "music"
+   "source": "Parade Magazine",
+   "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxObmVGUE9lTWR2VFEzUDNVc0Y2RWZmc3ZDeUZiWjFzYUl4SDF4Sk5JV3FEZDJrcTdmMjdIbnV5Yl9rdkJJQm9vbHB2WXhFeXAyVEllTUZQeTc1TXJwSHItajJzUUdzdDNpZFlUTWF5eTdNbEFwRXp2ZFgyVzZjNE9Cdk5tdS1YbzJvc3VfNi1wVEFSNURhbk5HeHNveUU?oc=5",
+   "group": "local",
+   "region": "local",
+   "doodle": "star"
   },
   {
-   "title": "Chicago animal rescue: 100 cats, 6 dogs rescued from home on South Francisco Avenue in Gage Park: Chicago Animal Care and Control",
+   "title": "First baby born in Detroit in 1927 is turning 100",
    "blurb": "",
-   "source": "ABC7 Chicago",
-   "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxOMlhzdkhHc0drVmEtZEthSEdkRFhiN2xHeWFSdUs0cHh4bC1CSlRkN01WeEZLRzNoaWxCNExOZEhaQmlIbmk2cUYzR3JpR1I3dEpqaUhEa0lkT0sxUkhDTllDaHRIVzl2RHl4SlZ1bGpOVHFfM0k3c3ZQdkgxalNxNXJvNExhV3laNkFzSkQxOVVhbUpfc2RsNmFfMFlncXM1M2s2VVJGVjJPb0RmcGQ4WFhqU3hUdmpRSXppNkdBWE8wTldtd1V1WGJkdWJnVF800gHWAUFVX3lxTE1GTERmdmtBOElwUXMyR1JpRlZDX1RyMzg1RHdwMnpwM3NqZmJDbDl1NE0zd2ZOTndON1EwQTlEREJSMm1wQTZvOUc0VVg4dm45M3dwQWFLaUNfbzctd0M2ZzJ2dVYxbW1yWGw0REc5WVl3RklwXy1lYnpCQjVtekhISmtaTjNmRG04Uk5oS3N0eDlwTm5jUmRmX0ZSZ2VLYjc2V1dMWFdhaGJMVG56VjA1TndzYjlvVTdkMm1oRng2UVZpc1I2YjZxWTVISTZmXzdYU2k5Mnc?oc=5",
-   "group": "animal",
-   "region": "national",
-   "doodle": "dog"
-  },
-  {
-   "title": "Leontyne Price nears 100th birthday: The legendary soprano who changed the history of opera",
-   "blurb": "",
-   "source": "Gazeta Express",
-   "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQeTlpb1JwN0dyTzJ0aE53U0tLQ3QyUGNWZnZXY1E3ck5JRmtqZE5QUDB5dWMxMjBxakNnLUJhaW5UU1NSdGNqWEQ3V1ZWZXI4T1VVNmdHNk5TRmFDUnBHRXFmMGc5eW5ZcGMzam1OcWNNX2dOcFE0anoxRUhZRm5qaGpqLXBhZVhoci1TMHRFNlc2RDlmSVR3aTlLLVA0b1lBdG9TWl9mNENNTDFNMTVmVG1rZWRSQQ?oc=5",
+   "source": "Detroit Free Press",
+   "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNX3lUXy1rcDJXM09zb2pzVlI5YW1NcXFpT21GdXFjV2JaRGxad1NGM1J0T1BvTEgyXzZIRXc5ZFVmbUxhcDhwNUxVY3BkOTRNWE5pQzltQ2dGc1Z2RV9obldqN0xRd2dGVGRiZUVETnlvUi1NdndCb1JGNnhuRTRpaUstVDFvTmxBT0s3c0xVWXp2ZUktVnpZbkRWZm9CTnRlUW93?oc=5",
    "group": "national",
    "region": "national",
    "doodle": "star"
   },
   {
-   "title": "Indianapolis Dog Reunited With Family at Flock Winter Lights",
+   "title": "Three-legged senior dog rescued from drainage channel, reunited with his family in San Antonio",
    "blurb": "",
-   "source": "Hoodline",
-   "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPeTNPanZJUzhjdGRNU0hmVzh1Nkczd2QyTFM0b2puNlZMaE92TlZYc3RFOUpMeWxYcE9qVUFmMHdPaThuY1BLdlk4OHRUV1M1MHpzOEg2NUhGbjFZbjV0RW95YVRfWnlYRUFKVGVqRm1jcUJOYTR3VnMwRHVsOENULTBVa3VtZzg2WU1qYVRVWXhfRnd5VjZkM0VMdFhqZkhOVEFRWkFsY241QVJNNnRXUzdqX1pMYUU?oc=5",
+   "source": "kens5.com",
+   "url": "https://news.google.com/rss/articles/CBMiwAJBVV95cUxOLUt2NE5ma21IOE5KRUQ2V05nSy1SOGVhbEliZFdaLVMyRW5LSS1yTUN0TmRxZVRzM1ozZm1CVlhGR0F4X29uSjVadC1DOWhPMHhJR2FZeGIwSEdFRExTOEs0eGIyMUVwZGZyQWRwUElTQWdYZ1AtdEc1TlBXdkRNVGFOQVVJc3dzelV2ZFFySHp5T0lqS2w5Q0ZWMXdLbkUyUUt1ck9Tc1dBRVVJQVA5ZWRfcURqQTRzRXhsVkcxT2ctSElENjBIbWhoSnpFWDZmb3ZPQ2hJS25rdktRemN1UzY1UkJTQlVpV1h4OEVmdjRnVkJ0azlWSG9YSnBqZ1cyT1NoR1Y3ckRadmdLaUxxNlpSSGxjNzJGclQzcmxtYVB0cmtlaUpEY3dnalFHd0JheXpYN1JLQzBFMGhWOHZ0Ug?oc=5",
    "group": "animal",
    "region": "national",
    "doodle": "dog"
   },
   {
-   "title": "Dog wedged between two walls rescued by firefighters on Christmas Day",
+   "title": "Gertrude Linton receives key to the city of Beaumont from Mayor Roy West ahead of her 100th birthday",
    "blurb": "",
-   "source": "wvtm",
-   "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQX2k5QVd4NTdFRW4tLWxQSFpJM2tMMGZ5Ym9sTzdfLUxVeFctSjNkVF8xRkxBYzNPX2JnaDY5TlpwSVM1VFBSUXNlbHlMRWtNVU8yUEtWaTJpcUwtaGxabVFMc243a0ZFMWFsMHNDSWF6ZC05bnp0eElsWTRLRlNhWGFCR21aTUM3OV94ZkdCckpBNDJ2SlExaldYV3pHLVFxVmMyaUd3ME82UlBTVGc?oc=5",
+   "source": "12newsnow.com",
+   "url": "https://news.google.com/rss/articles/CBMimAJBVV95cUxNblQ0bmRMZFh5amNUell0djZKc1BMaldQRVFvR0lSZ1hWNnBxVmdmTnlPMTRxd0R1dzdhVkVfa1kzbDBVNk9RQlU2OG04bW5qQW10cl9HeGliM0R0MHhwWTYzMG1ZRFg4UlhHZzdvc2RMSkRubDlINWZKZ24xb0M2Smg4YXoxMWdzX05ERHIzSmp6b3hlUjFab1pkS1FMN2dwaTFaSUk5dTZiUWx0Rk9xOGo5eGVZSFBKLWREVGo2cG9YMnVvbzVkbWtWeVN5MTJyRWZaQ1BON3NmSjg2S21KZW9BOXdBV1hRR05TRUVZR1IzdDNDZXM1ZHpuQWdvVXdVeDlraHJqLWh3U2doXzA5V0ZyeDFPUjRQ?oc=5",
+   "group": "national",
+   "region": "national",
+   "doodle": "star"
+  },
+  {
+   "title": "Woman reunited with dog after it was taken outside Fishtown market",
+   "blurb": "",
+   "source": "NBC10 Philadelphia",
+   "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPa0VtY0lSd2RvX2lxdnhjSG1JeWRPTlNNbUVVUTNMblhTMlNweS1qMFNObkRmOG9IcDk2bzlGd2FuOGtXekNRSkxGMFdhR205cFNFSzBNVGc4Z3hYYVBlNjU5cXBvMmV1MDZwLUZKUUtUQldGU055cThNMlEwVGtIeUsta0oxYnl3ZXNBbFhTYWVsamdPcHZCLWxvM3pfRVR6cnMxVzlyOTdfRl8zTGEtVENpTVB3czBieUHSAcIBQVVfeXFMTU0yeHFnMElsaHZ0Q29lOWF0dk0tYzRoM2pEN05IXzF4SDBoYlBXWHZ4UHdtVW1yX2dVU2dmN0gwZC1sQVcwVmhTeWxJNDZMSHpYTERTVmVnWGJjMkRuRW9EYnJ4a0Rwbi05bW9TX0F5QW1DSlRBM29nWF92WHdMblEwQXlqc0lVRnoyaXFWZEd0YkgtWkp3U2FuV1RYTzJheV9Jb3BJWmdNcjVsR3BhSy1JSVExZktKaVQ1QUFIeXgyaXc?oc=5",
    "group": "animal",
    "region": "national",
    "doodle": "dog"
   },
   {
-   "title": "Deputy Rescues Woman, Cat From Car Carried Off By Raging Russian River",
+   "title": "7 Best Moments From NBC\u2019s 100th Anniversary Celebration",
    "blurb": "",
-   "source": "Patch",
-   "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxQZHBHWk1kMXpvVllqRkwtaHZaOTByUmhPTmlsaEtsQzRwSUs0SUt1dzYzVnJ6OWRWZHlPT2lKSlI4Q3dHUF93U052ZGt4el9JZmZleFZ6ZFVOTURDYzhBeUNlX2d1eW9fTU02eWVtZGNIQVNzUHc1ckZGOHVtWU1DQ0pSQnREV3BGb29pd9IBvwFBVV95cUxOMjRkT0NoaXhEWVBjYlVZLWxwNHJMa3pXeGQxQW1xVXh2RE5makpwVFVTTF9aTWZtYW5lTVpmWlhkWlE5dTBPR25jTmVrWEJPZTFiS3ZSaGVKUTAyTS1reEhiY3V0dlk5TTRKbmtzQnZveDhMOTNCeTE2TWJmRWgwUFd4N21EVU1oQVhZaER2LWY0TVowUFY3ZFR5SHp3SHlFTmZXRDd1dXZrT0xZeU9OWVNuQTBXY2luLW9vY0RCUQ?oc=5",
+   "source": "IMDb",
+   "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFBhSTNEdDdCXzNrRGhZR1Y0RDJZYW1TQVBGQTFzYVRSY21WOHVXWmN6cEFfQ3RkTzRWQVI2NF9CTXFFQk95czBNVHNjaWdmT0hheWc?oc=5",
+   "group": "national",
+   "region": "national",
+   "doodle": "star"
+  },
+  {
+   "title": "Good Samaritans stop traffic on I-65 to save dog, who now has a forever home",
+   "blurb": "",
+   "source": "NewsNation",
+   "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBQTmFqRWxaZ1ozSmVCa3o1TlFLYW5Ob1Y4N2xaRFpVNGJfcW85Q0JwY0VsWEl6WFhtNkFwZ2QyM094YlNBaEpwVWZ6R0I0bm1HdWRLVnU5UGlGMW0zRDdKem9jTk5PQ1dRVzg0NDJfUzFNcWNyYTEwdWtNdUg2UQ?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "dog"
+  },
+  {
+   "title": "Countdown to the Celebration of Pope Benedict XVI's 100th Birthday : Here's the Date",
+   "blurb": "",
+   "source": "Catholic Time",
+   "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQZUFKM2swM0pvZ19WRWEtcEpzb2xDVXBNRjhPMldJS3RJcVU2UHFHUGI0X3ZheWxRekdRRTB1TkZkNmx6QU50V25GRDNKZUE5NWk4OVY0YVh3VGlyallWUnBFcEN4MlZ4dVBRdV85dzRCckNuZU9tTV9qZ3V2VlBOVV9OdW5YWUt0ZEgzM3B5Uk52R3JXdGtNcDdBN3FENjRrOWxWSTV3MHB3ME9IYlVCYmxpNk5oaVA0WUFCVTFFaEdDUksxV0xR?oc=5",
+   "group": "national",
+   "region": "national",
+   "doodle": "star"
+  },
+  {
+   "title": "Bobcat kitten rescued from roadway in Lake Tahoe",
+   "blurb": "",
+   "source": "FOX40",
+   "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxObG96MFIwUnN5S2VCTnpLMjhRTTRyTE9ObWZ3RjhtX0UtZjEySmNEdnRJblY1NVk5YTVrSTlsME1OMF9DMlUyZ1ljY3o0OHFEQUFPdHE0YzRxU1NMZFBNcHgtWElKc09QWmpNNkRUZlpsdHNIWUZQUlBVS3dwMmszQXpaaWw2ZjUyMXc?oc=5",
    "group": "animal",
    "region": "national",
    "doodle": "cat"
   },
   {
-   "title": "Three-Legged Dog Rescued After Two Weeks with Jug Stuck on His Head in Texas",
+   "title": "Dog rescued after falling 40 feet into well in Chester, N.J.",
    "blurb": "",
-   "source": "Yahoo",
-   "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxPOUtiR29heVBCckdoX3BfRXVvTm84S3hBZXJWWUYtTV8xbWVvZVVhTUpXaDVrYWdEZWVuSVIyS09XckhKVUhsSlJuZkkxTFplWElFeXAxYXBJZ2VFZEhZU2xoQXlDWHc5UlhxeGlLM2p6aGV4U0pUYnJ1aGpOcWhxcF9WV3FqZzhvTnVDMmUyeG16MTJyMHJkLVhOeWd4dw?oc=5",
+   "source": "CBS News",
+   "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxPa0lSYy1xemN3elZ5X01QU2RXeEd4TUJTQm9WMUFLcUEwNHZIQ1Z5dkxDWmxqaWVQVFZBUXB4V1k0SXFUdmxHbDcwLS1wZXozVzRUd3NDNkQwdU41SGpyY0dzZFExaWFvaURVV2VwWUpvTDJXVUNnek9tTUJyLTdUYVFFRzU0VkUwekJ6dXV1VVJNeGM4Y3pFT1dUTnpxdw?oc=5",
    "group": "animal",
    "region": "national",
    "doodle": "dog"
   },
   {
-   "title": "Pregnant cat rescued in Richmond gives birth to 5 kittens the next day",
+   "title": "'Starved And Beat Up' Horse Rescued From Wyoming Mountains, But Whose Is He?",
    "blurb": "",
-   "source": "Terrace Standard",
-   "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNNVhubHVGaDMzNFZNTEd6UVZOSWRURjgxNDN3bExYMjd3MWU2THk2SkxhQ1lRbkh1Wk0xSVd1VVZGZm9ZNS1QaUVXamh0cFMwVEJ2UW9VeU5Eby1uTExWaHFodVoxSE13THhuSmFZbEtYMU5zdThveEFqNGtoMEJDSUZKcVp1U1p4cjBUSHhTTF9oZ2txQmg1V29qN19wcXB0Wm9qaHhSRXRDUkt6N3Aw?oc=5",
+   "source": "Cowboy State Daily",
+   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPUGlCZEw3V2hvRTYtcGtFUmZGWGQ4MmhGX3dKS0FTb2ZYSVY0RWdMVGUwdTZNbGI1SDg1SlJtS2RPa0dYT1NMMk1xRjdzb2E2TnRGMk1LOEl0MW1aMTJCUnZrNkJQZTM0LURMYVpoaE9tRG1PSzA4b3hYVDFOQ0QwdW5yb1VxVmg0Z0xnVnJXTThnU2lYY2REQjdyVEpyU1FfMmNfTWlPaWQyd1p4VFBWdkh3?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "horse"
+  },
+  {
+   "title": "Rescued Cat from N. Myrtle Beach bridge awaits a new home with North Myrtle Humane Society",
+   "blurb": "",
+   "source": "WPDE",
+   "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOQ0ZjSjVaU0EzcnpHMnNLZmFCbzJFVldRU2xIc2ZtNzZscG50YmNwajB4YVVjZWd5cGJTMkhsbEV0UWV6Ty1GZTFuS1BIbUVwRTNrMEVJblItaFdvUTE1ZkNfTFRYazBESWJxQ09sWG1iZWdyQWV0NW9QVmpYQS0yZG1YN284eDh3czFKSDBxTXIwWlZ1WkRyNU1yOE96TU1NaGxsczFzRmY4NXF6OGVxSW9IUG5GR1Ru?oc=5",
    "group": "animal",
    "region": "national",
    "doodle": "cat"
   },
   {
-   "title": "Puppy Rescued After Falling Into 60-Foot-Deep Well In Mta\u0127leb",
+   "title": "FOUND DOG: 34th/Holden \u2013 REUNITED",
    "blurb": "",
-   "source": "Lovin Malta",
-   "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNTG5GVlJ1b25Hd0g2NEJ4c19fbWViQ1JhMFJuOW5VYVNtOS0wY2VUQVdJalRQdlV4eWhVR1dxWmNiRTJGSHc3Q3Mybm9iTUlIclJyemd6SWlaSEdTOWR4NDltWGdjSlFvSUNxTUZyRnJxTG44X1owWGk4RDBCUlRsWm5aNVdxTnVWbmVoRXk5VFZPWGloSWs0WW5vMy0?oc=5",
+   "source": "West Seattle Blog...",
+   "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFBTOGhUR3Y2SzNIa19LVllnXzRUM3lON2FQbEJGX0FRa3dsUlYtYjBTRG94QWo3UWFRbGppUzBGb0pkOWpLTDdzaTdSeXlLaFkzQXpJeVEyYzI0NlprUFYwdWVrYVE?oc=5",
    "group": "animal",
    "region": "national",
    "doodle": "dog"
   },
   {
-   "title": "Dog rescued after overnight Peak District search in snow",
+   "title": "Nashville Drivers Band Together to Rescue Possibly Pregnant Dog Running Loose on Busy Interstate",
    "blurb": "",
-   "source": "Derbyshire Times",
-   "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxPQktIdk9WbEN5UGlFRlpNYjBLUVlRNEpKSmMtQ3R5LUdteHdmZUltcTZIRmVqcG9sTGZKcUZSVnJoY2NSbHV2emFyaHhlTVQ5T2JHYnN5V0xxTlFWaHVtd2xnMGpzc1dDWUxzTzJGcS15MmJVZlFqWTdHY2dXZ1FLTXhLYzZtbElWbVZJ?oc=5",
+   "source": "Wide Open Country",
+   "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQR3hpRVhDeVc3dTAySXlROVJYUUhYTFM4X21BalZjRzFFRlZOUnQ5N0MzaDNvQW50RUNEUThnTXBubVJucnQ1OWNDYUxUc2dHaGluYXQtRVJpODlIV3ZNVURCZUN1M1h4a0FpVUJKWElwazlINFNLMWg5OWg0UHdhMS13X1dvaWJWUWxFejlRZmNzS2ZsOTVCeVZKRDVWZ19rb0tnellNLXl2ck1adlNlVlo2MVhTQ0ZKMUxYSQ?oc=5",
    "group": "animal",
    "region": "national",
    "doodle": "dog"
   },
   {
-   "title": "'Micro Kitten' Rescued by Foster Mom Is Winning Hearts",
+   "title": "Stray Dog Gets Adopted By Nuns And Becomes An Honorary 'Sister'",
    "blurb": "",
-   "source": "AOL.com",
-   "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOcjlPclZDZ3NSZWxSRWxoTmpqSHNrY3hEeEFaR0p0TGxWSFNsX3JTNVNOcW5Rdnhwb1hZZ3ZKRGZIekZmTzFFY2Q4NmI2SDZUMVN5cXlTeU96ZGxUWjV2eUtnc05fSnJQMDhGWU9UUFA3TkRnTzZ6R3FOWVhUazNHOA?oc=5",
+   "source": "The Dodo",
+   "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNcVNfM29GNEJCREZsWFF0TEk3bHdmLXd2ckVVaFpoOEkyVmcwVXNBWHhBYlpNV0pTbXhZZnpnbXBiempIQUJydE93OGwzRzRuaWM2akxGRDQ4eEtBU3dRTDQxTHd1dm9CYm9OejBFaEFmLTJkcHpjN2tvczcwdkNWcFNHblpLTVBsVFZHWEhR?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "dog"
+  },
+  {
+   "title": "OKC firefighters use special pet oxygen masks for cat rescued from flames",
+   "blurb": "",
+   "source": "KFOR",
+   "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQbU4wMnZtLVBmaTZvZmJTYmt0WTF0ZHNYTzMzWmtRQ3pNT1ZMVDZJdHhxdElGbnJkSHQ0dVlDdnVZTHhUeXlrMG56Nk1Dcldkb2ZQTnQwNzc4dlE0dG1yaVFvNHVMWUpjSVJLbWZJU0F0dFJJOURvYXZqZ3RfU3plR3R5bU4zc1BTb05EXzdUQlZfd3FXVjhqUklQbHjSAaIBQVVfeXFMT0xNWEtLMFRYQVVOZXpzRnNPSmFfNnRsMlMzUHI2aTd6dnFsLU9wMlJWUEt2MWIxTWh0eXdRcVlxYy1ONV9fUG5iT29tWlZwa2cxQThScDVMNi1uMWVFWV9YYkJEQTNMYWM3QUtETVdUTjJCSGFRbDBIbUtZOVJYeUVuakkyUFlNS0lVVzJaejA1SUtBYkh1ZDVmMFlkX0x2WDRR?oc=5",
    "group": "animal",
    "region": "national",
    "doodle": "cat"
   },
   {
-   "title": "Jamaica nursing home resident Norma Rita Fox Odintz celebrates milestone 100th birthday",
+   "title": "Stray cat gives birth one day after being rescued",
    "blurb": "",
-   "source": "Queens Post",
-   "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE83c2F5RFZEbEJJa3NIOGswRi14eThGMm1iN1FqWkRUYmc1TGpqcUhidXpkTkVlQ1RpWXg0V0hTZ3Y0NWtyMzBEaVpveTZvZm1PQ25pcFlMajZsRHp0QU14VlJxbFhPY1pzaGZOaFdn?oc=5",
+   "source": "BC SPCA",
+   "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9vYVZVSmZKckh0QkJ0Z3J4bDl3MXNtckR6M1FmQ0d5TDlfWk1US3FnUElfVkR2ajlpdDV5bllqMmRaanFvU1FUTVE2N0p4VmZZd2tHWHpZdWlRLUlFdUFnUm45Z2pVZl9oeVF4R1ZxcUNrWjBSZnhIQWRDdU5sV2M?oc=5",
    "group": "animal",
    "region": "national",
-   "doodle": "wild"
+   "doodle": "cat"
+  },
+  {
+   "title": "Dogs rescued from squalor begin to heal in new homes",
+   "blurb": "",
+   "source": "The Times",
+   "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxOMFpwTkZWdmhkVnBCNzBncXFWRm1OSFpBbkpYVFpoVTV5bHotYnhmMmJGWHFsRGtvWnUwcHU0OE9XRHZuUENTLVN5UEFncWNwdnhPWmlLd1VWWlFfV3JETXhKOV9RdXlpajBCYnhfcm5jcU10SGR5aXRjemE3WTRzSHBzUVpnX1BzYmc?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "dog"
+  },
+  {
+   "title": "Weston-super-Mare cat and newborn kittens rescued from 15cm fence gap",
+   "blurb": "",
+   "source": "Weston Mercury",
+   "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPVFNldWwyamJ3X2ZJMnkwYnVrOEo1TjI2aVFKRExrQkJnZjlBellVNUV1MjdERF9zM0pENTFzRTZzdU5sSXZNOExCWFFYM0V3UGF3ZFliM05nV3VwX29uTU5zN2VoYm5FY1JEZmVfaHQtZ3JJWTdKMGE2aS1UX2FFckJUNGpoQjE2TWRHbXhJVmZlY09qYWxjSk5KSGhmQ0c4U1E?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "cat"
+  },
+  {
+   "title": "Heartwarming stories of 2026: from 253 birthday cards to a kitten\u2019s return",
+   "blurb": "",
+   "source": "Basingstoke Gazette",
+   "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNRlJvb1pMVlpIdlBYVkxjTF8zNGp0ZTdScDNZLTYxd0pLTnlPRVItOUg3YW1hRXowNlpqVDlGdjZ1ZllpSGhSQU93bm93dW5tcFEwNGVMSWZZZ2ZOdlZ5b0dNYkZzMFU3TnU0VFluUUQ1Wlpick9HNG0wT0MyMWh0MmlmUXlwQ2FKS1c1Wm0zem1HOXdkWHh4aEFLU2VKUUZaV2c?oc=5",
+   "group": "animal",
+   "region": "national",
+   "doodle": "cat"
   }
  ],
  "counts": {
@@ -278,43 +278,43 @@
  },
  "onthisday": [
   {
-   "year": 1759,
-   "text": "Arthur Guinness signed a 9,000-year lease at \u00a345 per annum to the St. James's Gate Brewery in Dublin to begin brewing a stout, Guinness."
+   "year": 1725,
+   "text": "J.\u00a0S. Bach led the first performance of his chorale cantata Jesu, nun sei gepreiset, BWV 41, which features trumpet fanfares at the start and end."
   },
   {
-   "year": 1960,
-   "text": "The farthing (example pictured), a British coin first minted in England in the 13th century, ceased to be legal tender."
+   "year": 1914,
+   "text": "The St.\u00a0Petersburg\u2013Tampa Airboat Line in the U.S. state of Florida became the first scheduled airline using a winged aircraft."
   },
   {
-   "year": 1999,
-   "text": "Russian prime minister Vladimir Putin became acting president upon President Boris Yeltsin's unexpected resignation."
+   "year": 2019,
+   "text": "The NASA space probe New Horizons flew by the trans-Neptunian object Arrokoth, making it the farthest object visited by a spacecraft."
   }
  ],
  "born": [
   {
-   "year": 1947,
-   "name": "Rita Lee",
-   "what": "Brazilian musician, author, actress and television host (1947\u20132023)"
+   "year": 1923,
+   "name": "Valentina Cortese",
+   "what": "Italian actress (1923\u20132019)"
   },
   {
-   "year": 1953,
-   "name": "Jane Badler",
-   "what": "American actress and singer"
+   "year": 1939,
+   "name": "Mich\u00e8le Mercier",
+   "what": "French actress (born 1939)"
   },
   {
-   "year": 1979,
-   "name": "Ricky Whittle",
-   "what": "English actor (born 1979)"
+   "year": 1952,
+   "name": "Shaji N. Karun",
+   "what": "Indian film director and cinematographer (1952\u20132025)"
   },
   {
-   "year": 1985,
-   "name": "Jonathan Horton",
-   "what": "American artistic gymnast"
+   "year": 1976,
+   "name": "Tank (entertainer)",
+   "what": "American singer (born 1976)"
   }
  ],
  "word": {
-  "word": "auspicious",
-  "means": "Something described as auspicious is full of promise, showing or suggesting that future success or good results are likely. Auspicious can also mean \u201cattended by good fortune.\u201d"
+  "word": "redux",
+  "means": "Redux is an adjective that means \"brought back,\" and it is usually used to describe an event or situation that closely resembles something from the past. Redux is always used postpositively, that is, after the word or phrase it describes."
  },
  "sports": [
   {
@@ -336,20 +336,16 @@
  ],
  "tides": [
   {
-   "time": "05:04",
+   "time": "05:59",
    "high": true
   },
   {
-   "time": "11:38",
+   "time": "12:42",
    "high": false
   },
   {
-   "time": "17:33",
+   "time": "18:36",
    "high": true
-  },
-  {
-   "time": "23:54",
-   "high": false
   }
  ]
 }
